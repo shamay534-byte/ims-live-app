@@ -457,7 +457,7 @@ def follow_card(followed):
     wr = Image.new("RGBA", (106, 106), (0, 0, 0, 0)); ImageDraw.Draw(wr).ellipse((4, 4, 101, 101), fill=(255, 255, 255, 255))
     ring = Image.alpha_composite(wr, ring); ring.alpha_composite(av, (7, 7))
     base.alpha_composite(ring, (pad + (w - 106) // 2, pad + 16))
-    num = text_layer("63.3K", 40, 800, fill=(18, 24, 38), pad=0)
+    num = text_layer("64.1K", 40, 800, fill=(18, 24, 38), pad=0)
     lab = text_layer("עוקבים", 26, 600, fill=(110, 118, 132), pad=0)
     base.alpha_composite(num, (pad + (w - num.size[0]) // 2, pad + 132))
     base.alpha_composite(lab, (pad + (w - lab.size[0]) // 2, pad + 180))
