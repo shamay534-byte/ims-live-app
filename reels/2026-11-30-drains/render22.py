@@ -234,8 +234,8 @@ FDROPS = [(rng.choice([rng.uniform(40, 270), rng.uniform(800, 1040)]), rng.unifo
            rng.randint(38, 60)) for _ in range(9)]
 
 # subtitles
-FIX = {"לי": "", "עדכונים": "לעדכונים"}
-TFIX = {"לי": "", "עדכונים": "לעדכונים"}
+FIX = {"לי": "", "עדכונים": "לעדכונים", "עדניות": "אדניות"}
+TFIX = {}
 def load_words():
     ws = []
     for s in json.load(open(os.path.join(HERE, "r20", "trw.json"))):
@@ -331,6 +331,12 @@ def day_icon(ic):
     else:
         can.alpha_composite(_ic(ic, 96), (0, 0))
     return can
+
+@functools.lru_cache(None)
+def gpt_card(i):
+    im = Image.open(os.path.join(HERE, "r20", "cards", f"cc{i}.png")).convert("RGBA")
+    w = 182; h = int(im.size[1] * w / im.size[0])
+    return to_np(im.resize((w, h), Image.LANCZOS))
 
 @functools.lru_cache(None)
 def day_card(i, active):
@@ -665,7 +671,7 @@ def render(i, raw):
         if not w_: continue
         pin, a = w_
         sc = 0.6 + 0.4 * ease_out_back(pin, 2.0) + 0.012 * math.sin(t * 5)
-        F.blit(day_card(k, True), 902 + (1 - ease_out_cubic(pin)) * 120, 760, alpha=a, scale=sc * 1.18)
+        F.blit(gpt_card(k), 888 + (1 - ease_out_cubic(pin)) * 120, 770, alpha=a, scale=sc)
 
     # --- follow card
     if t >= FOLLOW_T0:
