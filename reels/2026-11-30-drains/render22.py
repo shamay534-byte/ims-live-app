@@ -183,8 +183,7 @@ DAYS = [("להיערך", "לגשם חריג", "warning_3d.png", "storm"),
         ("לנקות", "פתחי ניקוז", "check_mark_button_3d.png", "rain"),
         ("להוריד", "עדניות", "warning_3d.png", "cloud"),
         ("רוח חזקה", "מרביעי", "wind_face_3d.png", "cloud")]
-DAYCARD = [(0.0, 4.9, 0), (4.96, 9.7, 1), (10.18, 12.4, 2), (12.46, 14.6, 3), (14.68, 19.6, 4), (19.68, 27.7, 5), (28.44, 30.5, 6),
-           (36.04, 44.5, 7), (44.72, 48.2, 8), (48.24, 51.3, 9), (51.66, 57.2, 10)]
+DAYCARD = []   # no side graphics
 THEME = {"sun": ((255, 196, 40), (255, 112, 30)), "rain": ((64, 156, 255), (36, 90, 220)),
          "storm": ((90, 110, 255), (40, 50, 170)), "cloud": ((150, 170, 200), (90, 110, 150))}
 SCREEN_WINDOWS = []
@@ -394,10 +393,10 @@ def l2_left():
     a = title_parts()[2]; xs = np.where(a[..., 3].max(0) > 40)[0]
     return 545 - a.shape[1] / 2 + xs.min()
 
-TITLE_W = 840
+TITLE_W = 720
 @functools.lru_cache(None)
 def title_img():
-    im = Image.open(A("title_30-11_red.png")).convert("RGBA")
+    im = Image.open(A("title_30-11_umb.png")).convert("RGBA")
     a = np.asarray(im)[..., 3]; ys, xs = np.where(a > 24)
     im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
     w = TITLE_W; h = int(im.size[1] * w / im.size[0])
