@@ -407,10 +407,10 @@ def date_img():
     im = Image.open(A("date_01-12.png")).convert("RGBA")
     a = np.asarray(im)[..., 3]; ys, xs = np.where(a > 24)
     im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-    w = 270; h = int(im.size[1] * w / im.size[0])
+    w = 240; h = int(im.size[1] * w / im.size[0])
     return to_np(im.resize((w, h), Image.LANCZOS))
 
-TITLE_W = 840
+TITLE_W = 720
 @functools.lru_cache(None)
 def title_img():
     im = Image.open(A("title_01-12_calm.png")).convert("RGBA")
@@ -420,7 +420,7 @@ def title_img():
     arr = to_np(im.resize((w, h), Image.LANCZOS))
     al = arr[..., 3]; arr[..., 3] = np.clip((al - 40) * 255 / 215, 0, 255)   # drop the faint haze around the edges
     ys = np.where(arr[..., 3].max(1) > 12)[0]; arr = arr[:ys.max() + 1]
-    return arr, 503 - arr.shape[0] / 2   # bottom edge at y=503 (above the head)
+    return arr, 312 + arr.shape[0] / 2   # top edge at y=312 (below the IG top bar), date chip tucked above (above the head)
 
 @functools.lru_cache(None)
 def kw_sprite(text, theme):
@@ -677,7 +677,7 @@ def render(i, raw):
     if p > 0 and ta > 0.01:
         if p >= 1:
             F.blit(spr, 540, tcy, alpha=ta)
-            dsp = date_img(); F.blit(dsp, 540, tcy - spr.shape[0] / 2 - dsp.shape[0] / 2 + 14, alpha=ta)
+            dsp = date_img(); F.blit(dsp, 540, tcy - spr.shape[0] / 2 - dsp.shape[0] / 2 + 40, alpha=ta)
         else:
             F.blit(spr, 540, tcy - (1 - ease_out_cubic(p)) * 90, alpha=ease_out_cubic(clamp(p * 2)),
                    scale=0.55 + 0.45 * ease_out_back(p, 1.8))
