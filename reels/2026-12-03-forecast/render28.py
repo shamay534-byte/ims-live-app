@@ -471,9 +471,9 @@ def date_img():
     w = 240; h = int(im.size[1] * w / im.size[0])
     return to_np(im.resize((w, h), Image.LANCZOS))
 
-def sub_style(text, size):
+def sub_style(text, size, weight=800):
     k = size / 76.0
-    f = font(size, 800); pad = int(34 * k); st = max(3, int(round(6 * k)))
+    f = font(size, weight); pad = int(34 * k); st = max(3, int(round(6 * k)))
     asc, desc = f.getmetrics()
     d0 = ImageDraw.Draw(Image.new("L", (1, 1)))
     bb = d0.textbbox((0, 0), text, font=f, direction="rtl", language="he", stroke_width=st)
@@ -497,8 +497,14 @@ WB = np.array([1.0, 1.0, 1.0], np.float32)
 TITLE_TOP = 270
 @functools.lru_cache(None)
 def title_img():
-    rows = [sub_style("חמישי, 3.12", 44), sub_style("חורף ללא הפסקה", 86), sub_style("גם אל תוך חנוכה", 86)]
-    gaps = [-10, -30]
+    t2 = text_layer("גם אל תוך חנוכה", 60, 700, fill=(255, 255, 255), pad=4)
+    a2 = np.asarray(t2)[..., 3]; ys_, xs_ = np.where(a2 > 8); t2 = t2.crop((xs_.min(), ys_.min(), xs_.max() + 1, ys_.max() + 1))
+    pw, ph = t2.size[0] + 60, t2.size[1] + 30
+    pill = rounded(pw, ph, ph // 2, (255, 255, 255, 255), grad=((240, 40, 52), (176, 0, 22)), border=((255, 255, 255, 235), 4), shadow=10)
+    pp = (pill.size[0] - pw) // 2; pill.alpha_composite(t2, (pp + 30, pp + 13))
+    pill = np.asarray(pill).astype(np.float32); ys_, xs_ = np.where(pill[..., 3] > 8); pill = pill[ys_.min():ys_.max() + 1, xs_.min():xs_.max() + 1]
+    rows = [sub_style("חמישי, 3.12", 40, 700), sub_style("חורף ללא הפסקה", 94, 700), pill]
+    gaps = [-8, -30]
     w = max(r.shape[1] for r in rows); h = sum(r.shape[0] for r in rows) + sum(gaps)
     can = np.zeros((h, w, 4), np.float32); y = 0
     for r, g in zip(rows, gaps + [0]):
@@ -682,10 +688,20 @@ def render(i, raw):
     raw = dcrop(raw.astype(np.float32), cv2.INTER_CUBIC)
     img = warp(raw, z).astype(np.float32)
     img *= WB
+    img = smooth_face(img, warp(fm, z), strength=0.4)
     pm = dcrop(cv2.resize(np.asarray(PERSON[min(i, len(PERSON) - 1)]), (W, H), interpolation=cv2.INTER_LINEAR))
     hm = dcrop(cv2.resize(np.asarray(HEAD[min(i, len(HEAD) - 1)]), (W, H), interpolation=cv2.INTER_LINEAR))
     pm = warp(pm, z).astype(np.float32) / 255.0
-    pm = cv2.GaussianBlur(pm, (0, 0), 1.6)
+    if RS_T0 - 0.05 <= t <= RS_T1 + 0.05:
+        # tight, edge-aware matte (no sky halo against the dark screen): shrink the coarse mask, then snap it to the real edges
+        g8 = np.clip(img[:1000], 0, 255).astype(np.uint8)
+        core = cv2.erode(pm[:1000], np.ones((9, 9), np.uint8))
+        ref = cv2.ximgproc.guidedFilter(g8, np.ascontiguousarray(core), 6, (0.012 * 255) ** 2)
+        ref = np.clip((ref - 0.5) * 2.2 + 0.5, 0, 1)
+        ref = cv2.GaussianBlur(ref, (0, 0), 0.8)
+        pm = pm.copy(); pm[:1000] = ref
+    else:
+        pm = cv2.GaussianBlur(pm, (0, 0), 1.6)
     hm = warp(hm, z)
     hm = cv2.dilate((hm > 90).astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
     t_ = i / FPS
