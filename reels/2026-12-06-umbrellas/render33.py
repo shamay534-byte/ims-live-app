@@ -496,14 +496,22 @@ RED_TXT = (255, 206, 40)   # yellow (name kept)
 @functools.lru_cache(None)
 def title_img():
     import title_sketches3 as TS3
-    chip = TS3.box("6.12", 64, (255, 255, 255, 255), TS3.RED, padx=26, pady=4, r=14)
-    l1 = TS3.two_tone(132, {"איסור"}, RED_TXT, T="איסור מטריות")
-    l2 = TS3.styled("מתקפלות", 132, stroke=13)
-    l3 = TS3.styled("ביממה הקרובה", 132, stroke=13)
-    a = TS3.stack([chip, l1, l2, l3], [-4, -30, -30])
+    WHT = (255, 255, 255, 255)
+    chip = TS3.box("6-7.12", 56, (200, 0, 22, 255), WHT, padx=24, pady=2, r=14)
+    rows = [TS3.box(x, 100, WHT, TS3.RED, padx=28, pady=0, r=16) for x in ("איסור מטריות", "מתקפלות", "ביממה הקרובה")]
+    a = TS3.stack([chip] + rows, [-36, -46, -46])
     sc = min(1.0, 880 / a.shape[1], 404 / a.shape[0])
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
-    return a, 268 + a.shape[0] / 2
+    # centre of the middle row (for the side icons) and its half-width
+    y_mid = (chip.shape[0] - 36 + rows[0].shape[0] - 46 + rows[1].shape[0] / 2) * sc
+    return a, 268 + a.shape[0] / 2, 268 + y_mid, max(r.shape[1] for r in rows) * sc / 2
+
+@functools.lru_cache(None)
+def title_icon(name, size):
+    im = Image.open(os.path.join(HERE, "r29", "gpt", name)).convert("RGBA")
+    al = np.asarray(im)[..., 3]; ys, xs = np.where(al > 20); im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    s = size / max(im.size); im = im.resize((int(im.size[0] * s), int(im.size[1] * s)), Image.LANCZOS)
+    return np.asarray(im).astype(np.float32)
 
 @functools.lru_cache(None)
 def RED_HALO():
@@ -836,7 +844,7 @@ def render(i, raw):
         draw_kw(F, t, t0, t1, txt, ic, side, y=KW_Y)
 
     # --- title (GPT Image 2.6 design): drop-in with a bounce + flash, then perfectly steady
-    spr, tcy = title_img()
+    spr, tcy, ymid, hw = title_img()
     tt = t - TS
     p = 1.0   # title fully visible from the first frame
     ta = (1 - clamp((t - TITLE_T1) / 0.3)) + clamp((t - TITLE_BACK) / 0.35) * (t > TITLE_BACK)   # title, radar screen, then title again
@@ -848,6 +856,11 @@ def render(i, raw):
             sh = max(0.0, 1 - tt / 0.45)
             jx = 9 * sh * math.sin(tt * 95); jy = 5 * sh * math.cos(tt * 77)
             F.blit(spr, 540 + jx, tcy + jy, alpha=ta)
+            # warning sign (left, pulsing) and an umbrella flapping in the wind (right)
+            ws = 1 + 0.07 * max(0.0, math.sin(2 * math.pi * tt / 0.8)) ** 2
+            F.blit(title_icon("warn.png", 150), 540 - 362 + jx, ymid + jy, alpha=ta, scale=ws)
+            rot = 9 * math.sin(2 * math.pi * tt / 0.55) + 4 * math.sin(2 * math.pi * tt / 0.23)
+            F.blit(title_icon("umb.png", 165), 540 + 358 + jx, ymid + jy + 4 * math.sin(tt * 7), alpha=ta, rot=rot)
         else:
             F.blit(spr, 540, tcy - (1 - ease_out_cubic(p)) * 90, alpha=ease_out_cubic(clamp(p * 2)),
                    scale=0.55 + 0.45 * ease_out_back(p, 1.8))
