@@ -874,7 +874,7 @@ def render(i, raw):
         followed = t >= TAP_T + 0.12
         spr, (bx, by) = follow_card(followed)
         press = 1 - 0.06 * max(0, 1 - abs(t - TAP_T - 0.05) / 0.12)
-        cy = 860; cx_ = 174 - (1 - ease_out_cubic(p)) * 300
+        cy = 790; cx_ = 174 - (1 - ease_out_cubic(p)) * 300
         F.blit(spr, cx_, cy, alpha=ease_out_cubic(p), scale=press * 0.84)
         # tapping hand
         if TAP_T - 0.9 < t < TAP_T + 0.9:
