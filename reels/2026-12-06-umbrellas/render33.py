@@ -289,8 +289,8 @@ FDROPS = [(rng.choice([rng.uniform(40, 270), rng.uniform(800, 1040)]), rng.unifo
            rng.randint(38, 60)) for _ in range(9)]
 
 # subtitles
-FIX = {"משאבים": "משבים"}
-TFIX = {4.92: "חבר'ה", 5.18: "", 14.7: "", 14.84: "הפלאפיות", 23.56: "", 23.76: "ל-60–70", 24.54: "", 28.48: "", 28.56: "לעדכונים"}
+FIX = {"משאבים": "משבים", "ומחר": ""}
+TFIX = {4.92: "חבר'ה", 5.18: "", 14.7: "", 14.84: "הלפלפיות", 6.4: "", 6.82: "", 17.76: "", 18.16: "", 18.38: "", 23.56: "", 23.76: "ל-60–70", 24.54: "", 28.48: "", 28.56: "לעדכונים"}
 def load_words():
     ws = []
     for s in json.load(open(os.path.join(HERE, "r29", "trw.json"))):
@@ -497,7 +497,7 @@ RED_TXT = (255, 206, 40)   # yellow (name kept)
 def title_img():
     import title_sketches3 as TS3
     WHT = (255, 255, 255, 255)
-    chip = TS3.box("6-7.12", 56, (200, 0, 22, 255), WHT, padx=24, pady=2, r=14)
+    chip = TS3.box("יום שני, 7.12", 56, (200, 0, 22, 255), WHT, padx=24, pady=2, r=14)
     rows = [TS3.box(x, 100, WHT, TS3.RED, padx=28, pady=0, r=16) for x in ("איסור מטריות", "מתקפלות", "ביממה הקרובה")]
     a = TS3.stack([chip] + rows, [-36, -46, -46])
     sc = min(1.0, 880 / a.shape[1], 404 / a.shape[0])
