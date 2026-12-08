@@ -499,11 +499,10 @@ def title_img():
     import title_sketches3 as TS3
     def fit(x, w):
         k = min(1.0, w / x.shape[1]); return cv2.resize(x, (int(x.shape[1] * k), int(x.shape[0] * k)), interpolation=cv2.INTER_AREA)
-    l0 = TS3.styled("בוקר", 92, stroke=9)
-    dchip = TS3.box("8.12", 66, (255, 255, 255, 255), ((120, 200, 255), (40, 120, 220)), padx=24, pady=2, r=14)
+    l0 = TS3.styled("שלישי, 8.12", 92, stroke=9)
     l1 = fit(TS3.styled("קפואאאאא", 230, fill=ICE, stroke=20), 880)
     l2 = fit(TS3.styled("שלג ראשון בצפון הגולן", 80, stroke=8), 880)
-    a = TS3.stack([dchip, l0, l1, l2], [-14, -26, -26])
+    a = TS3.stack([l0, l1, l2], [-26, -26])
     sc = min(1.0, 880 / a.shape[1], 368 / a.shape[0])
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
     return a, 272 + a.shape[0] / 2, 0, 0
