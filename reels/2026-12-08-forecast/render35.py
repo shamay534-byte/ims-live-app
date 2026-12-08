@@ -199,7 +199,7 @@ CHIPS = []
 FOLLOW_T0, TAP_T = 67.7, 68.3
 # forecast boards at the top (source seconds) -> r21/gpt/b{k}.png
 BOARDS = []
-TITLE_BACK = 19.05
+TITLE_BACK = 21.3
 TITLE_T1 = 10.3                     # title -> rain-amounts board
 RS_T0, RS_T1 = -9.0, -8.0         # radar screen behind him; title returns after
 AM_T0, AM_T1 = -7.0, -6.0          # rain-amounts board above his head
@@ -500,10 +500,11 @@ def title_img():
     def fit(x, w):
         k = min(1.0, w / x.shape[1]); return cv2.resize(x, (int(x.shape[1] * k), int(x.shape[0] * k)), interpolation=cv2.INTER_AREA)
     l0 = TS3.styled("בוקר", 92, stroke=9)
+    dchip = TS3.box("8.12", 66, (255, 255, 255, 255), ((120, 200, 255), (40, 120, 220)), padx=24, pady=2, r=14)
     l1 = fit(TS3.styled("קפואאאאא", 230, fill=ICE, stroke=20), 880)
     l2 = fit(TS3.styled("שלג ראשון בצפון הגולן", 80, stroke=8), 880)
-    a = TS3.stack([l0, l1, l2], [-26, -26])
-    sc = min(1.0, 880 / a.shape[1], 350 / a.shape[0])
+    a = TS3.stack([dchip, l0, l1, l2], [-14, -26, -26])
+    sc = min(1.0, 880 / a.shape[1], 368 / a.shape[0])
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
     return a, 272 + a.shape[0] / 2, 0, 0
 
@@ -592,7 +593,7 @@ def follow_card(followed):
     wr = Image.new("RGBA", (106, 106), (0, 0, 0, 0)); ImageDraw.Draw(wr).ellipse((4, 4, 101, 101), fill=(255, 255, 255, 255))
     ring = Image.alpha_composite(wr, ring); ring.alpha_composite(av, (7, 7))
     base.alpha_composite(ring, (pad + (w - 106) // 2, pad + 16))
-    num = text_layer("65.4K", 40, 800, fill=(18, 24, 38), pad=0)
+    num = text_layer("65.7K", 40, 800, fill=(18, 24, 38), pad=0)
     lab = text_layer("עוקבים", 26, 600, fill=(110, 118, 132), pad=0)
     base.alpha_composite(num, (pad + (w - num.size[0]) // 2, pad + 132))
     base.alpha_composite(lab, (pad + (w - lab.size[0]) // 2, pad + 180))
@@ -646,7 +647,10 @@ def warp(img, z, interp=cv2.INTER_LINEAR):
     return cv2.remap(img, _MAPX, _MAPY, interp, borderMode=cv2.BORDER_REPLICATE)
 
 # snow cutaways (source seconds): photo, then two clips; crossfades between them
-CUT_ITEMS = [(10.55, 13.95, "photo", "p1.jpg", 0.0), (13.95, 16.2, "video", "s1.mov", 6.9), (16.2, 19.05, "video", "s2.mov", 4.0)]
+ODEM = ("שלגים ראשונים בצפון הגולן", "צילום: רעות טל לוי, אודם")
+HERMON = ("20 ס״מ ברכבל התחתון!", "צילום: אתר החרמון")
+CUT_ITEMS = [(10.55, 12.6, "photo", "p1.jpg", 0.0, ODEM), (12.6, 14.3, "video", "s1.mov", 7.2, ODEM), (14.3, 16.2, "video", "s2.mov", 4.0, ODEM),
+             (16.2, 18.6, "photo", "hp.jpg", 0.0, HERMON), (18.6, 21.3, "vvideo", "h1.mov", 1.0, HERMON)]
 BR0, BR1 = CUT_ITEMS[0][0], CUT_ITEMS[-1][1]
 SNOW = os.path.join(HERE, "r31", "snow")
 @functools.lru_cache(None)
@@ -655,15 +659,24 @@ def clip_frames(name, off, n):
                         "-vf", "fps=30,scale=1024:576", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
     return np.frombuffer(p, np.uint8).reshape(-1, 576, 1024, 3)
 @functools.lru_cache(None)
+def vclip_frames(name, off, n):
+    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(off), "-i", os.path.join(SNOW, name), "-frames:v", str(n),
+                        "-vf", "fps=30,scale=1080:2364:flags=lanczos,crop=1080:1920", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    return np.frombuffer(p, np.uint8).reshape(-1, 1920, 1080, 3)
+@functools.lru_cache(None)
 def photo_big(name):
     im = Image.open(os.path.join(SNOW, name)).convert("RGB")
     s = 1180 / im.size[0]; im = im.resize((1180, int(im.size[1] * s)), Image.LANCZOS)
     return np.asarray(im).astype(np.float32)
 @functools.lru_cache(None)
-def broll_chrome():
-    lab = label_chip("שלג ראשון באודם", bg=((120, 200, 255), (40, 120, 220)), size=56)
-    cr = label_chip("צילום: רעות טל לוי, אודם", fill=(235, 240, 250), bg=((20, 26, 40), (10, 14, 24)), size=38)
+def broll_chrome(texts=ODEM):
+    lab = label_chip(texts[0], bg=((120, 200, 255), (40, 120, 220)), size=56)
+    cr = label_chip(texts[1], fill=(235, 240, 250), bg=((20, 26, 40), (10, 14, 24)), size=38)
     return lab, cr
+def cut_item_at(t):
+    for it in CUT_ITEMS:
+        if t < it[1]: return it
+    return CUT_ITEMS[-1]
 @functools.lru_cache(None)
 def label_chip(text, fill=(255, 255, 255), bg=((20, 40, 80), (10, 20, 45)), size=40):
     tl = text_layer(text, size, 800, fill=fill, pad=0)
@@ -673,8 +686,14 @@ def label_chip(text, fill=(255, 255, 255), bg=((20, 40, 80), (10, 20, 45)), size
     ch.alpha_composite(tl, (p + 20, p + (h - tl.size[1]) // 2 - 3))
     return to_np(ch)
 def item_image(it, t):
-    t0, t1, kind, name, off = it
+    t0, t1, kind, name, off = it[:5]
     u = clamp((t - t0) / max(t1 - t0, 0.1))
+    if kind == "vvideo":
+        n = int((t1 - t0 + 0.6) * 30) + 4
+        fr = vclip_frames(name, off, n); k = min(len(fr) - 1, int((t - t0 + 0.3) * 30)); f = fr[k].astype(np.float32)
+        zz = 1.0 + 0.05 * u
+        M = np.float32([[zz, 0, -(f.shape[1] * zz - 1080) / 2], [0, zz, -(f.shape[0] * zz - 1920) / 2]])
+        return cv2.warpAffine(f, M, (1080, 1920), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     if kind == "photo":
         ph = photo_big(name); H_ = ph.shape[0]
         zz = 1.0 + 0.07 * u
@@ -796,7 +815,7 @@ def render(i, raw):
     F = Frame(img, pm, hm); F.dec = DEC
     bgw = (1 - pm)[..., None]
     if bra > 0:
-        lab, cr = broll_chrome()
+        lab, cr = broll_chrome(cut_item_at(t_)[5])
         ca = clamp((bra - 0.5) * 2)          # chips only once the cutaway covers him
         if ca > 0:
             F.blit(lab, 540, 330, alpha=ca)
