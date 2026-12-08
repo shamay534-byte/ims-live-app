@@ -34,28 +34,52 @@ SUBS = [[("שלג", 1.94, 2.46), ("באריאל!", 2.46, 2.98)],
         [("שים,", 9.56, 9.9), ("שים", 9.9, 10.08), ("את", 10.08, 10.18), ("היד,", 10.18, 10.38)],
         [("שים", 10.42, 10.68), ("את", 10.68, 10.74), ("היד,", 10.74, 10.9)],
         [("שייתפס", 10.98, 11.7), ("לך", 11.7, 11.86), ("שלג", 11.86, 12.14), ("ביד.", 12.14, 12.48)],
-        [("היי!", 24.0, 24.6)],
-        [("בובה", 33.46, 33.98), ("של", 33.98, 34.2), ("שלג!", 34.2, 34.74)],
-        [("בובה", 35.02, 35.5), ("של", 35.5, 35.8), ("שלג!", 35.8, 36.3)],
-        [("וואו!", 39.0, 39.8)],
-        [("אל", 43.62, 43.95), ("תיגע!", 43.95, 44.5)],
-        [("אל", 44.55, 44.64), ("תיגע!", 44.64, 45.2)],
-        [("דפני", 45.26, 45.68), ("נוגעת!", 45.68, 46.2)],
-        [("דפני", 46.28, 46.46), ("נוגעת!", 46.46, 47.0)]]
+        [("אנחנו", 14.1, 14.6), ("נמצאים", 14.6, 15.1), ("באריאל,", 15.1, 15.9)],
+        [("ובאריאל", 16.0, 16.8), ("יורדת", 16.8, 17.3), ("כמות", 17.3, 17.7), ("של", 17.7, 18.0), ("שלג.", 18.0, 18.7)],
+        [("ביי!", 18.8, 19.4)],
+        [("אנחנו", 22.0, 22.5), ("עכשיו", 22.5, 23.2), ("בשווייץ!", 23.2, 24.0)],
+        [("אנחנו", 26.8, 27.3), ("נמצאים", 27.3, 27.8), ("בתוך", 27.8, 28.3), ("שלג!", 28.3, 28.9)],
+        [("רואים", 30.6, 31.2), ("בסופו", 31.2, 31.6), ("של", 31.6, 31.9), ("דבר...", 31.9, 32.5)],
+        [("בובה", 33.4, 34.0), ("של", 34.0, 34.25), ("טל,", 34.25, 34.9)],
+        [("שהוא", 35.0, 35.5), ("בנה", 35.5, 36.2)],
+        [("וואו!", 39.4, 40.3)],
+        [("בובה", 41.8, 42.2), ("של", 42.2, 42.5), ("מאי", 42.5, 43.0)],
+        [("אל", 43.8, 44.0), ("תגיד!", 44.0, 44.4)],
+        [("אל", 44.45, 44.6), ("תגיד!", 44.6, 45.2)],
+        [("דווקא", 45.3, 45.6), ("היא", 45.6, 45.8), ("נוגעת!", 45.8, 46.25)],
+        [("לא", 46.3, 46.6), ("לגעת!", 46.6, 47.15)],
+        [("תראה", 47.2, 47.5), ("איך", 47.5, 47.8), ("עכשיו!", 47.8, 48.5)]]
 SUB_Y = 1530
+SUB_PX, SUB_SW, SUB_PAD = 70, 8, 30
 @functools.lru_cache(None)
 def word(w, active):
-    return TS3.styled(w, 70, fill=YEL if active else (255, 255, 255), stroke=8)
+    f = font(SUB_PX); asc, desc = f.getmetrics(); p = SUB_PAD
+    bb = TS3.D0.textbbox((0, 0), w, font=f, anchor="ls", direction="rtl", language="he", stroke_width=SUB_SW)
+    Wd, Hd = bb[2] - bb[0] + 2 * p, asc + desc + 2 * p
+    def mask(sw):
+        m = Image.new("L", (Wd, Hd), 0)
+        ImageDraw.Draw(m).text((p - bb[0], p + asc), w, font=f, fill=255, anchor="ls", direction="rtl", language="he",
+                               stroke_width=sw, stroke_fill=255)
+        return np.asarray(m).astype(np.float32) / 255
+    body, st = mask(0), mask(SUB_SW)
+    out = np.zeros((Hd, Wd, 4), np.float32)
+    sh = np.roll(cv2.GaussianBlur(st, (0, 0), SUB_PX * 0.09), int(SUB_PX * 0.08), 0); out[..., 3] = sh * 255 * 0.6
+    a = st[..., None]; out[..., :3] = out[..., :3] * (1 - a) + np.array((10, 14, 32), np.float32) * a; out[..., 3:] = np.maximum(out[..., 3:], a * 255)
+    col = np.array(YEL if active else (255, 255, 255), np.float32)
+    a = body[..., None]; out[..., :3] = out[..., :3] * (1 - a) + col * a; out[..., 3:] = np.maximum(out[..., 3:], a * 255)
+    return out, bb[0], bb[2]          # image, ink-left/right offsets from the pen origin
 def draw_subs(fr, t):
+    f = font(SUB_PX); asc = f.getmetrics()[0]; sp = TS3.D0.textlength(" ", font=f) * 1.05
     for i, ch in enumerate(SUBS):
         t0 = ch[0][1]; t1 = min(SUBS[i + 1][0][1] if i + 1 < len(SUBS) else 99, ch[-1][2] + 0.6)
         if not (t0 <= t < t1): continue
-        imgs = [word(w, a <= t < (ch[k + 1][1] if k + 1 < len(ch) else b + 0.3)) for k, (w, a, b) in enumerate(ch)]
-        gap = 18; tot = sum(x.shape[1] for x in imgs) + gap * (len(imgs) - 1)
+        ws = [word(w, a <= t < (ch[k + 1][1] if k + 1 < len(ch) else b + 0.3)) for k, (w, a, b) in enumerate(ch)]
+        widths = [r - l for _, l, r in ws]
+        tot = sum(widths) + sp * (len(ws) - 1)
         x = W / 2 + tot / 2                          # RTL: first word on the right
-        pop = min(1, (t - t0) / 0.12)
-        for im in imgs:
-            x -= im.shape[1]; over(fr, im, x, SUB_Y - im.shape[0] / 2 + (1 - pop) * 10, pop); x -= gap
+        pop = min(1, (t - t0) / 0.12); y = SUB_Y - (SUB_PAD + asc * 0.62) + (1 - pop) * 10   # same baseline for all words
+        for (im, l, r), wd in zip(ws, widths):
+            x -= wd; over(fr, im, x - SUB_PAD, y, pop); x -= sp
 
 @functools.lru_cache(None)
 def chip():
