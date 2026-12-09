@@ -240,7 +240,7 @@ def rain_screen_base():
         can.alpha_composite(ut, (xr - nt.size[0] - 8 - ut.size[0], cy - ut.size[1] // 2 - 1))
     return np.asarray(can).astype(np.float32)
 
-import radar_screen3 as RSC
+import radar_screen4 as RSC
 import amounts_screen4 as AMS
 ASHDOD = None
 def draw_rain_screen(F, t):
