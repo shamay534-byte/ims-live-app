@@ -503,7 +503,7 @@ def title_img():
     l0 = TS3.styled("חמישי, 10.12", 70, stroke=7)
     l1 = TS3.box("בשורה דרמטית:", 62, WHT, TS3.RED, padx=22, pady=0, r=14)
     l2 = fit(TS3.styled("יום אחרון של גשם!", 160, fill=RED_TXT, stroke=16), 900)
-    l3 = fit(TS3.styled("וסימנים לסערה בשבוע הבא", 84, stroke=9), 900)
+    l3 = fit(TS3.styled("וסיכוי לסערה בשבוע הבא?", 84, stroke=9), 900)
     a = TS3.stack([l0, l1, l2, l3], [-22, -30, -30])
     sc = min(1.0, 900 / a.shape[1], 420 / a.shape[0])
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
