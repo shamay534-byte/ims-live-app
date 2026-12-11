@@ -290,8 +290,8 @@ FDROPS = [(rng.choice([rng.uniform(40, 270), rng.uniform(800, 1040)]), rng.unifo
            rng.randint(38, 60)) for _ in range(9)]
 
 # subtitles
-FIX = {}
-TFIX = {3.72: "השמיים", 51.58: "לצפות", 63.32: "תעקבו,", 63.92: "אעדכן"}
+FIX = {"והקבוע": "ותעקבו,"}
+TFIX = {3.72: "השמיים", 51.58: "לצפות", 63.32: "ותעקבו,", 63.92: "אעדכן"}
 def load_words():
     ws = []
     for s in json.load(open(os.path.join(HERE, "r37", "trw.json"))):
