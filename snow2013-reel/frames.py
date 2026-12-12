@@ -17,7 +17,7 @@ import os,glob
 seqcache={}
 def render_seq(sh,t):
     fs=seqcache.setdefault(sh['seq'],sorted(glob.glob(os.path.join(sh['seq'],'*.jpg'))))
-    i=min(len(fs)-1,max(0,int((t-sh['start'])*FPS)))
+    i=min(len(fs)-1,max(0,int((t-sh['start']+sh.get('offset',0))*FPS)))
     im=Image.open(fs[i]).convert('RGB')
     return im if im.size==(W,H) else ImageOps.fit(im,(W,H))
 def render(sh,t):
