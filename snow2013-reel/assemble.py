@@ -40,7 +40,6 @@ PIECES = (
     nar(54.15, 61.50) +
     bite('b_omri', [(1051.45, 1055.98)]) +
     nar(73.85, 105.45) + nar(109.25, 112.20, gap=0.2) + nar(114.60, 117.85, gap=0.06) +
-    nar(119.00, 121.16, gap=0.35) +
     bite('b_woman', [(717.95, 719.25), (719.35, 721.12), (722.95, 724.08)]) +
     nar(151.35, 155.00, gap=0.35)
 )
@@ -153,7 +152,6 @@ shots = [
     P(W('ברחובות', 109) - L, 'q09', 'in'),
     Q(W('מלחמות', 109) - L, 'n10_snowball'),
     P(W('וילדים', 114) - L, 'p19', 'in'),
-    P(W('13', 118.5) - L, 'q00', 'right'),
     P(W('תעקבו', 151) - 0.3, 'p04', 'out'),
 ]
 # bites with sound: the first piece fades in (PRE early), later jump-cut pieces are hard cuts
@@ -241,9 +239,10 @@ json.dump(caps, open('captions.json', 'w'), ensure_ascii=False, indent=0)
 
 tl = json.load(open('timeline.json'))
 tl.update(duration=D, shots=shots, news10_slots=[],
-          title=dict(start=round(T(4.4) - 0.2, 2), end=round(W('ירושלים', 5) - L + 0.25, 2)),
+          title=dict(start=0, end=round(W('ירושלים', 5) - L + 0.25, 2)),
           stats=[dict(start=round(W('ועשרות', 41.5), 2), end=round(W('ועשרות', 41.5) + 2.6, 2), big='עשרות אלפים', small='בתים ללא חשמל')],
           endcard=dict(start=round(W('תעקבו', 151) - 0.3, 2), end=D),
+          sticker=dict(start=round(T(4.40) - 0.25, 2), end=round(W('בירושלים', 17) - 0.2, 2)),
           profile=dict(name='טל שמאי', followers='66.7K', photo='photos/profile.jpg' if os.path.exists('photos/profile.jpg') else ''))
 tl.pop('bites', None)
 json.dump(tl, open('timeline.json', 'w'), ensure_ascii=False, indent=1)

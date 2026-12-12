@@ -51,7 +51,7 @@ window.draw=function(t){
       const tip=main.getPointAtLength(L*a), back=main.getPointAtLength(Math.max(0,L*a-30));
       const ang=Math.atan2(tip.y-back.y,tip.x-back.x)*180/Math.PI;
       const g=el('g',{transform:`translate(${tip.x},${tip.y}) rotate(${ang})`},dyn);el('path',{d:'M18,0 L-26,-26 L-14,0 L-26,26 Z',fill:'#cfeaff'},g);
-      const [lx,ly]=P(50,61.5);label(lx+30,ly-30,'אוויר קוטבי',60,clamp((t-B.polar)/0.8));label(lx+30,ly+28,'מצפון רוסיה',40,clamp((t-B.russia)/0.8),'lbl sub');
+      const [lx,ly]=P(50,61.5);label(lx-60,ly-30,'אוויר קוטבי',60,clamp((t-B.polar)/0.8));label(lx-60,ly+28,'מצפון רוסיה',40,clamp((t-B.russia)/0.8),'lbl sub');
       const [tx,ty]=P(33,40.5);label(tx-150,ty,'טורקיה',38,clamp((t-B.turkey)/0.8),'lbl sub');}
     const lo=ease((t-B.low)/1.2),[lx2,ly2]=P(32.6,34.4);
     if(lo>0){el('circle',{cx:lx2,cy:ly2,r:150*lo,fill:'url(#lo)'},dyn);
@@ -74,7 +74,8 @@ window.draw=function(t){
       el('circle',{cx:x,cy:y,r:14,fill:col,opacity:u},dyn);
       const ph=((t-t0)*45)%70;el('circle',{cx:x,cy:y,r:18+ph,fill:'none',stroke:col,'stroke-width':4,opacity:Math.max(0,.8-ph/70)},dyn);
       const lx=470;el('path',{d:`M${x},${y} L${lx+30},${ly+18}`,stroke:col,'stroke-width':3,opacity:.75*u,fill:'none'},dyn);
-      label(lx,ly,name,50,u,'lbl','end');
+      const nt=label(lx,ly,name,46,u,'lbl nm','end');nt.setAttribute('opacity',1);const bb=nt.getBoundingClientRect();nt.setAttribute('opacity',u);
+      const bub=el('rect',{x:bb.left-22,y:bb.top-6,width:bb.width+44,height:bb.height+12,rx:(bb.height+12)/2,fill:col==='#ffffff'?'#2f7bff':'#12a58c',opacity:u},dyn);dyn.insertBefore(bub,nt);
       label(lx,ly+66,val,52,u,'lbl','end').setAttribute('fill',col==='#ffffff'?'#bfe3ff':'#8ff0de');});
   }
 };

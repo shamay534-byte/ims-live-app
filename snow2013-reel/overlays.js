@@ -28,9 +28,8 @@ function stateAt(t) {
     caption: end ? '' : (at(caps, t) || {}).text || '',
     quote: !end && !!(at(caps, t) || {}).quote,
     tv: /seq\/(n10_|b_|c_)/.test(shot.seq || ''),
-    map: /seq\/(depths|synoptic)/.test(shot.seq || ''),
+    sticker: !!tl.sticker && t >= tl.sticker.start && t < tl.sticker.end,
     credit: news ? news.credit : shot.credit,
-    news: /seq\/(n10_|b_|c_)/.test(shot.seq || ''),
     stat: end ? null : at(tl.stats, t) || null,
     end,
   };
@@ -42,25 +41,26 @@ const css = `
 html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-family:Heebo,sans-serif;color:#fff;overflow:hidden}
 .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,12,25,.62) 0,rgba(5,12,25,.25) 28%,rgba(5,12,25,0) 42%,rgba(5,12,25,0) 52%,rgba(5,12,25,.45) 68%,rgba(5,12,25,.78) 100%)}
 .dim{position:absolute;inset:0;background:rgba(5,12,25,.6)}
-.title{position:absolute;top:300px;width:100%;text-align:center}
+.title{position:absolute;top:205px;width:100%;text-align:center}
 .title .kicker{font:700 40px Heebo;letter-spacing:10px;color:#cfe3ff;text-shadow:0 2px 18px rgba(0,0,0,.9)}
 .title .main{font:900 150px/1.0 'Frank Ruhl Libre',serif;margin-top:18px;text-shadow:0 6px 40px rgba(0,0,0,.85)}
 .title .year{display:inline-block;margin-top:26px;font:700 52px Heebo;letter-spacing:6px;padding:8px 34px;border-top:2px solid rgba(255,255,255,.75);border-bottom:2px solid rgba(255,255,255,.75);text-shadow:0 2px 18px rgba(0,0,0,.9)}
-.cap{position:absolute;bottom:560px;width:100%;text-align:center;padding:0 70px}
-.cap.top{bottom:auto;top:330px;height:270px;display:flex;align-items:flex-end;justify-content:center}
-.cap.low{bottom:300px}
-.prof{display:flex;flex-direction:row;align-items:center;gap:30px;margin-top:60px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:120px;padding:18px 44px 18px 18px;backdrop-filter:blur(8px)}
-.prof .ph{width:170px;height:170px;border-radius:50%;background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7);padding:6px}
-.prof .ph div{width:100%;height:100%;border-radius:50%;border:5px solid #0b1626;background:#22324a center/cover;display:flex;align-items:center;justify-content:center;font:900 64px Heebo}
-.prof .nm{font:900 54px Heebo;text-align:right}
-.prof .fl{font:700 40px Heebo;color:#ffe7a3;text-align:right;margin-top:4px}
-.prof .bt{display:inline-block;margin-top:12px;background:#0095f6;border-radius:14px;padding:6px 30px;font:800 32px Heebo}
-.cap.q span{font:800 64px/1.2 Heebo;color:#ffe7a3}
+.cap{position:absolute;top:1445px;width:100%;text-align:center;padding:0 120px}
+.cap.q span{font:800 62px/1.2 Heebo;color:#ffe7a3}
+.card{position:absolute;left:95px;top:650px;width:196px;padding:16px 12px 14px;background:#fff;border-radius:30px;text-align:center;color:#111;box-shadow:0 6px 26px rgba(0,0,0,.35)}
+.card .ph{width:132px;height:132px;margin:0 auto;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,#f9ce34,#ee2a7b,#6228d7,#ee2a7b,#f9ce34)}
+.card .ph div{width:100%;height:100%;border-radius:50%;border:4px solid #fff;background:#cfd8e3 center/cover}
+.card .n{font:900 46px/1 Heebo;margin-top:14px;direction:ltr}
+.card .f{font:400 30px Heebo;color:#666;margin-top:6px}
+.card .b{font:900 32px Heebo;background:#efefef;border-radius:16px;padding:8px 0;margin-top:12px}
+.card.big{position:relative;left:auto;top:auto;width:300px;padding:24px 18px 20px;border-radius:44px;margin:56px auto 0}
+.card.big .ph{width:200px;height:200px;padding:7px}.card.big .n{font-size:70px}.card.big .f{font-size:44px}.card.big .b{font-size:46px;border-radius:22px;padding:10px 0}
 .endcard .cta{font:700 38px/1.35 Heebo;margin-top:44px;color:#ffe7a3;text-shadow:0 2px 18px rgba(0,0,0,.95)}
-.cap span{font:900 74px/1.2 Heebo;text-shadow:0 0 6px rgba(0,0,0,.9),0 4px 26px rgba(0,0,0,.95);-webkit-text-stroke:1.5px rgba(0,0,0,.35)}
-.credit{position:absolute;bottom:300px;right:60px;left:60px;text-align:right;font:400 25px Heebo;color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,1)}
+.cap span{font:900 68px/1.18 Heebo;text-shadow:0 0 6px rgba(0,0,0,.9),0 4px 26px rgba(0,0,0,.95);-webkit-text-stroke:1.5px rgba(0,0,0,.35)}
+.credit{position:absolute;top:238px;right:115px;left:115px;text-align:right;font:400 25px Heebo;color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,1)}
+.credit.t{top:545px}
 .credit b{font-weight:700}
-.news{position:absolute;top:250px;right:60px;font:900 30px Heebo;background:#c8102e;padding:6px 18px;border-radius:4px}
+.news{position:absolute;top:566px;right:110px;font:900 28px Heebo;background:#c8102e;padding:5px 16px;border-radius:6px 6px 0 0}
 .stat{position:absolute;top:330px;width:100%;text-align:center}
 .stat .big{font:900 170px/1 'Frank Ruhl Libre',serif;text-shadow:0 6px 40px rgba(0,0,0,.85)}
 .stat .small{font:700 50px Heebo;margin-top:10px;color:#e3efff;text-shadow:0 2px 18px rgba(0,0,0,.95)}
@@ -72,16 +72,16 @@ html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-f
 `;
 
 const photo = tl.profile && tl.profile.photo && fs.existsSync(tl.profile.photo) ? 'data:image/jpeg;base64,' + fs.readFileSync(tl.profile.photo).toString('base64') : '';
-const prof = () => `<div class="prof"><div class="ph"><div style="${photo ? `background-image:url(${photo})` : ''}">${photo ? '' : 'ט״ש'}</div></div><div><div class="nm">${tl.profile.name}</div><div class="fl"><bdi dir="ltr">${tl.profile.followers}</bdi> עוקבים</div><div class="bt">עקבו</div></div></div>`;
+const prof = (big) => `<div class="card${big ? ' big' : ''}"><div class="ph"><div style="${photo ? `background-image:url(${photo})` : ''}"></div></div><div class="n">${tl.profile.followers}</div><div class="f">עוקבים</div><div class="b">במעקב</div></div>`;
 function html(s) {
   let h = s.end ? '<div class="dim"></div>' : '<div class="scrim"></div>';
   if (s.title) h += `<div class="title"><div class="kicker">בחזרה לסופת השלג</div><div class="main">ירושלים</div><div class="year">דצמבר 2013</div></div>`;
   if (s.stat) h += `<div class="stat"><div class="big"><bdi dir="auto">${s.stat.big}</bdi></div><div class="small">${s.stat.small}</div></div>`;
-  if (s.caption) h += `<div class="cap${s.tv ? ' top' : s.map ? ' low' : ''}${s.quote ? ' q' : ''}"><span>${s.caption}</span></div>`;
-  if (s.news) h += `<div class="news">ארכיון · חדשות 10</div>`;
+  if (s.caption) h += `<div class="cap${s.quote ? ' q' : ''}"><span>${s.caption}</span></div>`;
+  if (s.sticker) h += prof(false);
   if (s.end) h += `<div class="endcard"><div class="main">13 שנה<br>לסופת השלג</div><div class="sub">ירושלים · דצמבר 2013</div><div class="cta">עקבו לעוד מזג אוויר נוסטלגי,<br>תחזיות ועדכונים</div>
-    ${prof()}</div>`;
-  else if (s.credit) h += `<div class="credit">${s.credit.split(' · ').map((x, i) => i === 0 ? x.replace(/^(צילום:)\s*(.*)$/, '<b>$1</b> <bdi>$2</bdi>') : `<bdi>${x}</bdi>`).join(' &nbsp;|&nbsp; ')}</div>`;
+    ${prof(true)}</div>`;
+  else if (s.credit) h += `<div class="credit${s.title ? ' t' : ''}">${s.credit.split(' · ').map((x, i) => i === 0 ? x.replace(/^(צילום:)\s*(.*)$/, '<b>$1</b> <bdi>$2</bdi>') : `<bdi>${x}</bdi>`).join(' &nbsp;|&nbsp; ')}</div>`;
   return `<!doctype html><html lang="he"><head><meta charset="utf-8"><style>${css}</style></head><body>${h}</body></html>`;
 }
 

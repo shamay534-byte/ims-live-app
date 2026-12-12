@@ -1,5 +1,5 @@
 {
- "duration": 118.78,
+ "duration": 116.27,
  "shots": [
   {
    "seq": "seq/c_1292",
@@ -303,44 +303,37 @@
   {
    "photo": "photos/p19.jpg",
    "start": 101.73,
-   "end": 105.33,
+   "end": 105.02,
    "motion": "in",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
-   "photo": "photos/q00.jpg",
-   "start": 105.33,
-   "end": 107.53,
-   "motion": "right",
-   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
-  },
-  {
    "seq": "seq/b_woman_0",
-   "start": 107.53,
+   "start": 105.02,
    "credit": "",
    "offset": 0,
-   "end": 109.18
+   "end": 106.67
   },
   {
    "seq": "seq/b_woman_1",
-   "start": 109.18,
+   "start": 106.67,
    "credit": "",
    "offset": 0.25,
    "hard": true,
-   "end": 111.05
+   "end": 108.54
   },
   {
    "seq": "seq/b_woman_2",
-   "start": 111.05,
+   "start": 108.54,
    "credit": "",
    "offset": 0.25,
    "hard": true,
-   "end": 112.32
+   "end": 109.81
   },
   {
    "photo": "photos/p04.jpg",
-   "start": 112.32,
-   "end": 118.78,
+   "start": 109.81,
+   "end": 116.27,
    "motion": "out",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   }
@@ -357,7 +350,7 @@
  ],
  "news10_slots": [],
  "title": {
-  "start": 5.72,
+  "start": 0,
   "end": 7.93
  },
  "stats": [
@@ -369,12 +362,16 @@
   }
  ],
  "endcard": {
-  "start": 112.32,
-  "end": 118.78
+  "start": 109.81,
+  "end": 116.27
  },
  "profile": {
   "name": "טל שמאי",
   "followers": "66.7K",
-  "photo": ""
+  "photo": "photos/profile.jpg"
+ },
+ "sticker": {
+  "start": 5.67,
+  "end": 18.76
  }
 }
