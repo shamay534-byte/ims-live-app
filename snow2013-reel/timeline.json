@@ -1,155 +1,176 @@
 {
- "duration": 97.0,
+ "duration": 99.0,
  "shots": [
   {
    "photo": "photos/p04.jpg",
    "start": 0,
-   "end": 4.6,
+   "end": 4.46,
    "motion": "in",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   },
   {
    "photo": "photos/q02.jpg",
-   "start": 4.6,
-   "end": 8.87,
+   "start": 4.46,
+   "end": 9.03,
    "motion": "in",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
-   "seq": "seq/synoptic",
-   "start": 8.87,
-   "end": 27.12,
-   "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה"
-  },
-  {
-   "photo": "photos/q04.jpg",
-   "start": 27.12,
-   "end": 30.88,
-   "motion": "up",
-   "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
-  },
-  {
    "photo": "photos/p05.jpg",
-   "start": 30.88,
-   "end": 34.31,
-   "motion": "in",
+   "start": 9.03,
+   "end": 11.44,
+   "motion": "up",
    "credit": "צילום: Hedva Sanderovitz · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
+   "photo": "photos/p18.jpg",
+   "start": 11.44,
+   "end": 14.28,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p21.jpg",
+   "start": 14.28,
+   "end": 16.32,
+   "motion": "up",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
    "seq": "seq/depths",
-   "start": 34.31,
-   "end": 50.64,
+   "start": 16.32,
+   "end": 27.44,
    "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה"
   },
   {
    "photo": "photos/p07.jpg",
-   "start": 50.64,
-   "end": 53.56,
+   "start": 27.44,
+   "end": 30.2,
    "motion": "right",
    "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p16.jpg",
-   "start": 53.56,
-   "end": 55.76,
+   "start": 30.2,
+   "end": 32.48,
    "motion": "in",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p22.jpg",
-   "start": 55.76,
-   "end": 58.96,
+   "start": 32.48,
+   "end": 35.52,
    "motion": "left",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p09.jpg",
-   "start": 58.96,
-   "end": 61.36,
+   "start": 35.52,
+   "end": 38.08,
    "motion": "left",
    "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p17.jpg",
-   "start": 61.36,
-   "end": 65.52,
+   "start": 38.08,
+   "end": 42.32,
    "motion": "up",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p10.jpg",
-   "start": 65.52,
-   "end": 68.32,
+   "start": 42.32,
+   "end": 45.19,
    "motion": "right",
    "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
+   "seq": "seq/synoptic",
+   "start": 45.19,
+   "end": 63.2,
+   "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה"
+  },
+  {
+   "photo": "photos/q04.jpg",
+   "start": 63.2,
+   "end": 67.6,
+   "motion": "up",
+   "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
+  },
+  {
+   "photo": "photos/p14.jpg",
+   "start": 67.6,
+   "end": 70.96,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
    "photo": "photos/p12.jpg",
-   "start": 68.32,
-   "end": 71.92,
+   "start": 70.96,
+   "end": 74.72,
    "motion": "up",
    "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p26.jpg",
-   "start": 71.92,
-   "end": 73.2,
+   "start": 74.72,
+   "end": 76.0,
    "motion": "left",
    "credit": "צילום: Eldad Cohen Tzedek · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/q01.jpg",
-   "start": 73.2,
-   "end": 74.84,
+   "start": 76.0,
+   "end": 77.64,
    "motion": "in",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p01.jpg",
-   "start": 74.84,
-   "end": 76.08,
+   "start": 77.64,
+   "end": 78.96,
    "motion": "right",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/q09.jpg",
-   "start": 76.08,
-   "end": 78.4,
+   "start": 78.96,
+   "end": 81.32,
    "motion": "in",
    "credit": "צילום: SuperJew · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0"
   },
   {
    "photo": "photos/p00.jpg",
-   "start": 78.4,
-   "end": 80.16,
+   "start": 81.32,
+   "end": 83.12,
    "motion": "left",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p19.jpg",
-   "start": 80.16,
-   "end": 83.35,
+   "start": 83.12,
+   "end": 86.44,
    "motion": "in",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p11.jpg",
-   "start": 83.35,
-   "end": 86.4,
+   "start": 86.44,
+   "end": 89.12,
    "motion": "in",
    "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/q00.jpg",
-   "start": 86.4,
-   "end": 88.72,
+   "start": 89.12,
+   "end": 91.44,
    "motion": "right",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p04.jpg",
-   "start": 88.72,
-   "end": 97.0,
+   "start": 91.44,
+   "end": 99.0,
    "motion": "out",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   }
@@ -158,52 +179,64 @@
   "Miriam Mezzera",
   "זאב שטיין",
   "Hedva Sanderovitz",
-  "Shirley Saramito",
   "Dror Feitelson",
+  "Shirley Saramito",
   "יהודה גרינברג",
   "Eldad Cohen Tzedek",
   "SuperJew"
  ],
  "news10_slots": [
   {
-   "start": 50.64,
-   "end": 58.96,
+   "start": 27.44,
+   "end": 35.52,
    "file": "news10/route1.mp4",
    "credit": "חדשות 10 (ערוץ 10) · 13.12.2013"
   },
   {
-   "start": 58.96,
-   "end": 68.32,
+   "start": 35.52,
+   "end": 45.19,
    "file": "news10/rescue.mp4",
    "credit": "חדשות 10 (ערוץ 10) · 13.12.2013"
   }
  ],
  "title": {
-  "start": 0.0,
-  "end": 4.5
+  "start": 0,
+  "end": 4.4
  },
  "stats": [
   {
-   "start": 50.64,
-   "end": 53.56,
+   "start": 11.44,
+   "end": 14.28,
+   "big": "⁦40–70⁩ ס״מ",
+   "small": "שלג בירושלים"
+  },
+  {
+   "start": 14.28,
+   "end": 16.32,
+   "big": "קרוב למטר",
+   "small": "בגוש עציון"
+  },
+  {
+   "start": 27.44,
+   "end": 30.2,
    "big": "1 · 443",
    "small": "כבישים נסגרו לתנועה"
   },
   {
-   "start": 55.76,
-   "end": 58.96,
+   "start": 32.48,
+   "end": 35.52,
    "big": "עשרות אלפים",
    "small": "בתים ללא חשמל"
   },
   {
-   "start": 62.2,
-   "end": 65.52,
+   "start": 38.92,
+   "end": 42.32,
    "big": "כ־2,000",
    "small": "נהגים חולצו מהשלג"
   }
  ],
  "endcard": {
-  "start": 92.7,
-  "end": 97.0
+  "start": 95.4,
+  "end": 99.0
  }
 }

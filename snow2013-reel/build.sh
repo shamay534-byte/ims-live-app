@@ -6,9 +6,9 @@ python3 captions.py >/dev/null
 node overlays.js
 D=$(python3 -c "import json;print(json.load(open('timeline.json'))['duration'])")
 NEWS=""; NF=""; IDX=4; CHAIN="[g]"
-for slot in $(python3 -c "import json,os;[print(f\"{s['file']},{s['start']},{s['end']}\") for s in json.load(open('timeline.json'))['news10_slots'] if os.path.exists(s['file'])]"); do
-  IFS=, read f a b <<<"$slot"
-  NEWS="$NEWS -i $f"
+for slot in $(python3 -c "import json,os;[print(f\"{s['file']},{s['start']},{s['end']},{s.get('ss',0)}\") for s in json.load(open('timeline.json'))['news10_slots'] if os.path.exists(s['file'])]"); do
+  IFS=, read f a b ss <<<"$slot"
+  NEWS="$NEWS -ss $ss -i $f"
   # archive clip: blurred fill + sharp 4:3 picture in the middle, starts at slot start
   NF="$NF;[$IDX:v]setpts=PTS-STARTPTS+$a/TB,split[n${IDX}a][n${IDX}b];[n${IDX}a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=30:2,eq=brightness=-0.15[n${IDX}bg];[n${IDX}b]scale=1080:-2[n${IDX}fg];[n${IDX}bg][n${IDX}fg]overlay=0:(H-h)/2-80[n${IDX}];${CHAIN}[n${IDX}]overlay=0:0:enable='between(t,$a,$b)':eof_action=pass[c$IDX]"
   CHAIN="[c$IDX]"; IDX=$((IDX+1))

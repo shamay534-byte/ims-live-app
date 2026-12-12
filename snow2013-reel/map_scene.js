@@ -36,11 +36,11 @@ window.draw=function(t){
   dyn.innerHTML='';
   if(SCENE==='synoptic'){
     // 0 high (t 1.2), 1 polar arrow (3.5-8), 2 low (9.8), 3 moisture (11.5), 4 snow (12.5+)
-    const hi=ease((t-2.2)/1.2), [hx,hy]=P(12,52);
+    const hi=ease((t-2.6)/1.2), [hx,hy]=P(12,52);
     if(hi>0){el('circle',{cx:hx,cy:hy,r:260*hi,fill:'url(#hi)'},dyn);
       label(hx,hy+40,'H',140*hi,hi);label(hx,hy+110,'רמה ברומטרית',46,hi,'lbl sub');}
     const arrowPts=[[56,64],[47,57],[38,48],[34.5,40.5],[33.6,36.6]];
-    const a=ease((t-4.3)/5.0);
+    const a=ease((t-4.2)/5.0);
     if(a>0){const pth=el('path',{d:curve(arrowPts),fill:'none',stroke:'#9fd4ff','stroke-width':26,'stroke-linecap':'round',opacity:.25,filter:'url(#glow)'},dyn);
       const L=pth.getTotalLength();
       const main=el('path',{d:curve(arrowPts),fill:'none',stroke:'#cfeaff','stroke-width':14,'stroke-linecap':'round','stroke-dasharray':L,'stroke-dashoffset':L*(1-a)},dyn);
@@ -50,25 +50,25 @@ window.draw=function(t){
       const tip=main.getPointAtLength(L*a), back=main.getPointAtLength(Math.max(0,L*a-30));
       const ang=Math.atan2(tip.y-back.y,tip.x-back.x)*180/Math.PI;
       const g=el('g',{transform:`translate(${tip.x},${tip.y}) rotate(${ang})`},dyn);el('path',{d:'M18,0 L-26,-26 L-14,0 L-26,26 Z',fill:'#cfeaff'},g);
-      const [lx,ly]=P(50,61.5);label(lx+30,ly-30,'אוויר קוטבי',60,clamp((t-5.0)/0.8));label(lx+30,ly+28,'מצפון רוסיה',40,clamp((t-5.8)/0.8),'lbl sub');
-      const [tx,ty]=P(33,40.5);label(tx-150,ty,'טורקיה',38,clamp((t-8.0)/0.8),'lbl sub');}
-    const lo=ease((t-10.7)/1.2),[lx2,ly2]=P(32.6,34.4);
+      const [lx,ly]=P(50,61.5);label(lx+30,ly-30,'אוויר קוטבי',60,clamp((t-5.5)/0.8));label(lx+30,ly+28,'מצפון רוסיה',40,clamp((t-6.0)/0.8),'lbl sub');
+      const [tx,ty]=P(33,40.5);label(tx-150,ty,'טורקיה',38,clamp((t-7.9)/0.8),'lbl sub');}
+    const lo=ease((t-10.9)/1.2),[lx2,ly2]=P(32.6,34.4);
     if(lo>0){el('circle',{cx:lx2,cy:ly2,r:150*lo,fill:'url(#lo)'},dyn);
       for(let k=0;k<3;k++){el('path',{d:`M${lx2+ (50+k*35)*lo},${ly2} A${(50+k*35)*lo},${(50+k*35)*lo} 0 1,1 ${lx2},${ly2-(50+k*35)*lo}`,fill:'none',stroke:'#9ad0ff','stroke-width':4,opacity:.7*lo,transform:`rotate(${-t*40+k*50} ${lx2} ${ly2})`},dyn)}
       label(lx2,ly2+35,'L',100*lo,lo);label(lx2-200,ly2-20,'שקע קר',54,lo);}
-    const m=ease((t-12.7)/1.2);
+    const m=ease((t-12.9)/1.2);
     if(m>0){[[27,33.2],[25.5,34.4],[28.5,32.2]].forEach(([lo_,la],i)=>{const [x,y]=P(lo_,la),[x2,y2]=P(33.6,32.2+i*0.6);
         el('path',{d:`M${x},${y} Q${(x+x2)/2},${(y+y2)/2+40} ${x+(x2-x)*m},${y+(y2-y)*m}`,fill:'none',stroke:'#5fe0c8','stroke-width':8,'stroke-linecap':'round','stroke-dasharray':'16 18','stroke-dashoffset':-t*90,opacity:.9},dyn)});
       const [x,y]=P(26.5,31.8);label(x,y+70,'לחות מהים',46,m,'lbl sub');}
-    const s=ease((t-14.3)/1.5);
+    const s=ease((t-14.5)/1.5);
     if(s>0){const [cx,cy]=P(35.2,32.2);
       snow.forEach(([u,v],i)=>{const yy=cy-130+((v*260+t*60+i*7)%260),xx=cx-90+u*180;
         el('circle',{cx:xx,cy:yy,r:1.5+(i%3)*0.8,fill:'#fff',opacity:.85*s},dyn)});
       label(cx+190,cy+20,'שלג',80,s);}
   } else {
-    const items=[[35.75,33.0,'רמת הגולן','עשרות ס״מ',9.1,300,'#ffffff'],[35.5,32.96,'צפת והגליל','עשרות ס״מ',8.3,475,'#ffffff'],
-      [35.17,32.10,'השומרון ואריאל','שלג כבד ועבה',5.0,650,'#ffffff'],[34.78,32.08,'מישור החוף','גשמי זעף והצפות',12.8,825,'#5fe0c8'],
-      [35.21,31.77,'ירושלים','\u206640–70\u2069 ס״מ',0.0,1000,'#ffffff'],[35.12,31.65,'גוש עציון','קרוב למטר',2.9,1175,'#ffffff']];
+    const items=[[35.75,33.0,'רמת הגולן','עשרות ס״מ',4.0,300,'#ffffff'],[35.5,32.96,'צפת והגליל','עשרות ס״מ',3.2,475,'#ffffff'],
+      [35.17,32.10,'השומרון ואריאל','שלג כבד ועבה',0.3,650,'#ffffff'],[34.78,32.08,'מישור החוף','גשמי זעף והצפות',7.7,825,'#5fe0c8'],
+      [35.21,31.77,'ירושלים','\u206640–70\u2069 ס״מ',0.0,1000,'#ffffff'],[35.12,31.65,'גוש עציון','קרוב למטר',0.0,1175,'#ffffff']];
     items.forEach(([lo_,la,name,val,t0,ly,col])=>{const u=ease((t-t0)/0.7);if(u<=0)return;const [x,y]=P(lo_,la);
       el('circle',{cx:x,cy:y,r:14,fill:col,opacity:u},dyn);
       const ph=((t-t0)*45)%70;el('circle',{cx:x,cy:y,r:18+ph,fill:'none',stroke:col,'stroke-width':4,opacity:Math.max(0,.8-ph/70)},dyn);
