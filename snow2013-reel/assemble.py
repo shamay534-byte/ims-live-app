@@ -31,11 +31,10 @@ def bite(name, parts, src=PART, gap=0.25, vo=False, audio=None, words='part'):
             for i, (x, y) in enumerate(parts)]
 
 PIECES = (
-    bite('b_talopen', [(3040.90, 3041.66), (3042.65, 3043.92), (3044.40, 3045.84), (3046.45, 3046.98)],
-         src=FULL, audio=TAL_ISO, words='tal', gap=0) +
-    bite('b_anchor', [(1291.20, 1296.72)], vo=True, gap=0.12) +
+    bite('b_talopen', [(10326.15, 10327.10), (10332.70, 10336.45)], src=FULL, words='tal2', gap=0) +
+    bite('b_anchor', [(1291.20, 1295.03)], vo=True, gap=0.12) +
     nar(4.44, 13.20, gap=0.05) + nar(14.05, 16.42, gap=0.2) + nar(17.98, 32.65, gap=0.12) +
-    bite('b_tal', [(3048.80, 3050.45), (3050.68, 3052.08)], src=FULL, audio=TAL_ISO, words='tal', gap=0.15) +
+    bite('b_tal', [(10338.10, 10340.62), (10361.25, 10363.50)], src=FULL, words='tal2', gap=0.15) +
     nar(34.20, 39.88, gap=0.15) + nar(41.85, 44.10, gap=0.06) +
     bite('b_driver', [(734.70, 739.50)], gap=0.15) +
     nar(54.15, 61.50, gap=0.15) +
@@ -121,7 +120,7 @@ L = 0.1
 pc = {p['name']: p for p in PIECES if p['k'] == 'bite'}
 an = pc['b_anchor_0']
 shots = [
-    Q(an['start'], 'c_1292'), Q(BW('בכניסות', 1292, an) - L, 'c_48'), Q(BW('ובתוך', 1294, an) - L, 'c_54'), Q(BW('בשל', 1294.5, an) - L, 'c_96'),
+    Q(an['start'], 'c_1292'), Q(BW('בכניסות', 1292, an) - L, 'c_48'), Q(BW('ובתוך', 1294, an) - L, 'c_54'),
     P(T(4.44) - 0.1, 'p04', 'in'),
     Q(W('ירושלים', 5) - L, 'c_1068'),
     Q(W('התעוררנו', 5) - L, 'c_12'),
@@ -183,7 +182,7 @@ if '--maps' in sys.argv:
 # ---------- captions ----------
 MERGE = [('40 עד 70 סנטימטר', '\u206640–70\u2069\u00a0ס״מ'), ('וארבע ארבע שלוש', 'ו־443'), ('ארבע עשרה', '14'), ('ינואר אלפיים', 'ינואר 2000'),
          ('ארבעים סנטימטרים', '40 ס״מ'), ('כאלף חמש מאות', 'כ־1,500'), ('שק הקר', 'שקע קר'), ('בלבן', 'לבן'), ('מספר אחד', 'מספר 1'),
-         ('ומאז לא יודעת', ''), ('לתל אביב', 'לתל אביב'), ('כדורי שלג', 'כדורי שלג,')]
+         ('ומאז לא יודעת', ''), ('לתל אביב', 'לתל אביב'), ('כדורי שלג', 'כדורי שלג,'), ('רם', 'רעם')]
 def merge(ws):
     out, i = [], 0
     while i < len(ws):
@@ -202,6 +201,8 @@ def chunks(words, quote=False):
         cur.append(w)
         if re.search(r'[.,:?!…]$', w[0]) or w[0].endswith('...'): phr.append(cur); cur = []
     if cur: phr.append(cur)
+    for i in range(len(phr) - 2, -1, -1):  # glue a lone short interjection ("או,") onto the next phrase
+        if len(phr[i]) == 1 and len(phr[i][0][0].strip('.,')) <= 2: phr[i:i + 2] = [phr[i] + phr[i + 1]]
     out = []
     for p in phr:
         n = len(p); k = max(1, round(n / 3.6)) if n > 4 else 1; size = -(-n // k)
@@ -214,6 +215,7 @@ def tidy(c):
     c['text'] = f'"{s}"' if c['quote'] else s
     return c
 talw = [w for w in json.load(open(f'{SCR}/a_tal.json'))['words'] if w['type'] == 'word']
+talw2 = [w for w in json.load(open(f'{SCR}/tr/a_9400.json'))['words'] if w['type'] == 'word']
 # group words by take (consecutive narration pieces form one take) and chunk per take
 groups, cur, curk = [], [], None
 for p in PIECES:
@@ -223,7 +225,7 @@ for p in PIECES:
     if p['k'] == 'nar':
         cur += [(w['text'], T(w['start']), T(min(w['end'], p['b']))) for w in recw if p['a'] <= w['start'] < p['b']]
     else:
-        src, off = (talw, 2990) if p['words'] == 'tal' else (partw, 0)
+        src, off = {'tal': (talw, 2990), 'tal2': (talw2, 9400)}.get(p['words'], (partw, 0))
         cur += [(w['text'], p['start'] + w['start'] + off - p['a'], p['start'] + min(w['end'] + off, p['b']) - p['a']) for w in src
                 if p['a'] <= w['start'] + off < p['b'] and w['text'] not in ('אה,', 'אה')]
     curk = k
