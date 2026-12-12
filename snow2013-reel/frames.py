@@ -40,10 +40,15 @@ def snow_bg(t):
     lay=lay.filter(ImageFilter.GaussianBlur(1.2))
     im.alpha_composite(lay);return im.convert('RGB')
 ARCH=('seq/c_','seq/n10_','seq/b_')
+_wm=Image.new('L',(W,H),0);ImageDraw.Draw(_wm).rectangle((26,612,96,682),fill=255);ImageDraw.Draw(_wm).rectangle((26,682,88,708),fill=255)
+_wm=_wm.filter(ImageFilter.GaussianBlur(5))
+def unmark(fr):  # blur the capture-site TV icon / watermark left of the Channel 10 logo
+    return Image.composite(fr.filter(ImageFilter.GaussianBlur(16)),fr,_wm)
 def render(sh,t):
     if 'seq' in sh:
         fr=render_seq(sh,t)
         if sh['seq'].startswith(ARCH):
+            fr=unmark(fr)
             bg=snow_bg(t);bg.paste(fr.crop((0,610,W,1420)),(0,610));return bg
         return fr
     im=img(sh['photo']);iw,ih=im.size
