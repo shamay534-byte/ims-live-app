@@ -1,111 +1,149 @@
-# Assembles the v5 edit: Tal's own recorded narration (rec/user_narration.m4a) interleaved with
-# original-sound Channel 10 bites. Writes voice.wav, timeline.json, captions.json, cuts the bite /
-# b-roll frame sequences and (with --maps) re-renders the two map scenes on the new word timings.
+# Assembles the edit: Tal's recorded narration (rec/user_narration.m4a, pauses tightened) interleaved with
+# original-sound Channel 10 bites, fast b-roll cuts from the 13.12.2013 special broadcast, photos and maps.
+# Writes voice.wav, timeline.json, captions.json; cuts frame sequences; --maps re-renders the map scenes.
 import json, os, re, subprocess, sys, wave
 import numpy as np
 
 SCR = '/tmp/claude-0/s/281426583443/scratchpad/news'
 PART, FULL, REC = f'{SCR}/part.mp4', f'{SCR}/full.mp4', 'rec/user_narration.m4a'
+TAL_ISO = (f'{SCR}/tal_iso.mp3', 3040.5)   # ElevenLabs voice-isolated audio of the Ariel live shot, starts at 3040.5
 SR = 48000
-CH10 = 'חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013'
-MAPC = 'גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה'
+PRE = 0.25
 
-# ---- the edit: narration takes (times in Tal's recording) and archive bites (times in the broadcast)
-SEGS = [
-    dict(k='bite', src=PART, a=1287.90, b=1296.85, name='b_anchor', credit='חדשות 10 · מבזק, 13.12.2013', words='part'),
-    dict(k='nar', a=4.40, b=32.65, gap=0.5),
-    dict(k='bite', src=FULL, a=3040.85, b=3052.10, name='b_tal', credit='חדשות 10 · טל שמאי, שידור חי מאריאל · 13.12.2013', words='tal'),
-    dict(k='nar', a=34.20, b=39.88),
-    dict(k='nar', a=41.85, b=44.10, gap=0.06),
-    dict(k='bite', src=PART, a=734.70, b=739.55, name='b_driver', credit=CH10, words='part'),
-    dict(k='nar', a=54.15, b=61.55),
-    dict(k='bite', src=PART, a=1051.45, b=1055.98, name='b_omri', credit='חדשות 10 · עמרי מניב, ירושלים · 13.12.2013', words='part'),
-    dict(k='nar', a=73.85, b=105.45),
-    dict(k='nar', a=109.25, b=112.20, gap=0.35),
-    dict(k='nar', a=114.60, b=117.85, gap=0.08),
-    dict(k='nar', a=119.00, b=121.16, gap=0.6),
-    dict(k='bite', src=PART, a=717.95, b=724.10, name='b_woman', credit=CH10, words='part'),
-    dict(k='nar', a=151.35, b=155.00, gap=0.6),
-]
-TAIL = 3.0
+recw = [w for w in json.load(open('rec/user_stt.json'))['words'] if w['type'] == 'word']
 
-t = 0.3
-for s in SEGS:
-    t += s.get('gap', 0.45) if s is not SEGS[0] else 0
-    s['start'] = round(t, 3); t += s['b'] - s['a']; s['end'] = round(t, 3)
+# ---------- pieces ----------
+def nar(a, b, gap=0.25):
+    """A narration take, split at pauses > 0.3 s so the pauses can be tightened."""
+    ws = [w for w in recw if a <= w['start'] < b]
+    out, pa = [], a
+    for w, nx in zip(ws, ws[1:]):
+        if nx['start'] - w['end'] > 0.3:
+            out.append([pa, w['end'] + 0.06, 0.26 if re.search(r'[.?!]$', w['text']) else 0.14])
+            pa = nx['start'] - 0.06
+    out.append([pa, b, 0])
+    ps, g = [], gap
+    for x, y, ng in out:
+        ps.append(dict(k='nar', a=x, b=y, gap=g)); g = ng
+    return ps
+def bite(name, parts, src=PART, gap=0.25, vo=False, audio=None, words='part'):
+    return [dict(k='bite', name=f'{name}_{i}', a=x, b=y, src=src, gap=(gap if i == 0 else 0.1), vo=vo, audio=audio, words=words)
+            for i, (x, y) in enumerate(parts)]
+
+PIECES = (
+    bite('b_anchor', [(1291.20, 1296.72)], vo=True, gap=0) +
+    nar(4.40, 13.20) + nar(14.05, 32.65) +
+    bite('b_tal', [(3040.90, 3041.66), (3042.65, 3043.92), (3044.40, 3045.84), (3046.45, 3048.25), (3048.80, 3050.45), (3050.68, 3052.08)],
+         src=FULL, audio=TAL_ISO, words='tal') +
+    nar(34.20, 39.88) + nar(41.85, 44.10, gap=0.06) +
+    bite('b_driver', [(734.70, 739.50)]) +
+    nar(54.15, 61.50) +
+    bite('b_omri', [(1051.45, 1055.98)]) +
+    nar(73.85, 105.45) + nar(109.25, 112.20, gap=0.2) + nar(114.60, 117.85, gap=0.06) +
+    nar(119.00, 121.16, gap=0.35) +
+    bite('b_woman', [(717.95, 719.25), (719.35, 721.12), (722.95, 724.08)]) +
+    nar(151.35, 155.00, gap=0.35)
+)
+TAIL = 2.6
+t = 0.15
+for p in PIECES:
+    t += p['gap']; p['start'] = round(t, 3); t += p['b'] - p['a']; p['end'] = round(t, 3)
 D = round(t + TAIL, 2)
 
 def T(r):  # recording time -> timeline time
-    for s in SEGS:
-        if s['k'] == 'nar' and s['a'] - 0.05 <= r <= s['b'] + 0.05: return s['start'] + r - s['a']
+    for p in PIECES:
+        if p['k'] == 'nar' and p['a'] - 0.07 <= r <= p['b'] + 0.07: return p['start'] + min(max(r, p['a']), p['b']) - p['a']
     raise ValueError(r)
-
-stt = json.load(open('rec/user_stt.json'))['words']
-recw = [w for w in stt if w['type'] == 'word']
 def W(prefix, after):
     for w in recw:
         if w['start'] >= after and w['text'].startswith(prefix): return T(w['start'])
     raise KeyError(prefix)
+partw = [w for w in json.load(open(f'{SCR}/a_part.json'))['words'] if w['type'] == 'word']
+def BW(prefix, after, piece):  # broadcast word -> timeline time
+    for w in partw:
+        if w['start'] >= after and w['text'].startswith(prefix): return piece['start'] + w['start'] - piece['a']
+    raise KeyError(prefix)
 
-# ---- audio: each piece extracted, loudness-matched, faded, placed
-def piece(src, a, b, target):
-    raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(a), '-t', str(b - a), '-i', src, '-vn', '-ac', '1', '-ar', str(SR),
-                          '-af', 'highpass=f=70', '-f', 's16le', '-'], capture_output=True).stdout
-    x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
-    m = re.search(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-nostdin', '-ss', str(a), '-t', str(b - a), '-i', src, '-vn', '-af', 'ebur128', '-f', 'null', '-'],
-                                                          capture_output=True, text=True).stderr.split('Summary')[-1])
-    x *= 10 ** ((target - float(m.group(1))) / 20)
-    f = int(0.03 * SR); r = np.linspace(0, 1, f)
-    x[:f] *= r; x[-f:] *= r[::-1]
-    return x
+# ---------- audio ----------
+def lufs(src, a, d):
+    e = subprocess.run(['ffmpeg', '-nostdin', '-ss', str(a), '-t', str(d), '-i', src, '-vn', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(re.search(r'I:\s+(-?[\d.]+) LUFS', e.split('Summary')[-1]).group(1))
+def pcm(src, a, d, af='highpass=f=70'):
+    raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(a), '-t', str(d), '-i', src, '-vn', '-ac', '1', '-ar', str(SR), '-af', af, '-f', 's16le', '-'], capture_output=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+def take_key(p): return p['name'].rsplit('_', 1)[0] if p['k'] == 'bite' else 'rec'
+gain = {}   # one gain per source take, so jump-cut pieces of one bite match
+for p in PIECES:
+    k = take_key(p)
+    if k in gain: continue
+    if k == 'rec': gain[k] = 10 ** ((-17 - lufs(REC, 0, 160)) / 20); continue
+    grp = [q for q in PIECES if take_key(q) == k]
+    src, off = (p['audio'] if p['audio'] else (p['src'], 0))
+    a0, b0 = grp[0]['a'], grp[-1]['b']
+    gain[k] = 10 ** ((-16 - lufs(src, a0 - off, b0 - a0)) / 20)
 voice = np.zeros(int(D * SR), np.float32)
-for s in SEGS:
-    x = piece(REC if s['k'] == 'nar' else s['src'], s['a'], s['b'], -17 if s['k'] == 'nar' else -18)
-    i = int(s['start'] * SR); voice[i:i + len(x)] += x[:len(voice) - i]
+for p in PIECES:
+    if p['k'] == 'nar': x = pcm(REC, p['a'], p['b'] - p['a'])
+    else:
+        src, off = (p['audio'] if p['audio'] else (p['src'], 0))
+        x = pcm(src, p['a'] - off, p['b'] - p['a'], 'highpass=f=90,acompressor=threshold=-24dB:ratio=3:attack=5:release=120' if p['audio'] else 'highpass=f=70')
+    x = x * gain[take_key(p)]
+    f = int(0.025 * SR); r = np.linspace(0, 1, f); x[:f] *= r; x[-f:] *= r[::-1]
+    i = int(p['start'] * SR); voice[i:i + len(x)] += x[:len(voice) - i]
 voice = np.clip(voice, -1, 1)
 with wave.open('voice.wav', 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((voice * 32767).astype(np.int16).tobytes())
 
-# ---- frame sequences for bites (with sound) and muted b-roll
+# ---------- frame sequences ----------
 LAYOUT = ("[0:v]fps=30,split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=28:2,"
           "eq=brightness=-0.18:saturation=0.8[bg];[b]scale=1080:810:flags=lanczos,unsharp=5:5:0.6[fg];[bg][fg]overlay=0:610")
-def cut(name, src, ss, dur, force=False):
+FORCE = '--recut' in sys.argv
+def cut(name, src, ss, dur):
     d = f'seq/{name}'
-    if os.path.isdir(d) and not force and len(os.listdir(d)) >= int(dur * 30) - 2: return
+    if os.path.isdir(d) and not FORCE and len(os.listdir(d)) >= int(dur * 30) - 2: return
     subprocess.run(['rm', '-rf', d]); os.makedirs(d)
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(ss), '-t', str(dur), '-i', src, '-filter_complex', LAYOUT, '-q:v', '3', f'{d}/f%04d.jpg'], check=True)
-PRE = 0.25
-for s in SEGS:
-    if s['k'] == 'bite': cut(s['name'], s['src'], s['a'] - PRE, s['b'] - s['a'] + PRE + 0.8, force='--recut' in sys.argv)
-BROLL = dict(n10_highway=1796, n10_stuck=715, n10_police=1810, n10_plow=1090, n10_relief=1330, n10_snowball=31.5)
-for n, ss in BROLL.items(): cut(n, PART, ss, 4.5, force='--recut' in sys.argv)
+for p in PIECES:
+    if p['k'] == 'bite' and not p['vo']: cut(p['name'], p['src'], p['a'] - PRE, p['b'] - p['a'] + PRE + 0.8)
+BROLL = dict(n10_highway=1796, n10_police=1810, n10_snowball=31.5)
+for s in [12, 24, 34.8, 48, 54, 84, 96, 162, 240, 264, 306, 744, 924, 1068, 1092, 1292, 1331]: BROLL[f'c_{s}'] = s
+for n, ss in BROLL.items(): cut(n, PART, ss, 3.5)
 
-# ---- shots
-old = {s['photo']: s for s in json.load(open('timeline.json'))['shots'] if 'photo' in s}
+# ---------- shots ----------
+old = {s['photo']: s for s in json.load(open('timeline_v4.json'))['shots'] if 'photo' in s}
+old['photos/q44.jpg'] = dict(photo='photos/q44.jpg', motion='left', credit='צילום: Avishay · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0')
 def P(start, name, motion=None):
     s = dict(old[f'photos/{name}.jpg']); s['start'] = round(start, 3)
     if motion: s['motion'] = motion
     return s
-def Q(start, name, credit=CH10, offset=0): return dict(seq=f'seq/{name}', start=round(start, 3), credit=credit, offset=offset)
-bite = {s['name']: s for s in SEGS if s['k'] == 'bite'}
-B = lambda n: Q(bite[n]['start'] - PRE, n, bite[n]['credit'])
-L = 0.12  # cut slightly before the word
+def Q(start, name, credit='', offset=0): return dict(seq=f'seq/{name}', start=round(start, 3), credit=credit, offset=offset)
+L = 0.1
+pc = {p['name']: p for p in PIECES if p['k'] == 'bite'}
+an = pc['b_anchor_0']
 shots = [
-    B('b_anchor'),
-    P(T(4.40) - 0.3, 'p04', 'in'),
-    P(W('דצמבר', 10) - L, 'q02', 'in'),
+    Q(0, 'c_1292'), Q(BW('בכניסות', 1292, an) - L, 'c_48'), Q(BW('ובתוך', 1294, an) - L, 'c_54'), Q(BW('בשל', 1294.5, an) - L, 'c_96'),
+    P(T(4.40) - 0.25, 'p04', 'in'),
+    Q(W('ירושלים', 5) - L, 'c_1068'),
+    Q(W('התעוררנו', 5) - L, 'c_12'),
+    Q(W('הגדולה', 5) - L, 'c_84'),
+    Q(W('דצמבר', 10) - L, 'c_24'),
+    P(W('סופת', 12) - L, 'q02', 'in'),
     P(W('בתוך', 14) - L, 'p05', 'up'),
-    Q(W('בירושלים', 17) - L, 'depths', MAPC),
-    B('b_tal'),
+    Q(W('בלי', 16) - L, 'c_162'),
+    Q(W('בירושלים', 17) - L, 'depths'),
+    P(W('גם', 28.9) - L, 'q44', 'left'),
     Q(W('כבישים', 34) - L, 'n10_highway'),
-    Q(W('אלפי', 35) - L, 'n10_stuck'),
+    Q(W('אלפי', 35) - L, 'c_34.8'),
+    Q(W('לאורך', 35) - L, 'c_744'),
+    Q(W('בדרך', 38) - L, 'c_306'),
     P(W('ועשרות', 41.5) - L, 'p22', 'left'),
-    B('b_driver'),
     Q(W('ואז', 54) - L, 'n10_police'),
-    Q(W('שוטרים', 54) - L, 'n10_plow'),
-    Q(W('ושכנים', 54) - L, 'n10_relief'),
-    B('b_omri'),
-    Q(W('אז', 73.8) - L, 'synoptic', MAPC),
+    Q(W('חיילי', 54) - L, 'c_1092'),
+    Q(W('שוטרים', 54) - L, 'c_240'),
+    Q(W('יצאו', 54) - L, 'c_264'),
+    Q(W('ושכנים', 54) - L, 'c_1331'),
+    Q(W('אז', 73.8) - L, 'synoptic'),
+    Q(W('שלושה', 89) - L, 'c_924'),
     P(W('והתזמון', 92) - L, 'q04', 'up'),
     P(W('וכשהשמיים', 98) - L, 'p11', 'in'),
     P(W('חומות', 99) - L, 'p26', 'left'),
@@ -116,27 +154,37 @@ shots = [
     Q(W('מלחמות', 109) - L, 'n10_snowball'),
     P(W('וילדים', 114) - L, 'p19', 'in'),
     P(W('13', 118.5) - L, 'q00', 'right'),
-    B('b_woman'),
-    P(W('תעקבו', 151) - 0.4, 'p04', 'out'),
+    P(W('תעקבו', 151) - 0.3, 'p04', 'out'),
 ]
+# bites with sound: the first piece fades in (PRE early), later jump-cut pieces are hard cuts
+for name, p in pc.items():
+    if p['vo']: continue
+    first = name.endswith('_0')
+    s = Q(p['start'] - (PRE if first else 0), name, offset=0 if first else PRE)
+    if not first: s['hard'] = True
+    shots.append(s)
+shots.sort(key=lambda s: s['start'])
 for a, b in zip(shots, shots[1:]): a['end'] = b['start']
 shots[-1]['end'] = D
 
-# ---- map beats (scene-relative seconds)
-dep0, syn0 = shots[4]['start'], shots[14]['start']
-depth_beats = dict(jer=W('בירושלים', 17) - dep0, gush=W('בגוש', 17) - dep0, safed=W('בצפת', 17) - dep0, golan=W('וברמת', 17) - dep0,
-                   coast=W('החוף', 17) - dep0, samaria=W('השומרון', 28) - dep0, samariaVal='שלג בכמות נדירה', coastVal='גשם עז והצפות')
-syn_beats = dict(h=W('רמה', 74) - syn0, arrow=W('מסדרון', 74) - syn0, polar=W('קוטבי', 74) - syn0, russia=W('מצפון', 74) - syn0,
-                 turkey=W('טורקיה', 74) - syn0, low=W('שק', 83) - syn0, moist=W('הלחות', 83) - syn0, snow=W('התחיל', 83) - syn0)
+# ---------- map beats ----------
+dep = next(s for s in shots if s.get('seq') == 'seq/depths'); syn = next(s for s in shots if s.get('seq') == 'seq/synoptic')
+depth_beats = dict(jer=W('בירושלים', 17) - dep['start'], gush=W('בגוש', 17) - dep['start'], safed=W('בצפת', 17) - dep['start'],
+                   golan=W('וברמת', 17) - dep['start'], coast=W('החוף', 17) - dep['start'], samaria=W('בגוש', 17) - dep['start'] + 0.4,
+                   samariaVal='שלג בכמות נדירה', coastVal='גשם עז והצפות')
+syn_beats = dict(h=W('רמה', 74) - syn['start'], arrow=W('מסדרון', 74) - syn['start'], polar=W('קוטבי', 74) - syn['start'],
+                 russia=W('מצפון', 74) - syn['start'], turkey=W('טורקיה', 74) - syn['start'], low=W('שק', 83) - syn['start'],
+                 moist=W('הלחות', 83) - syn['start'], snow=W('התחיל', 83) - syn['start'])
 if '--maps' in sys.argv:
-    for scene, beats, sh in [('depths', depth_beats, shots[4]), ('synoptic', syn_beats, shots[14])]:
+    for scene, beats, sh in [('depths', depth_beats, dep), ('synoptic', syn_beats, syn)]:
         subprocess.run(['rm', '-rf', f'seq/{scene}'])
         subprocess.run(['node', 'map.js', scene, str(round(sh['end'] - sh['start'] + 0.7, 2)), f'seq/{scene}'],
-                       env=dict(os.environ, BEATS=json.dumps({k: round(v, 2) if isinstance(v, float) else v for k, v in depth_beats.items()} if scene == 'depths' else {k: round(v, 2) for k, v in beats.items()})), check=True)
+                       env=dict(os.environ, BEATS=json.dumps({k: (round(v, 2) if isinstance(v, float) else v) for k, v in beats.items()})), check=True)
 
-# ---- captions: narration from Tal's recording, quotes from the broadcast transcript
-MERGE = [('40 עד 70 סנטימטר', '\u206640–70\u2069 ס״מ'), ('וארבע ארבע שלוש', 'ו־443'), ('ארבע עשרה שנה', '14 שנה'), ('ינואר אלפיים', 'ינואר 2000'),
-         ('ארבעים סנטימטרים', '40 ס״מ'), ('כאלף חמש מאות', 'כ־1,500'), ('שק הקר', 'שקע קר'), ('בלבן', 'לבן'), ('מספר אחד', 'מספר 1'), ('ומאז לא יודעת', '')]
+# ---------- captions ----------
+MERGE = [('40 עד 70 סנטימטר', '\u206640–70\u2069 ס״מ'), ('וארבע ארבע שלוש', 'ו־443'), ('ארבע עשרה', '14'), ('ינואר אלפיים', 'ינואר 2000'),
+         ('ארבעים סנטימטרים', '40 ס״מ'), ('כאלף חמש מאות', 'כ־1,500'), ('שק הקר', 'שקע קר'), ('בלבן', 'לבן'), ('מספר אחד', 'מספר 1'),
+         ('ומאז לא יודעת', ''), ('לתל אביב', 'לתל אביב'), ('כדורי שלג', 'כדורי שלג,')]
 def merge(ws):
     out, i = [], 0
     while i < len(ws):
@@ -150,8 +198,7 @@ def merge(ws):
         else: out.append(ws[i]); i += 1
     return out
 def chunks(words, quote=False):
-    words = merge(words)
-    phr, cur = [], []
+    words = merge(words); phr, cur = [], []
     for w in words:
         cur.append(w)
         if re.search(r'[.,:?!…]$', w[0]) or w[0].endswith('...'): phr.append(cur); cur = []
@@ -160,44 +207,46 @@ def chunks(words, quote=False):
     for p in phr:
         n = len(p); k = max(1, round(n / 3.6)) if n > 4 else 1; size = -(-n // k)
         for i in range(0, n, size):
-            c = p[i:i + size]
-            out.append(dict(text=' '.join(x[0] for x in c), start=c[0][1], end=c[-1][2] + 0.25, quote=quote))
+            c = p[i:i + size]; out.append(dict(text=' '.join(x[0] for x in c), start=c[0][1], end=c[-1][2] + 0.2, quote=quote))
     return out
-REP = [('40 עד 70 סנטימטר', '\u206640–70\u2069 ס״מ'), ('וארבע ארבע שלוש', 'ו־443'), ('ארבע עשרה שנה', '14 שנה'), ('ינואר אלפיים', 'ינואר 2000'),
-       ('ארבעים סנטימטרים', '40 ס״מ'), ('כאלף חמש מאות', 'כ־1,500'), ('שק הקר', 'שקע קר'), ('בלבן', 'לבן')]
 def tidy(c):
-    s = c['text']
-    for a, b in REP: s = s.replace(a, b)
-    s = re.sub(r'(^|\s)(אה|אמממ),?(?=\s|$)', ' ', s)
-    s = re.sub(r'[.,:…]+$', '', s).replace('...', '').replace('--', '').strip()
-    s = re.sub(r'\s+', ' ', s)
+    s = re.sub(r'(^|\s)(אה|אמממ),?(?=\s|$)', ' ', c['text'])
+    s = re.sub(r'[.,:…]+$', '', s).replace('...', '').replace('--', '').strip(); s = re.sub(r'\s+', ' ', s)
     c['text'] = f'"{s}"' if c['quote'] else s
     return c
-caps = []
-for s in SEGS:
-    if s['k'] == 'nar':
-        ws = [(w['text'], T(w['start']), T(min(w['end'], s['b']))) for w in recw if s['a'] <= w['start'] < s['b']]
-        caps += chunks(ws)
+talw = [w for w in json.load(open(f'{SCR}/a_tal.json'))['words'] if w['type'] == 'word']
+# group words by take (consecutive narration pieces form one take) and chunk per take
+groups, cur, curk = [], [], None
+for p in PIECES:
+    k = take_key(p)
+    if p['k'] == 'nar' and p['gap'] > 0.3 and cur: groups.append((curk, cur)); cur = []
+    if k != curk and cur: groups.append((curk, cur)); cur = []
+    if p['k'] == 'nar':
+        cur += [(w['text'], T(w['start']), T(min(w['end'], p['b']))) for w in recw if p['a'] <= w['start'] < p['b']]
     else:
-        src = json.load(open(f'{SCR}/a_tal.json' if s['words'] == 'tal' else f'{SCR}/a_part.json'))['words']
-        off = 2990 if s['words'] == 'tal' else 0
-        ws = [(w['text'], s['start'] + w['start'] + off - s['a'], s['start'] + w['end'] + off - s['a']) for w in src
-              if w['type'] == 'word' and s['a'] <= w['start'] + off < s['b'] and w['text'] not in ('אה,', 'אה')]
-        caps += chunks(ws, quote=True)
-# join a dangling 2-number phrase split ("40 עד 70 סנטימטר") before tidying
+        src, off = (talw, 2990) if p['words'] == 'tal' else (partw, 0)
+        cur += [(w['text'], p['start'] + w['start'] + off - p['a'], p['start'] + min(w['end'] + off, p['b']) - p['a']) for w in src
+                if p['a'] <= w['start'] + off < p['b'] and w['text'] not in ('אה,', 'אה')]
+    curk = k
+if cur: groups.append((curk, cur))
+caps = []
+for k, ws in groups: caps += chunks(ws, quote=k != 'rec')
 caps = [tidy(c) for c in caps if c['text'].strip()]
+caps = [c for c in caps if c['text'].strip('"')]
+caps.sort(key=lambda c: c['start'])
 for k in range(len(caps) - 1):
-    if caps[k + 1]['start'] - caps[k]['end'] < 0.6: caps[k]['end'] = caps[k + 1]['start']
+    if caps[k + 1]['start'] - caps[k]['end'] < 0.5: caps[k]['end'] = caps[k + 1]['start']
 for c in caps: c['start'], c['end'] = round(c['start'], 2), round(c['end'], 2)
 json.dump(caps, open('captions.json', 'w'), ensure_ascii=False, indent=0)
 
 tl = json.load(open('timeline.json'))
 tl.update(duration=D, shots=shots, news10_slots=[],
-          title=dict(start=round(T(4.4), 2), end=round(W('דצמבר', 10) + 1.6, 2)),
-          stats=[dict(start=round(W('ועשרות', 41.5), 2), end=round(SEGS[4]['end'] + 0.3, 2), big='עשרות אלפים', small='בתים ללא חשמל')],
-          endcard=dict(start=round(W('תעקבו', 151) - 0.4, 2), end=D),
-          bites=[dict(start=s['start'], end=s['end'], name=s['name']) for s in SEGS if s['k'] == 'bite'])
+          title=dict(start=round(T(4.4) - 0.2, 2), end=round(W('ירושלים', 5) - L + 0.25, 2)),
+          stats=[dict(start=round(W('ועשרות', 41.5), 2), end=round(W('ועשרות', 41.5) + 2.6, 2), big='עשרות אלפים', small='בתים ללא חשמל')],
+          endcard=dict(start=round(W('תעקבו', 151) - 0.3, 2), end=D),
+          profile=dict(name='טל שמאי', followers='66.7K', photo='photos/profile.jpg' if os.path.exists('photos/profile.jpg') else ''))
+tl.pop('bites', None)
 json.dump(tl, open('timeline.json', 'w'), ensure_ascii=False, indent=1)
+json.dump([(p['k'], p.get('name', ''), p['start'], p['end']) for p in PIECES], open('pieces.json', 'w'), ensure_ascii=False)
 print('duration', D)
-for s in SEGS: print(f"{s['k']:4} {s['start']:7.2f}-{s['end']:7.2f} {s.get('name', '')}")
 for c in caps: print(f"{c['start']:7.2f} {c['text']}")

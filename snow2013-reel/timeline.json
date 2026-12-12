@@ -1,192 +1,346 @@
 {
- "duration": 131.56,
+ "duration": 118.78,
  "shots": [
   {
-   "seq": "seq/b_anchor",
-   "start": 0.05,
-   "credit": "חדשות 10 · מבזק, 13.12.2013",
+   "seq": "seq/c_1292",
+   "start": 0,
+   "credit": "",
    "offset": 0,
-   "end": 9.45
+   "end": 1.914
+  },
+  {
+   "seq": "seq/c_48",
+   "start": 1.914,
+   "credit": "",
+   "offset": 0,
+   "end": 3.314
+  },
+  {
+   "seq": "seq/c_54",
+   "start": 3.314,
+   "credit": "",
+   "offset": 0,
+   "end": 3.914
+  },
+  {
+   "seq": "seq/c_96",
+   "start": 3.914,
+   "credit": "",
+   "offset": 0,
+   "end": 5.67
   },
   {
    "photo": "photos/p04.jpg",
-   "start": 9.45,
-   "end": 15.81,
+   "start": 5.67,
+   "end": 7.68,
    "motion": "in",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   },
   {
+   "seq": "seq/c_1068",
+   "start": 7.68,
+   "credit": "",
+   "offset": 0,
+   "end": 9.42
+  },
+  {
+   "seq": "seq/c_12",
+   "start": 9.42,
+   "credit": "",
+   "offset": 0,
+   "end": 11.04
+  },
+  {
+   "seq": "seq/c_84",
+   "start": 11.04,
+   "credit": "",
+   "offset": 0,
+   "end": 12.0
+  },
+  {
+   "seq": "seq/c_24",
+   "start": 12.0,
+   "credit": "",
+   "offset": 0,
+   "end": 13.72
+  },
+  {
    "photo": "photos/q02.jpg",
-   "start": 15.81,
-   "end": 19.35,
+   "start": 13.72,
+   "end": 14.94,
    "motion": "in",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p05.jpg",
-   "start": 19.35,
-   "end": 23.27,
+   "start": 14.94,
+   "end": 17.3,
    "motion": "up",
    "credit": "צילום: Hedva Sanderovitz · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
-   "seq": "seq/depths",
-   "start": 23.27,
-   "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה",
+   "seq": "seq/c_162",
+   "start": 17.3,
+   "credit": "",
    "offset": 0,
-   "end": 38.2
+   "end": 18.86
   },
   {
-   "seq": "seq/b_tal",
-   "start": 38.2,
-   "credit": "חדשות 10 · טל שמאי, שידור חי מאריאל · 13.12.2013",
+   "seq": "seq/depths",
+   "start": 18.86,
+   "credit": "",
    "offset": 0,
-   "end": 50.13
+   "end": 29.82
+  },
+  {
+   "photo": "photos/q44.jpg",
+   "motion": "left",
+   "credit": "צילום: Avishay · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0",
+   "start": 29.82,
+   "end": 33.47
+  },
+  {
+   "seq": "seq/b_tal_0",
+   "start": 33.47,
+   "credit": "",
+   "offset": 0,
+   "end": 34.58
+  },
+  {
+   "seq": "seq/b_tal_1",
+   "start": 34.58,
+   "credit": "",
+   "offset": 0.25,
+   "hard": true,
+   "end": 35.95
+  },
+  {
+   "seq": "seq/b_tal_2",
+   "start": 35.95,
+   "credit": "",
+   "offset": 0.25,
+   "hard": true,
+   "end": 37.49
+  },
+  {
+   "seq": "seq/b_tal_3",
+   "start": 37.49,
+   "credit": "",
+   "offset": 0.25,
+   "hard": true,
+   "end": 39.39
+  },
+  {
+   "seq": "seq/b_tal_4",
+   "start": 39.39,
+   "credit": "",
+   "offset": 0.25,
+   "hard": true,
+   "end": 41.14
+  },
+  {
+   "seq": "seq/b_tal_5",
+   "start": 41.14,
+   "credit": "",
+   "offset": 0.25,
+   "hard": true,
+   "end": 42.79
   },
   {
    "seq": "seq/n10_highway",
-   "start": 50.13,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "start": 42.79,
+   "credit": "",
    "offset": 0,
-   "end": 52.27
+   "end": 44.93
   },
   {
-   "seq": "seq/n10_stuck",
-   "start": 52.27,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "seq": "seq/c_34.8",
+   "start": 44.93,
+   "credit": "",
    "offset": 0,
-   "end": 55.82
+   "end": 46.13
+  },
+  {
+   "seq": "seq/c_744",
+   "start": 46.13,
+   "credit": "",
+   "offset": 0,
+   "end": 47.21
+  },
+  {
+   "seq": "seq/c_306",
+   "start": 47.21,
+   "credit": "",
+   "offset": 0,
+   "end": 48.48
   },
   {
    "photo": "photos/p22.jpg",
-   "start": 55.82,
-   "end": 58.34,
+   "start": 48.48,
+   "end": 50.78,
    "motion": "left",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
-   "seq": "seq/b_driver",
-   "start": 58.34,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "seq": "seq/b_driver_0",
+   "start": 50.78,
+   "credit": "",
    "offset": 0,
-   "end": 63.88
+   "end": 56.09
   },
   {
    "seq": "seq/n10_police",
-   "start": 63.88,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "start": 56.09,
+   "credit": "",
    "offset": 0,
-   "end": 66.24
+   "end": 57.71
   },
   {
-   "seq": "seq/n10_plow",
-   "start": 66.24,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "seq": "seq/c_1092",
+   "start": 57.71,
+   "credit": "",
    "offset": 0,
-   "end": 69.02
+   "end": 58.45
   },
   {
-   "seq": "seq/n10_relief",
-   "start": 69.02,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "seq": "seq/c_240",
+   "start": 58.45,
+   "credit": "",
    "offset": 0,
-   "end": 71.49
+   "end": 59.49
   },
   {
-   "seq": "seq/b_omri",
-   "start": 71.49,
-   "credit": "חדשות 10 · עמרי מניב, ירושלים · 13.12.2013",
+   "seq": "seq/c_264",
+   "start": 59.49,
+   "credit": "",
    "offset": 0,
-   "end": 76.65
+   "end": 61.23
+  },
+  {
+   "seq": "seq/c_1331",
+   "start": 61.23,
+   "credit": "",
+   "offset": 0,
+   "end": 63.43
+  },
+  {
+   "seq": "seq/b_omri_0",
+   "start": 63.43,
+   "credit": "",
+   "offset": 0,
+   "end": 68.41
   },
   {
    "seq": "seq/synoptic",
-   "start": 76.65,
-   "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה",
+   "start": 68.41,
+   "credit": "",
    "offset": 0,
-   "end": 95.63
+   "end": 84.15
+  },
+  {
+   "seq": "seq/c_924",
+   "start": 84.15,
+   "credit": "",
+   "offset": 0,
+   "end": 86.45
   },
   {
    "photo": "photos/q04.jpg",
-   "start": 95.63,
-   "end": 101.71,
+   "start": 86.45,
+   "end": 91.97,
    "motion": "up",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   },
   {
    "photo": "photos/p11.jpg",
-   "start": 101.71,
-   "end": 104.89,
+   "start": 91.97,
+   "end": 95.15,
    "motion": "in",
    "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p26.jpg",
-   "start": 104.89,
-   "end": 105.93,
+   "start": 95.15,
+   "end": 96.19,
    "motion": "left",
    "credit": "צילום: Eldad Cohen Tzedek · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/q01.jpg",
-   "start": 105.93,
-   "end": 106.45,
+   "start": 96.19,
+   "end": 96.71,
    "motion": "in",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p12.jpg",
-   "start": 106.45,
-   "end": 107.15,
+   "start": 96.71,
+   "end": 97.41,
    "motion": "up",
    "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p14.jpg",
-   "start": 107.15,
-   "end": 108.64,
+   "start": 97.41,
+   "end": 98.75,
    "motion": "in",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/q09.jpg",
-   "start": 108.64,
-   "end": 110.08,
+   "start": 98.75,
+   "end": 100.19,
    "motion": "in",
    "credit": "צילום: SuperJew · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0"
   },
   {
    "seq": "seq/n10_snowball",
-   "start": 110.08,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "start": 100.19,
+   "credit": "",
    "offset": 0,
-   "end": 111.64
+   "end": 101.73
   },
   {
    "photo": "photos/p19.jpg",
-   "start": 111.64,
-   "end": 115.49,
+   "start": 101.73,
+   "end": 105.33,
    "motion": "in",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/q00.jpg",
-   "start": 115.49,
-   "end": 117.91,
+   "start": 105.33,
+   "end": 107.53,
    "motion": "right",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
-   "seq": "seq/b_woman",
-   "start": 117.91,
-   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013",
+   "seq": "seq/b_woman_0",
+   "start": 107.53,
+   "credit": "",
    "offset": 0,
-   "end": 124.6
+   "end": 109.18
+  },
+  {
+   "seq": "seq/b_woman_1",
+   "start": 109.18,
+   "credit": "",
+   "offset": 0.25,
+   "hard": true,
+   "end": 111.05
+  },
+  {
+   "seq": "seq/b_woman_2",
+   "start": 111.05,
+   "credit": "",
+   "offset": 0.25,
+   "hard": true,
+   "end": 112.32
   },
   {
    "photo": "photos/p04.jpg",
-   "start": 124.6,
-   "end": 131.56,
+   "start": 112.32,
+   "end": 118.78,
    "motion": "out",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   }
@@ -203,46 +357,24 @@
  ],
  "news10_slots": [],
  "title": {
-  "start": 9.75,
-  "end": 17.53
+  "start": 5.72,
+  "end": 7.93
  },
  "stats": [
   {
-   "start": 55.94,
-   "end": 58.44,
+   "start": 48.58,
+   "end": 51.18,
    "big": "עשרות אלפים",
    "small": "בתים ללא חשמל"
   }
  ],
  "endcard": {
-  "start": 124.6,
-  "end": 131.56
+  "start": 112.32,
+  "end": 118.78
  },
- "bites": [
-  {
-   "start": 0.3,
-   "end": 9.25,
-   "name": "b_anchor"
-  },
-  {
-   "start": 38.45,
-   "end": 49.7,
-   "name": "b_tal"
-  },
-  {
-   "start": 58.59,
-   "end": 63.44,
-   "name": "b_driver"
-  },
-  {
-   "start": 71.74,
-   "end": 76.27,
-   "name": "b_omri"
-  },
-  {
-   "start": 118.16,
-   "end": 124.31,
-   "name": "b_woman"
-  }
- ]
+ "profile": {
+  "name": "טל שמאי",
+  "followers": "66.7K",
+  "photo": ""
+ }
 }

@@ -27,9 +27,10 @@ function stateAt(t) {
     title: t >= tl.title.start && t < tl.title.end,
     caption: end ? '' : (at(caps, t) || {}).text || '',
     quote: !end && !!(at(caps, t) || {}).quote,
-    tv: /seq\/(n10_|b_)/.test(shot.seq || ''),
+    tv: /seq\/(n10_|b_|c_)/.test(shot.seq || ''),
+    map: /seq\/(depths|synoptic)/.test(shot.seq || ''),
     credit: news ? news.credit : shot.credit,
-    news: !!news || /חדשות 10/.test(shot.credit),
+    news: /seq\/(n10_|b_|c_)/.test(shot.seq || ''),
     stat: end ? null : at(tl.stats, t) || null,
     end,
   };
@@ -47,6 +48,13 @@ html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-f
 .title .year{display:inline-block;margin-top:26px;font:700 52px Heebo;letter-spacing:6px;padding:8px 34px;border-top:2px solid rgba(255,255,255,.75);border-bottom:2px solid rgba(255,255,255,.75);text-shadow:0 2px 18px rgba(0,0,0,.9)}
 .cap{position:absolute;bottom:560px;width:100%;text-align:center;padding:0 70px}
 .cap.top{bottom:auto;top:330px;height:270px;display:flex;align-items:flex-end;justify-content:center}
+.cap.low{bottom:300px}
+.prof{display:flex;flex-direction:row;align-items:center;gap:30px;margin-top:60px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:120px;padding:18px 44px 18px 18px;backdrop-filter:blur(8px)}
+.prof .ph{width:170px;height:170px;border-radius:50%;background:linear-gradient(135deg,#f9ce34,#ee2a7b,#6228d7);padding:6px}
+.prof .ph div{width:100%;height:100%;border-radius:50%;border:5px solid #0b1626;background:#22324a center/cover;display:flex;align-items:center;justify-content:center;font:900 64px Heebo}
+.prof .nm{font:900 54px Heebo;text-align:right}
+.prof .fl{font:700 40px Heebo;color:#ffe7a3;text-align:right;margin-top:4px}
+.prof .bt{display:inline-block;margin-top:12px;background:#0095f6;border-radius:14px;padding:6px 30px;font:800 32px Heebo}
 .cap.q span{font:800 64px/1.2 Heebo;color:#ffe7a3}
 .endcard .cta{font:700 38px/1.35 Heebo;margin-top:44px;color:#ffe7a3;text-shadow:0 2px 18px rgba(0,0,0,.95)}
 .cap span{font:900 74px/1.2 Heebo;text-shadow:0 0 6px rgba(0,0,0,.9),0 4px 26px rgba(0,0,0,.95);-webkit-text-stroke:1.5px rgba(0,0,0,.35)}
@@ -63,15 +71,17 @@ html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-f
 .endcard .src{position:absolute;bottom:250px;left:70px;right:70px;font:400 24px/1.55 Heebo;color:rgba(255,255,255,.85);text-shadow:0 1px 8px #000}
 `;
 
+const photo = tl.profile && tl.profile.photo && fs.existsSync(tl.profile.photo) ? 'data:image/jpeg;base64,' + fs.readFileSync(tl.profile.photo).toString('base64') : '';
+const prof = () => `<div class="prof"><div class="ph"><div style="${photo ? `background-image:url(${photo})` : ''}">${photo ? '' : 'ט״ש'}</div></div><div><div class="nm">${tl.profile.name}</div><div class="fl"><bdi dir="ltr">${tl.profile.followers}</bdi> עוקבים</div><div class="bt">עקבו</div></div></div>`;
 function html(s) {
   let h = s.end ? '<div class="dim"></div>' : '<div class="scrim"></div>';
   if (s.title) h += `<div class="title"><div class="kicker">בחזרה לסופת השלג</div><div class="main">ירושלים</div><div class="year">דצמבר 2013</div></div>`;
   if (s.stat) h += `<div class="stat"><div class="big"><bdi dir="auto">${s.stat.big}</bdi></div><div class="small">${s.stat.small}</div></div>`;
-  if (s.caption) h += `<div class="cap${s.tv ? ' top' : ''}${s.quote ? ' q' : ''}"><span>${s.caption}</span></div>`;
+  if (s.caption) h += `<div class="cap${s.tv ? ' top' : s.map ? ' low' : ''}${s.quote ? ' q' : ''}"><span>${s.caption}</span></div>`;
   if (s.news) h += `<div class="news">ארכיון · חדשות 10</div>`;
   if (s.end) h += `<div class="endcard"><div class="main">13 שנה<br>לסופת השלג</div><div class="sub">ירושלים · דצמבר 2013</div><div class="cta">עקבו לעוד מזג אוויר נוסטלגי,<br>תחזיות ועדכונים</div>
-    <div class="src">צילומים דרך <bdi>Wikimedia Commons</bdi> (פיקיוויקי, <bdi>Flickr</bdi>) ברישיונות <bdi>Creative Commons</bdi>:<br>${tl.artists.map(a => `<bdi>${a}</bdi>`).join(' · ')}${tl.shots.some(x => /חדשות 10/.test(x.credit)) ? '<br>קטעי ארכיון וסאונד: חדשות 10 (ערוץ 10), משדר מיוחד 13.12.2013 · כתבים: טל שמאי, עמרי מניב' : ''}<br>מפות: <bdi>Natural Earth</bdi> · נתונים: <bdi>ECMWF</bdi>, ויקיפדיה<br>קריינות: טל שמאי · מוזיקה: <bdi>ElevenLabs</bdi></div></div>`;
-  else h += `<div class="credit">${s.credit.split(' · ').map((x, i) => i === 0 ? x.replace(/^(צילום:)\s*(.*)$/, '<b>$1</b> <bdi>$2</bdi>') : `<bdi>${x}</bdi>`).join(' &nbsp;|&nbsp; ')}</div>`;
+    ${prof()}</div>`;
+  else if (s.credit) h += `<div class="credit">${s.credit.split(' · ').map((x, i) => i === 0 ? x.replace(/^(צילום:)\s*(.*)$/, '<b>$1</b> <bdi>$2</bdi>') : `<bdi>${x}</bdi>`).join(' &nbsp;|&nbsp; ')}</div>`;
   return `<!doctype html><html lang="he"><head><meta charset="utf-8"><style>${css}</style></head><body>${h}</body></html>`;
 }
 

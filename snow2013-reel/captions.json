@@ -1,494 +1,476 @@
 [
 {
-"text": "\"אנחנו ממשיכים עם\"",
-"start": 0.36,
-"end": 1.26,
-"quote": true
-},
-{
-"text": "\"העדכונים מירושלים הנצורה\"",
-"start": 1.26,
-"end": 3.68,
-"quote": true
-},
-{
 "text": "\"מאות אזרחים נתקעו ברכבם\"",
-"start": 3.68,
-"end": 5.46,
+"start": 0.23,
+"end": 2.01,
 "quote": true
 },
 {
 "text": "\"בכניסות לירושלים ובתוך העיר\"",
-"start": 5.46,
-"end": 7.46,
+"start": 2.01,
+"end": 4.01,
 "quote": true
 },
 {
 "text": "\"בשל השלג שנערם שם\"",
-"start": 7.46,
-"end": 9.83,
+"start": 4.01,
+"end": 6.0,
 "quote": true
 },
 {
 "text": "בדיוק היום לפני 13 שנה",
-"start": 9.83,
-"end": 11.61,
+"start": 6.0,
+"end": 7.78,
 "quote": false
 },
 {
 "text": "ירושלים וגם אני באריאל",
-"start": 11.61,
-"end": 13.35,
+"start": 7.78,
+"end": 9.52,
 "quote": false
 },
 {
 "text": "התעוררנו לתוך סופת השלג",
-"start": 13.35,
-"end": 14.97,
+"start": 9.52,
+"end": 11.14,
 "quote": false
 },
 {
 "text": "הגדולה של הדור",
-"start": 14.97,
-"end": 15.93,
+"start": 11.14,
+"end": 12.1,
 "quote": false
 },
 {
 "text": "דצמבר 2013",
-"start": 15.93,
-"end": 17.65,
+"start": 12.1,
+"end": 13.82,
 "quote": false
 },
 {
 "text": "סופת אלכסה",
-"start": 17.65,
-"end": 18.74,
+"start": 13.82,
+"end": 15.04,
 "quote": false
 },
 {
 "text": "בתוך שעות העיר נעלמה",
-"start": 19.47,
-"end": 20.79,
+"start": 15.04,
+"end": 16.36,
 "quote": false
 },
 {
 "text": "תחת מעטה לבן",
-"start": 20.79,
-"end": 21.83,
+"start": 16.36,
+"end": 17.4,
 "quote": false
 },
 {
 "text": "בלי תקשורת",
-"start": 21.83,
-"end": 22.65,
+"start": 17.4,
+"end": 18.22,
 "quote": false
 },
 {
 "text": "בלי חשמל",
-"start": 22.65,
-"end": 23.39,
+"start": 18.22,
+"end": 18.96,
 "quote": false
 },
 {
 "text": "בירושלים נערמו ⁦40–70⁩ ס״מ",
-"start": 23.39,
-"end": 25.93,
+"start": 18.96,
+"end": 21.5,
 "quote": false
 },
 {
 "text": "בגוש עציון קרוב למטר",
-"start": 25.93,
-"end": 28.03,
+"start": 21.5,
+"end": 23.48,
 "quote": false
 },
 {
 "text": "בצפת",
-"start": 28.03,
-"end": 28.49,
+"start": 23.48,
+"end": 23.94,
 "quote": false
 },
 {
 "text": "בגליל העליון וברמת הגולן",
-"start": 28.49,
-"end": 29.93,
+"start": 23.94,
+"end": 25.38,
 "quote": false
 },
 {
 "text": "עשרות סנטימטרים של לבן",
-"start": 29.93,
-"end": 31.53,
+"start": 25.38,
+"end": 26.98,
 "quote": false
 },
 {
 "text": "ובמישור החוף גשם עז",
-"start": 31.53,
-"end": 33.45,
+"start": 26.98,
+"end": 28.9,
 "quote": false
 },
 {
 "text": "והצפות",
-"start": 33.45,
-"end": 34.45,
+"start": 28.9,
+"end": 29.92,
 "quote": false
 },
 {
 "text": "גם בהרי השומרון ובאריאל",
-"start": 34.45,
-"end": 35.85,
+"start": 29.92,
+"end": 31.32,
 "quote": false
 },
 {
 "text": "שם הייתי",
-"start": 35.85,
-"end": 36.55,
+"start": 31.32,
+"end": 32.02,
 "quote": false
 },
 {
 "text": "שלג בכמות נדירה",
-"start": 36.55,
-"end": 38.56,
+"start": 32.02,
+"end": 33.78,
 "quote": false
 },
 {
-"text": "\"אני אישית לא זוכר\"",
-"start": 38.56,
-"end": 40.98,
+"text": "\"אני אישית לא זוכר שלג\"",
+"start": 33.78,
+"end": 35.67,
 "quote": true
 },
 {
-"text": "\"שלג כזה במשך 14 שנה\"",
-"start": 40.98,
-"end": 44.62,
+"text": "\"כזה במשך 14 שנה\"",
+"start": 35.67,
+"end": 38.06,
 "quote": true
 },
 {
 "text": "\"מאז ינואר 2000\"",
-"start": 44.62,
-"end": 46.46,
+"start": 38.06,
+"end": 39.45,
 "quote": true
 },
 {
 "text": "\"השלג כאן הצטבר לגובה של\"",
-"start": 46.46,
-"end": 48.32,
+"start": 39.45,
+"end": 41.18,
 "quote": true
 },
 {
 "text": "\"40 ס״מ\"",
-"start": 48.32,
-"end": 50.25,
+"start": 41.18,
+"end": 42.89,
 "quote": true
 },
 {
 "text": "כבישים 1 ו־443 נסגרו",
-"start": 50.25,
-"end": 52.39,
+"start": 42.89,
+"end": 45.03,
 "quote": false
 },
 {
 "text": "אלפי נהגים נתקעו לאורך",
-"start": 52.39,
-"end": 54.05,
+"start": 45.03,
+"end": 46.69,
 "quote": false
 },
 {
 "text": "כל הלילה בדרך לבירה",
-"start": 54.05,
-"end": 55.94,
+"start": 46.69,
+"end": 48.58,
 "quote": false
 },
 {
-"text": "ועשרות אלפי בתים",
-"start": 55.94,
-"end": 56.84,
+"text": "ועשרות אלפי בתים נותרו",
+"start": 48.58,
+"end": 49.96,
 "quote": false
 },
 {
-"text": "נותרו בלי חשמל",
-"start": 56.84,
-"end": 58.72,
+"text": "בלי חשמל",
+"start": 49.96,
+"end": 51.16,
 "quote": false
 },
 {
 "text": "\"טיפה שלג יורד\"",
-"start": 58.72,
-"end": 59.7,
+"start": 51.16,
+"end": 52.14,
 "quote": true
 },
 {
 "text": "\"המדינה נסגרת\"",
-"start": 59.7,
-"end": 60.9,
+"start": 52.14,
+"end": 53.34,
 "quote": true
 },
 {
 "text": "\"הכביש נסגר\"",
-"start": 60.9,
-"end": 61.7,
+"start": 53.34,
+"end": 54.14,
 "quote": true
 },
 {
 "text": "\"כביש מספר 1\"",
-"start": 61.7,
-"end": 62.54,
+"start": 54.14,
+"end": 54.98,
 "quote": true
 },
 {
 "text": "\"הכביש של המדינה\"",
-"start": 62.54,
-"end": 64.0,
+"start": 54.98,
+"end": 56.19,
 "quote": true
 },
 {
 "text": "ואז הצד היפה של הסיפור",
-"start": 64.0,
-"end": 65.62,
+"start": 56.19,
+"end": 57.81,
 "quote": false
 },
 {
 "text": "חיילי צה\"ל",
-"start": 65.62,
-"end": 66.36,
+"start": 57.81,
+"end": 58.55,
 "quote": false
 },
 {
 "text": "שוטרים ומתנדבים יצאו לחלץ",
-"start": 66.36,
-"end": 68.12,
+"start": 58.55,
+"end": 60.31,
 "quote": false
 },
 {
 "text": "נהגים מהשלג ושכנים פתחו",
-"start": 68.12,
-"end": 70.0,
+"start": 60.31,
+"end": 62.19,
 "quote": false
 },
 {
 "text": "את הדלת לזרים",
-"start": 70.0,
-"end": 71.82,
+"start": 62.19,
+"end": 63.76,
 "quote": false
 },
 {
 "text": "\"עד כה חולצו כבר כ־1,500\"",
-"start": 71.82,
-"end": 74.76,
+"start": 63.76,
+"end": 66.12,
 "quote": true
 },
 {
 "text": "\"אנשים מהנוסעים שנסעו שם\"",
-"start": 74.76,
-"end": 76.77,
+"start": 66.7,
+"end": 68.51,
 "quote": true
 },
 {
 "text": "אז מה בעצם קרה?",
-"start": 76.77,
-"end": 77.73,
+"start": 68.51,
+"end": 69.47,
 "quote": false
 },
 {
 "text": "מעל אירופה התמקמה רמה",
-"start": 77.73,
-"end": 79.03,
+"start": 69.47,
+"end": 70.77,
 "quote": false
 },
 {
 "text": "ברומטרית ענקית שפתחה מסדרון",
-"start": 79.03,
-"end": 81.09,
+"start": 70.77,
+"end": 72.83,
 "quote": false
 },
 {
 "text": "ישיר של אוויר קוטבי",
-"start": 81.09,
-"end": 82.41,
+"start": 72.83,
+"end": 74.15,
 "quote": false
 },
 {
 "text": "מצפון רוסיה דרך טורקיה",
-"start": 82.41,
-"end": 84.05,
+"start": 74.15,
+"end": 75.79,
 "quote": false
 },
 {
 "text": "היישר אל מזרח הים",
-"start": 84.05,
-"end": 85.13,
+"start": 75.79,
+"end": 76.87,
 "quote": false
 },
 {
 "text": "התיכון",
-"start": 85.13,
-"end": 85.97,
+"start": 76.87,
+"end": 77.69,
 "quote": false
 },
 {
 "text": "מעלינו העמיק שקע קר וכשהאוויר",
-"start": 85.97,
-"end": 88.09,
+"start": 77.69,
+"end": 79.81,
 "quote": false
 },
 {
 "text": "הקפוא פגש את הלחות",
-"start": 88.09,
-"end": 89.33,
+"start": 79.81,
+"end": 81.05,
 "quote": false
 },
 {
 "text": "של הים התיכון",
-"start": 89.33,
-"end": 90.13,
+"start": 81.05,
+"end": 81.85,
 "quote": false
 },
 {
 "text": "שעדיין היה יחסית חם",
-"start": 90.13,
-"end": 91.85,
+"start": 81.85,
+"end": 83.45,
 "quote": false
 },
 {
 "text": "התחיל השלג",
-"start": 91.85,
-"end": 92.65,
+"start": 83.45,
+"end": 84.25,
 "quote": false
 },
 {
 "text": "שלושה ימים ככה ברציפות",
-"start": 92.65,
-"end": 94.82,
+"start": 84.25,
+"end": 86.55,
 "quote": false
 },
 {
 "text": "והתזמון היה נדיר במיוחד",
-"start": 95.75,
-"end": 97.49,
+"start": 86.55,
+"end": 88.29,
 "quote": false
 },
 {
 "text": "שלג כבד כזה כבר בדצמבר",
-"start": 97.49,
-"end": 99.63,
+"start": 88.29,
+"end": 90.43,
 "quote": false
 },
 {
 "text": "לא נרשם כאן מעולם",
-"start": 99.63,
-"end": 101.14,
+"start": 90.43,
+"end": 92.07,
 "quote": false
 },
 {
 "text": "וכשהשמיים התבהרו",
-"start": 101.83,
-"end": 103.05,
+"start": 92.07,
+"end": 93.29,
 "quote": false
 },
 {
 "text": "ירושלים נראתה כמו גלויה",
-"start": 103.05,
-"end": 105.01,
+"start": 93.29,
+"end": 95.25,
 "quote": false
 },
 {
 "text": "חומות העיר העתיקה",
-"start": 105.01,
-"end": 106.05,
+"start": 95.25,
+"end": 96.29,
 "quote": false
 },
 {
 "text": "הכותל",
-"start": 106.05,
-"end": 106.57,
+"start": 96.29,
+"end": 96.81,
 "quote": false
 },
 {
 "text": "השכונות",
-"start": 106.57,
-"end": 107.27,
+"start": 96.81,
+"end": 97.51,
 "quote": false
 },
 {
 "text": "הכל לבן",
-"start": 107.27,
-"end": 108.76,
+"start": 97.51,
+"end": 98.85,
 "quote": false
 },
 {
 "text": "ברחובות אנשי שלג",
-"start": 108.76,
-"end": 110.2,
+"start": 98.85,
+"end": 100.29,
 "quote": false
 },
 {
 "text": "מלחמות כדורי שלג",
-"start": 110.2,
-"end": 111.76,
+"start": 100.29,
+"end": 101.83,
 "quote": false
 },
 {
 "text": "וילדים וגם מבוגרים שלא",
-"start": 111.76,
-"end": 113.56,
+"start": 101.83,
+"end": 103.63,
 "quote": false
 },
 {
 "text": "האמינו למראה עיניהם",
-"start": 113.56,
-"end": 115.61,
+"start": 103.63,
+"end": 105.43,
 "quote": false
 },
 {
 "text": "13 שנה אחרי",
-"start": 115.61,
-"end": 116.95,
+"start": 105.43,
+"end": 106.77,
 "quote": false
 },
 {
 "text": "זה מה שנשאר",
-"start": 116.95,
-"end": 118.26,
+"start": 106.77,
+"end": 107.88,
 "quote": false
 },
 {
 "text": "\"חוויה לכל החיים\"",
-"start": 118.26,
-"end": 119.6,
+"start": 107.88,
+"end": 109.22,
 "quote": true
 },
 {
-"text": "\"זה לא משהו\"",
-"start": 119.6,
-"end": 120.18,
+"text": "\"זה לא משהו שגרתי\"",
+"start": 109.22,
+"end": 110.22,
 "quote": true
 },
 {
-"text": "\"שגרתי לתל אביב\"",
-"start": 120.18,
-"end": 121.53,
-"quote": true
-},
-{
-"text": "\"נהנים מכל רגע\"",
-"start": 123.28,
-"end": 125.0,
+"text": "\"לתל אביב נהנים מכל רגע\"",
+"start": 110.22,
+"end": 112.62,
 "quote": true
 },
 {
 "text": "תעקבו אחריי לעוד",
-"start": 125.0,
-"end": 126.02,
+"start": 112.62,
+"end": 113.64,
 "quote": false
 },
 {
 "text": "מזג אוויר נוסטלגי",
-"start": 126.02,
-"end": 127.1,
+"start": 113.64,
+"end": 114.72,
 "quote": false
 },
 {
 "text": "תחזיות ועדכונים",
-"start": 127.1,
-"end": 128.69,
+"start": 114.72,
+"end": 116.26,
 "quote": false
 }
 ]

@@ -44,6 +44,7 @@ for f in range(int(D*FPS)):
     t=f/FPS
     act=[s for s in shots if s['start']<=t<s['end']+XF]
     if not act: act=[shots[-1]]
+    if len(act)>1 and act[1].get('hard'): act=[act[1]]
     fr=render(act[0],t)
     if len(act)>1:
         a=(t-act[1]['start'])/XF
