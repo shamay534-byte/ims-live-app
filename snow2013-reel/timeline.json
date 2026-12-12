@@ -1,0 +1,222 @@
+{
+ "duration": 77.0,
+ "shots": [
+  {
+   "photo": "photos/p04.jpg",
+   "start": 0,
+   "end": 3.2,
+   "motion": "in",
+   "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
+  },
+  {
+   "photo": "photos/p18.jpg",
+   "start": 3.2,
+   "end": 5.36,
+   "motion": "out",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p05.jpg",
+   "start": 5.36,
+   "end": 8.8,
+   "motion": "up",
+   "credit": "צילום: Hedva Sanderovitz · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p14.jpg",
+   "start": 8.8,
+   "end": 11.36,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p00.jpg",
+   "start": 11.36,
+   "end": 15.58,
+   "motion": "left",
+   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p16.jpg",
+   "start": 15.58,
+   "end": 19.64,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p15.jpg",
+   "start": 19.64,
+   "end": 22.86,
+   "motion": "up",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p07.jpg",
+   "start": 22.86,
+   "end": 25.16,
+   "motion": "right",
+   "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p08.jpg",
+   "start": 25.16,
+   "end": 28.48,
+   "motion": "left",
+   "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p13.jpg",
+   "start": 28.48,
+   "end": 31.0,
+   "motion": "in",
+   "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p22.jpg",
+   "start": 31.0,
+   "end": 33.72,
+   "motion": "left",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p20.jpg",
+   "start": 33.72,
+   "end": 36.4,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p27.jpg",
+   "start": 36.4,
+   "end": 40.48,
+   "motion": "out",
+   "credit": "צילום: zeevveez · Flickr / Wikimedia Commons · CC BY 2.0"
+  },
+  {
+   "photo": "photos/p17.jpg",
+   "start": 40.48,
+   "end": 43.48,
+   "motion": "up",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p10.jpg",
+   "start": 43.48,
+   "end": 46.8,
+   "motion": "right",
+   "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p19.jpg",
+   "start": 46.8,
+   "end": 49.02,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p12.jpg",
+   "start": 49.02,
+   "end": 51.68,
+   "motion": "up",
+   "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p26.jpg",
+   "start": 51.68,
+   "end": 53.51,
+   "motion": "left",
+   "credit": "צילום: Eldad Cohen Tzedek · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p01.jpg",
+   "start": 53.51,
+   "end": 56.4,
+   "motion": "right",
+   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p11.jpg",
+   "start": 56.4,
+   "end": 60.3,
+   "motion": "in",
+   "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p23.jpg",
+   "start": 60.3,
+   "end": 63.52,
+   "motion": "up",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p09.jpg",
+   "start": 63.52,
+   "end": 66.0,
+   "motion": "left",
+   "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p03.jpg",
+   "start": 66.0,
+   "end": 68.48,
+   "motion": "in",
+   "credit": "צילום: zeevveez · Flickr / Wikimedia Commons · CC BY 2.0"
+  },
+  {
+   "photo": "photos/p24.jpg",
+   "start": 68.48,
+   "end": 71.36,
+   "motion": "out",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p04.jpg",
+   "start": 71.36,
+   "end": 77.0,
+   "motion": "in",
+   "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
+  }
+ ],
+ "news10_slots": [
+  {
+   "start": 22.86,
+   "end": 28.48,
+   "file": "news10/route1.mp4",
+   "credit": "חדשות 10 (ערוץ 10) · 13.12.2013"
+  },
+  {
+   "start": 40.48,
+   "end": 46.8,
+   "file": "news10/rescue.mp4",
+   "credit": "חדשות 10 (ערוץ 10) · 13.12.2013"
+  }
+ ],
+ "title": {
+  "start": 0.0,
+  "end": 5.2
+ },
+ "stats": [
+  {
+   "start": 19.64,
+   "end": 22.86,
+   "big": "50+",
+   "small": "ס״מ שלג בירושלים"
+  },
+  {
+   "start": 22.86,
+   "end": 25.16,
+   "big": "כביש 1",
+   "small": "נחסם לתנועה"
+  },
+  {
+   "start": 28.48,
+   "end": 36.0,
+   "big": "עשרות אלפים",
+   "small": "ללא חשמל וחימום"
+  }
+ ],
+ "endcard": {
+  "start": 72.3,
+  "end": 77.0
+ }
+}
