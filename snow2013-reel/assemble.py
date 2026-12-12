@@ -260,7 +260,7 @@ tl.update(duration=D, shots=shots, news10_slots=[],
           stats=[dict(start=round(W('ועשרות', 41.5), 2), end=round(W('ועשרות', 41.5) + 2.6, 2), big='עשרות אלפים', small='בתים ללא חשמל')],
           endcard=dict(start=round(W('תעקבו', 151) - 0.3, 2), end=D),
           profile=dict(name='טל שמאי', followers='66.7K', photo='photos/profile.jpg' if os.path.exists('photos/profile.jpg') else ''))
-tl.pop('bites', None)
+tl.pop('bites', None); tl.pop('sticker', None)
 json.dump(tl, open('timeline.json', 'w'), ensure_ascii=False, indent=1)
 json.dump([(p['k'], p.get('name', ''), p['start'], p['end']) for p in PIECES], open('pieces.json', 'w'), ensure_ascii=False)
 print('duration', D)
