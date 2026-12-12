@@ -1,0 +1,242 @@
+{
+ "duration": 99.0,
+ "shots": [
+  {
+   "photo": "photos/p04.jpg",
+   "start": 0,
+   "end": 4.46,
+   "motion": "in",
+   "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
+  },
+  {
+   "photo": "photos/q02.jpg",
+   "start": 4.46,
+   "end": 9.03,
+   "motion": "in",
+   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p05.jpg",
+   "start": 9.03,
+   "end": 11.44,
+   "motion": "up",
+   "credit": "צילום: Hedva Sanderovitz · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p18.jpg",
+   "start": 11.44,
+   "end": 14.28,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p21.jpg",
+   "start": 14.28,
+   "end": 16.32,
+   "motion": "up",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "seq": "seq/n10_tal_ariel",
+   "start": 16.32,
+   "end": 19.56,
+   "credit": "חדשות 10 · טל שמאי, שידור חי מאריאל · 13.12.2013"
+  },
+  {
+   "seq": "seq/depths",
+   "start": 19.56,
+   "end": 22.08,
+   "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה",
+   "offset": 3.24
+  },
+  {
+   "seq": "seq/n10_cow",
+   "start": 22.08,
+   "end": 24.0,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/n10_flood",
+   "start": 24.0,
+   "end": 27.44,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/n10_highway",
+   "start": 27.44,
+   "end": 30.2,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/n10_stuck",
+   "start": 30.2,
+   "end": 32.48,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "photo": "photos/p22.jpg",
+   "start": 32.48,
+   "end": 35.52,
+   "motion": "left",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "seq": "seq/n10_police",
+   "start": 35.52,
+   "end": 38.08,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/n10_plow",
+   "start": 38.08,
+   "end": 40.48,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/n10_relief",
+   "start": 40.48,
+   "end": 45.19,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/synoptic",
+   "start": 45.19,
+   "end": 63.2,
+   "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה"
+  },
+  {
+   "photo": "photos/q04.jpg",
+   "start": 63.2,
+   "end": 67.6,
+   "motion": "up",
+   "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
+  },
+  {
+   "photo": "photos/p14.jpg",
+   "start": 67.6,
+   "end": 70.96,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p12.jpg",
+   "start": 70.96,
+   "end": 74.72,
+   "motion": "up",
+   "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p26.jpg",
+   "start": 74.72,
+   "end": 76.0,
+   "motion": "left",
+   "credit": "צילום: Eldad Cohen Tzedek · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/q01.jpg",
+   "start": 76.0,
+   "end": 77.64,
+   "motion": "in",
+   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p01.jpg",
+   "start": 77.64,
+   "end": 78.96,
+   "motion": "right",
+   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/q09.jpg",
+   "start": 78.96,
+   "end": 81.32,
+   "motion": "in",
+   "credit": "צילום: SuperJew · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0"
+  },
+  {
+   "seq": "seq/n10_snowball",
+   "start": 81.32,
+   "end": 83.12,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "photo": "photos/p19.jpg",
+   "start": 83.12,
+   "end": 86.44,
+   "motion": "in",
+   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p11.jpg",
+   "start": 86.44,
+   "end": 89.12,
+   "motion": "in",
+   "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/q00.jpg",
+   "start": 89.12,
+   "end": 91.44,
+   "motion": "right",
+   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+  },
+  {
+   "photo": "photos/p04.jpg",
+   "start": 91.44,
+   "end": 99.0,
+   "motion": "out",
+   "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
+  }
+ ],
+ "artists": [
+  "Miriam Mezzera",
+  "זאב שטיין",
+  "Hedva Sanderovitz",
+  "Dror Feitelson",
+  "Shirley Saramito",
+  "יהודה גרינברג",
+  "Eldad Cohen Tzedek",
+  "SuperJew"
+ ],
+ "news10_slots": [],
+ "title": {
+  "start": 0,
+  "end": 4.4
+ },
+ "stats": [
+  {
+   "start": 11.44,
+   "end": 14.28,
+   "big": "⁦40–70⁩ ס״מ",
+   "small": "שלג בירושלים"
+  },
+  {
+   "start": 14.28,
+   "end": 16.32,
+   "big": "קרוב למטר",
+   "small": "בגוש עציון"
+  },
+  {
+   "start": 27.44,
+   "end": 30.2,
+   "big": "1 · 443",
+   "small": "כבישים נסגרו לתנועה"
+  },
+  {
+   "start": 32.48,
+   "end": 35.52,
+   "big": "עשרות אלפים",
+   "small": "בתים ללא חשמל"
+  },
+  {
+   "start": 38.92,
+   "end": 42.32,
+   "big": "כ־2,000",
+   "small": "נהגים חולצו מהשלג"
+  }
+ ],
+ "endcard": {
+  "start": 95.4,
+  "end": 99.0
+ }
+}

@@ -20,7 +20,7 @@ svg{position:absolute;inset:0}
 .sub{font-weight:600;fill:#cfe3ff}
 </style></head><body><svg id="s" width="1080" height="1920"></svg>
 <script>${lib}
-window.TOPO=${topo};window.SCENE=${JSON.stringify(scene)};
+window.TOPO=${topo};window.SCENE=${JSON.stringify(scene)};window.BEATS=${process.env.BEATS||'{}'};
 ${fs.readFileSync(path.join(__dirname,'map_scene.js'),'utf8').replace(/<\/script/g,'<\\/script')}
 </script></body></html>`;
 

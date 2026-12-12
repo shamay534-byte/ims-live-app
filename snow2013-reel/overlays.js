@@ -26,6 +26,8 @@ function stateAt(t) {
   return {
     title: t >= tl.title.start && t < tl.title.end,
     caption: end ? '' : (at(caps, t) || {}).text || '',
+    quote: !end && !!(at(caps, t) || {}).quote,
+    tv: /seq\/(n10_|b_)/.test(shot.seq || ''),
     credit: news ? news.credit : shot.credit,
     news: !!news || /חדשות 10/.test(shot.credit),
     stat: end ? null : at(tl.stats, t) || null,
@@ -44,6 +46,9 @@ html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-f
 .title .main{font:900 150px/1.0 'Frank Ruhl Libre',serif;margin-top:18px;text-shadow:0 6px 40px rgba(0,0,0,.85)}
 .title .year{display:inline-block;margin-top:26px;font:700 52px Heebo;letter-spacing:6px;padding:8px 34px;border-top:2px solid rgba(255,255,255,.75);border-bottom:2px solid rgba(255,255,255,.75);text-shadow:0 2px 18px rgba(0,0,0,.9)}
 .cap{position:absolute;bottom:560px;width:100%;text-align:center;padding:0 70px}
+.cap.top{bottom:auto;top:330px;height:270px;display:flex;align-items:flex-end;justify-content:center}
+.cap.q span{font:800 64px/1.2 Heebo;color:#ffe7a3}
+.endcard .cta{font:700 38px/1.35 Heebo;margin-top:44px;color:#ffe7a3;text-shadow:0 2px 18px rgba(0,0,0,.95)}
 .cap span{font:900 74px/1.2 Heebo;text-shadow:0 0 6px rgba(0,0,0,.9),0 4px 26px rgba(0,0,0,.95);-webkit-text-stroke:1.5px rgba(0,0,0,.35)}
 .credit{position:absolute;bottom:300px;right:60px;left:60px;text-align:right;font:400 25px Heebo;color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,1)}
 .credit b{font-weight:700}
@@ -62,10 +67,10 @@ function html(s) {
   let h = s.end ? '<div class="dim"></div>' : '<div class="scrim"></div>';
   if (s.title) h += `<div class="title"><div class="kicker">בחזרה לסופת השלג</div><div class="main">ירושלים</div><div class="year">דצמבר 2013</div></div>`;
   if (s.stat) h += `<div class="stat"><div class="big"><bdi dir="auto">${s.stat.big}</bdi></div><div class="small">${s.stat.small}</div></div>`;
-  if (s.caption) h += `<div class="cap"><span>${s.caption}</span></div>`;
+  if (s.caption) h += `<div class="cap${s.tv ? ' top' : ''}${s.quote ? ' q' : ''}"><span>${s.caption}</span></div>`;
   if (s.news) h += `<div class="news">ארכיון · חדשות 10</div>`;
-  if (s.end) h += `<div class="endcard"><div class="main">13 שנה<br>לסופת השלג</div><div class="sub">ירושלים · דצמבר 2013</div>
-    <div class="src">צילומים דרך <bdi>Wikimedia Commons</bdi> (פיקיוויקי, <bdi>Flickr</bdi>) ברישיונות <bdi>Creative Commons</bdi>:<br>${tl.artists.map(a => `<bdi>${a}</bdi>`).join(' · ')}${tl.shots.some(x => /חדשות 10/.test(x.credit)) ? '<br>קטעי ארכיון: חדשות 10 (ערוץ 10), משדר מיוחד 13.12.2013' : ''}<br>מפות: <bdi>Natural Earth</bdi> · נתונים: <bdi>ECMWF</bdi>, ויקיפדיה<br>קריינות: שמאי · מוזיקה: <bdi>ElevenLabs</bdi></div></div>`;
+  if (s.end) h += `<div class="endcard"><div class="main">13 שנה<br>לסופת השלג</div><div class="sub">ירושלים · דצמבר 2013</div><div class="cta">עקבו לעוד מזג אוויר נוסטלגי,<br>תחזיות ועדכונים</div>
+    <div class="src">צילומים דרך <bdi>Wikimedia Commons</bdi> (פיקיוויקי, <bdi>Flickr</bdi>) ברישיונות <bdi>Creative Commons</bdi>:<br>${tl.artists.map(a => `<bdi>${a}</bdi>`).join(' · ')}${tl.shots.some(x => /חדשות 10/.test(x.credit)) ? '<br>קטעי ארכיון וסאונד: חדשות 10 (ערוץ 10), משדר מיוחד 13.12.2013 · כתבים: טל שמאי, עמרי מניב' : ''}<br>מפות: <bdi>Natural Earth</bdi> · נתונים: <bdi>ECMWF</bdi>, ויקיפדיה<br>קריינות: טל שמאי · מוזיקה: <bdi>ElevenLabs</bdi></div></div>`;
   else h += `<div class="credit">${s.credit.split(' · ').map((x, i) => i === 0 ? x.replace(/^(צילום:)\s*(.*)$/, '<b>$1</b> <bdi>$2</bdi>') : `<bdi>${x}</bdi>`).join(' &nbsp;|&nbsp; ')}</div>`;
   return `<!doctype html><html lang="he"><head><meta charset="utf-8"><style>${css}</style></head><body>${h}</body></html>`;
 }
