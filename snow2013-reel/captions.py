@@ -4,7 +4,7 @@ a=json.load(open('narration_align.json'))
 chars,st,en=a['characters'],a['character_start_times_seconds'],a['character_end_times_seconds']
 s=''.join(chars)
 words=[(m.group(),st[m.start()],en[m.end()-1]) for m in re.finditer(r'\[[^\]]*\]|\S+',s) if not m.group().startswith('[') and m.group()!='–']
-REP=[('אלפיים ושלוש עשרה.','2013.'),('שלוש עשרה','13'),('ארבע ארבעים ושלוש','443'),('ארבעים עד שבעים סנטימטר.','40–70 ס״מ.'),('כביש אחת','כביש 1'),('כאלפיים','כ־2,000')]
+REP=[('אלפיים ושלוש עשרה.','2013.'),('שלוש עשרה','13'),('ארבע ארבעים ושלוש','443'),('ארבעים עד שבעים סנטימטר.','\u206640–70\u2069 ס״מ.'),('כביש אחת','כביש 1'),('כאלפיים','כ־2,000')]
 def merge(ws):
     out=[];i=0
     while i<len(ws):
