@@ -20,8 +20,32 @@ def render_seq(sh,t):
     i=min(len(fs)-1,max(0,int((t-sh['start']+sh.get('offset',0))*FPS)))
     im=Image.open(fs[i]).convert('RGB')
     return im if im.size==(W,H) else ImageOps.fit(im,(W,H))
+# ---- snowy backdrop behind archive clips: blurred snow photo, slow drift, falling flakes ----
+import random
+from PIL import ImageFilter,ImageDraw,ImageEnhance
+_bg=ImageOps.exif_transpose(Image.open('photos/p11.jpg')).convert('RGB')
+_s=max(W/_bg.width,H/_bg.height)*1.25
+_bg=_bg.resize((round(_bg.width*_s),round(_bg.height*_s)),Image.LANCZOS).filter(ImageFilter.GaussianBlur(10))
+_bg=ImageEnhance.Brightness(ImageEnhance.Color(_bg).enhance(0.75)).enhance(0.62)
+_rng=random.Random(7)
+FLAKES=[(_rng.uniform(0,W),_rng.uniform(0,H+40),_rng.choice([(2,60,150),(3,80,170),(4,110,190),(6,150,140),(9,200,70)]),_rng.uniform(0,6.28),_rng.uniform(.4,1.2)) for _ in range(260)]
+def snow_bg(t):
+    iw,ih=_bg.size;u=t/max(D,1)
+    x0=(iw-W)*(0.15+0.7*u);y0=(ih-H)/2
+    im=_bg.crop((round(x0),round(y0),round(x0)+W,round(y0)+H)).convert('RGBA')
+    lay=Image.new('RGBA',(W,H),(0,0,0,0));dr=ImageDraw.Draw(lay)
+    for x,y,(r,v,a),ph,sw in FLAKES:
+        yy=(y+v*t)%(H+40)-20;xx=(x+28*sw*math.sin(t*0.9*sw+ph)+12*t)%W
+        dr.ellipse((xx-r,yy-r,xx+r,yy+r),fill=(255,255,255,a))
+    lay=lay.filter(ImageFilter.GaussianBlur(1.2))
+    im.alpha_composite(lay);return im.convert('RGB')
+ARCH=('seq/c_','seq/n10_','seq/b_')
 def render(sh,t):
-    if 'seq' in sh: return render_seq(sh,t)
+    if 'seq' in sh:
+        fr=render_seq(sh,t)
+        if sh['seq'].startswith(ARCH):
+            bg=snow_bg(t);bg.paste(fr.crop((0,610,W,1420)),(0,610));return bg
+        return fr
     im=img(sh['photo']);iw,ih=im.size
     u=(t-sh['start'])/(sh['end']-sh['start']+XF)
     base=max(W/iw,H/ih)            # scale (output px per source px) that just covers
