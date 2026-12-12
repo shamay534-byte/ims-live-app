@@ -89,7 +89,8 @@
   "date": "2013-12-13 08:12",
   "page": "https://commons.wikimedia.org/wiki/File:Jerusalem_snow!_(11353867564).jpg",
   "desc": "snow!\n\nJerusalem",
-  "mime": "image/jpeg"
+  "mime": "image/jpeg",
+  "file": "photos/q04.jpg"
  },
  "File:Jerusalem snow again (16036665269).jpg": {
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Jerusalem_snow_again_%2816036665269%29.jpg/1920px-Jerusalem_snow_again_%2816036665269%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -111,7 +112,8 @@
   "date": "2013-12-14 12:45",
   "page": "https://commons.wikimedia.org/wiki/File:Jerusalem_western_wall_(11370216705).jpg",
   "desc": "western wall, women side\n\nJerusalem",
-  "mime": "image/jpeg"
+  "mime": "image/jpeg",
+  "file": "photos/q05.jpg"
  },
  "File:Jerusalem western wall (11370266875).jpg": {
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Jerusalem_western_wall_%2811370266875%29.jpg/1920px-Jerusalem_western_wall_%2811370266875%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -122,7 +124,8 @@
   "date": "2013-12-14 12:35",
   "page": "https://commons.wikimedia.org/wiki/File:Jerusalem_western_wall_(11370266875).jpg",
   "desc": "western wall\n\nJerusalem",
-  "mime": "image/jpeg"
+  "mime": "image/jpeg",
+  "file": "photos/q06.jpg"
  },
  "File:Jerusalem western wall (11370304693).jpg": {
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Jerusalem_western_wall_%2811370304693%29.jpg/1920px-Jerusalem_western_wall_%2811370304693%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -133,7 +136,8 @@
   "date": "2013-12-14 12:45",
   "page": "https://commons.wikimedia.org/wiki/File:Jerusalem_western_wall_(11370304693).jpg",
   "desc": "western wall\n\nJerusalem",
-  "mime": "image/jpeg"
+  "mime": "image/jpeg",
+  "file": "photos/q07.jpg"
  },
  "File:Jerusalem western wall (11370387983).jpg": {
   "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Jerusalem_western_wall_%2811370387983%29.jpg/1920px-Jerusalem_western_wall_%2811370387983%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
@@ -144,7 +148,8 @@
   "date": "2013-12-14 12:44",
   "page": "https://commons.wikimedia.org/wiki/File:Jerusalem_western_wall_(11370387983).jpg",
   "desc": "western wall, women side\n\nJerusalem",
-  "mime": "image/jpeg"
+  "mime": "image/jpeg",
+  "file": "photos/q08.jpg"
  },
  "File:Kotel Snowman.jpg": {
   "thumb": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Kotel_Snowman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
