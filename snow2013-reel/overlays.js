@@ -42,9 +42,8 @@ html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-f
 .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,12,25,.62) 0,rgba(5,12,25,.25) 28%,rgba(5,12,25,0) 42%,rgba(5,12,25,0) 52%,rgba(5,12,25,.45) 68%,rgba(5,12,25,.78) 100%)}
 .dim{position:absolute;inset:0;background:rgba(5,12,25,.6)}
 .title{position:absolute;top:200px;width:100%;text-align:center}
-.title .kicker{font:800 42px/1.1 Rubik;color:#fff;-webkit-text-stroke:9px #0a1730;paint-order:stroke fill;text-shadow:0 4px 14px rgba(0,0,0,.45)}
-.title .main{font:900 136px/1.02 Rubik;color:#e9f6ff;-webkit-text-stroke:14px #0a1730;paint-order:stroke fill;text-shadow:0 8px 24px rgba(0,0,0,.5);margin-top:4px}
-.title .year{display:inline-block;margin-top:10px;font:800 40px/1 Rubik;color:#0a1730;background:#bfe6ff;border:4px solid #0a1730;border-radius:16px;padding:8px 24px 10px}
+.title .main{font:900 96px/1.06 Rubik;color:#e9f6ff;-webkit-text-stroke:12px #0a1730;paint-order:stroke fill;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.title .sub{font:700 40px Heebo;margin-top:14px;letter-spacing:4px;color:#e3efff;text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.8)}
 .cap{position:absolute;top:1445px;width:100%;text-align:center;padding:0 115px;text-wrap:balance}
 .cap.q span{font:800 62px/1.2 Heebo;color:#ffe7a3}
 .card{position:absolute;left:95px;top:650px;width:196px;padding:16px 12px 14px;background:#fff;border-radius:30px;text-align:center;color:#111;box-shadow:0 6px 26px rgba(0,0,0,.35)}
@@ -74,7 +73,7 @@ const photo = tl.profile && tl.profile.photo && fs.existsSync(tl.profile.photo) 
 const prof = (big) => `<div class="card${big ? ' big' : ''}"><div class="ph"><div style="${photo ? `background-image:url(${photo})` : ''}"></div></div><div class="n">${tl.profile.followers}</div><div class="f">עוקבים</div><div class="b">במעקב</div></div>`;
 function html(s) {
   let h = s.end ? '<div class="dim"></div>' : '<div class="scrim"></div>';
-  if (s.title) h += `<div class="title"><div class="kicker">בחזרה לסופת השלג</div><div class="main">ירושלים</div><div class="year">דצמבר 2013</div></div>`;
+  if (s.title) h += `<div class="title"><div class="main">13 שנה<br>לסופת השלג</div><div class="sub">ירושלים · דצמבר 2013</div></div>`;
   if (s.stat) h += `<div class="stat"><div class="big"><bdi dir="auto">${s.stat.big}</bdi></div><div class="small">${s.stat.small}</div></div>`;
   if (s.caption) h += `<div class="cap${s.quote ? ' q' : ''}"><span>${s.caption}</span></div>`;
   if (s.sticker) h += prof(false);

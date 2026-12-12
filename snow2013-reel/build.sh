@@ -15,7 +15,7 @@ done
 python3 frames.py | ffmpeg -y -v warning -stats \
   -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - \
   -f concat -safe 0 -i overlays/list.txt \
-  -i voice.wav -i music_v7.mp3 $NEWS \
+  -i voice.wav -i music_v8.mp3 $NEWS \
   -filter_complex "\
 [0:v]eq=contrast=1.07:saturation=0.72:gamma=0.96,colorbalance=rs=-0.04:bs=0.07:rm=-0.02:bm=0.04:rh=0.02:bh=0.03,vignette=angle=PI/4.6,noise=alls=8:allf=t+u,format=rgb24[g]$NF;\
 ${CHAIN}format=rgba[base];[1:v]fps=30,format=rgba[ov];[base][ov]overlay=0:0:shortest=0,fade=out:st=$(python3 -c "print($D-1.2)"):d=1.2,format=yuv420p[v];\

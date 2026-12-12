@@ -19,7 +19,7 @@ def nar(a, b, gap=0.25):
     out, pa = [], a
     for w, nx in zip(ws, ws[1:]):
         if nx['start'] - w['end'] > 0.3:
-            out.append([pa, w['end'] + 0.06, 0.26 if re.search(r'[.?!]$', w['text']) else 0.14])
+            out.append([pa, w['end'] + 0.06, 0.2 if re.search(r'[.?!]$', w['text']) else 0.1])
             pa = nx['start'] - 0.06
     out.append([pa, b, 0])
     ps, g = [], gap
@@ -31,20 +31,21 @@ def bite(name, parts, src=PART, gap=0.25, vo=False, audio=None, words='part'):
             for i, (x, y) in enumerate(parts)]
 
 PIECES = (
-    bite('b_anchor', [(1291.20, 1296.72)], vo=True, gap=0) +
-    nar(4.44, 13.20, gap=0.03) + nar(14.05, 32.65) +
-    bite('b_tal', [(3040.90, 3041.66), (3042.65, 3043.92), (3044.40, 3045.84), (3046.45, 3048.25), (3048.80, 3050.45), (3050.68, 3052.08)],
-         src=FULL, audio=TAL_ISO, words='tal') +
-    nar(34.20, 39.88) + nar(41.85, 44.10, gap=0.06) +
-    bite('b_driver', [(734.70, 739.50)]) +
-    nar(54.15, 61.50) +
-    bite('b_omri', [(1051.45, 1055.98)]) +
-    nar(73.85, 105.45) + nar(109.25, 112.20, gap=0.2) + nar(114.60, 117.85, gap=0.06) +
-    bite('b_woman', [(717.95, 719.25), (719.35, 721.12), (722.95, 724.08)]) +
-    nar(151.35, 155.00, gap=0.35)
+    bite('b_talopen', [(3040.90, 3041.66), (3042.65, 3043.92), (3044.40, 3045.84), (3046.45, 3046.98)],
+         src=FULL, audio=TAL_ISO, words='tal', gap=0) +
+    bite('b_anchor', [(1291.20, 1296.72)], vo=True, gap=0.12) +
+    nar(4.44, 13.20, gap=0.05) + nar(14.05, 16.42, gap=0.2) + nar(17.98, 32.65, gap=0.12) +
+    bite('b_tal', [(3048.80, 3050.45), (3050.68, 3052.08)], src=FULL, audio=TAL_ISO, words='tal', gap=0.15) +
+    nar(34.20, 39.88, gap=0.15) + nar(41.85, 44.10, gap=0.06) +
+    bite('b_driver', [(734.70, 739.50)], gap=0.15) +
+    nar(54.15, 61.50, gap=0.15) +
+    bite('b_omri', [(1051.45, 1055.98)], gap=0.15) +
+    nar(73.85, 91.75, gap=0.15) + nar(98.90, 105.45, gap=0.3) + nar(109.25, 112.20, gap=0.15) + nar(114.60, 117.85, gap=0.06) +
+    bite('b_woman', [(717.95, 719.25), (722.95, 724.08)], gap=0.2) +
+    nar(151.35, 155.00, gap=0.3)
 )
 TAIL = 2.6
-t = 0.15
+t = PRE
 for p in PIECES:
     t += p['gap']; p['start'] = round(t, 3); t += p['b'] - p['a']; p['end'] = round(t, 3)
 D = round(t + TAIL, 2)
@@ -120,7 +121,7 @@ L = 0.1
 pc = {p['name']: p for p in PIECES if p['k'] == 'bite'}
 an = pc['b_anchor_0']
 shots = [
-    Q(0, 'c_1292'), Q(BW('בכניסות', 1292, an) - L, 'c_48'), Q(BW('ובתוך', 1294, an) - L, 'c_54'), Q(BW('בשל', 1294.5, an) - L, 'c_96'),
+    Q(an['start'], 'c_1292'), Q(BW('בכניסות', 1292, an) - L, 'c_48'), Q(BW('ובתוך', 1294, an) - L, 'c_54'), Q(BW('בשל', 1294.5, an) - L, 'c_96'),
     P(T(4.44) - 0.1, 'p04', 'in'),
     Q(W('ירושלים', 5) - L, 'c_1068'),
     Q(W('התעוררנו', 5) - L, 'c_12'),
@@ -128,7 +129,6 @@ shots = [
     Q(W('דצמבר', 10) - L, 'c_24'),
     P(W('סופת', 12) - L, 'q02', 'in'),
     P(W('בתוך', 14) - L, 'p05', 'up'),
-    Q(W('בלי', 16) - L, 'c_162'),
     Q(W('בירושלים', 17) - L, 'depths'),
     P(W('גם', 28.9) - L, 'q44', 'left'),
     Q(W('כבישים', 34) - L, 'n10_highway'),
@@ -143,7 +143,6 @@ shots = [
     Q(W('ושכנים', 54) - L, 'c_1331'),
     Q(W('אז', 73.8) - L, 'synoptic'),
     Q(W('שלושה', 89) - L, 'c_924'),
-    P(W('והתזמון', 92) - L, 'q04', 'up'),
     P(W('וכשהשמיים', 98) - L, 'p11', 'in'),
     P(W('חומות', 99) - L, 'p26', 'left'),
     P(W('הכותל', 99) - L, 'q01', 'in'),
@@ -162,6 +161,8 @@ for name, p in pc.items():
     if not first: s['hard'] = True
     shots.append(s)
 shots.sort(key=lambda s: s['start'])
+for prev, s in zip(shots, shots[1:]):
+    if re.search(r'seq/(c_|n10_|b_)', s.get('seq', '')) and re.search(r'seq/(c_|n10_|b_)', prev.get('seq', '')): s['hard'] = True
 for a, b in zip(shots, shots[1:]): a['end'] = b['start']
 shots[-1]['end'] = D
 
