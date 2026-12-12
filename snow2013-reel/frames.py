@@ -13,7 +13,15 @@ def img(p):
         if len(cache)>4: cache.pop(next(iter(cache)))
     return cache[p]
 def ease(u): return 0.5-0.5*math.cos(math.pi*min(max(u,0),1))
+import os,glob
+seqcache={}
+def render_seq(sh,t):
+    fs=seqcache.setdefault(sh['seq'],sorted(glob.glob(os.path.join(sh['seq'],'*.jpg'))))
+    i=min(len(fs)-1,max(0,int((t-sh['start'])*FPS)))
+    im=Image.open(fs[i]).convert('RGB')
+    return im if im.size==(W,H) else ImageOps.fit(im,(W,H))
 def render(sh,t):
+    if 'seq' in sh: return render_seq(sh,t)
     im=img(sh['photo']);iw,ih=im.size
     u=(t-sh['start'])/(sh['end']-sh['start']+XF)
     base=max(W/iw,H/ih)            # scale (output px per source px) that just covers

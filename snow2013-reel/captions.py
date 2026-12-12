@@ -1,23 +1,41 @@
+# Auto-chunks narration into short on-screen captions aligned to the voice.
 import json,re
 a=json.load(open('narration_align.json'))
 chars,st,en=a['characters'],a['character_start_times_seconds'],a['character_end_times_seconds']
 s=''.join(chars)
 words=[(m.group(),st[m.start()],en[m.end()-1]) for m in re.finditer(r'\[[^\]]*\]|\S+',s) if not m.group().startswith('[') and m.group()!='–']
-# chunk = (number of spoken words, display text)
-chunks=[(2,'בדיוק היום'),(4,'לפני 13 שנה'),(2,'ירושלים נעצרה'),(4,'דצמבר 2013'),(5,'סופת "אלכסה" מגיעה אל הבירה'),
-(5,'וזה לא היה עוד שלג'),(4,'של ינואר או פברואר'),(3,'הסופה הכתה מוקדם'),(2,'בעוצמה נדירה'),(3,'ובפעם מהבודדות בהיסטוריה'),(1,'המתועדת'),
-(4,'ירד בעיר שלג כבד'),(5,'כל כך כבר בחודש דצמבר'),(3,'בתוך שעות ספורות'),(5,'יותר מחצי מטר של שלג'),(2,'נערם ברחובות'),(3,'כביש 1 נחסם'),
-(4,'אלפי נהגים נלכדו ברכביהם'),(2,'בלב הסערה'),(5,'ועשרות אלפי בתים נותרו בחושך'),(4,'בלי חשמל, בלי חימום'),(2,'ימים ארוכים'),(3,'בטמפרטורות מתחת לאפס'),
-(4,'אבל דווקא מתוך המצור'),(1,'הלבן...'),(5,'נחשפו פניה האחרות של העיר'),(3,'לצד כוחות ההצלה'),(3,'שעבדו מסביב לשעון'),(3,'מתנדבים חילצו לכודים'),
-(4,'ותושבים פתחו את הדלת'),(3,'בפני זרים גמורים'),(4,'וכשהשמיים סוף סוף התבהרו'),(3,'נגלה מראה נדיר'),(3,'חומות העיר העתיקה'),(2,'השכונות, הסמטאות'),(3,'הכל עטוף בלבן'),
-(5,'13 שנה עברו מאז'),(3,'הסופה השאירה אחריה'),(4,'לקחים חשובים להיערכות לחירום'),(3,'אבל יותר מכל'),(4,'היא נצרבה בזיכרון שלנו'),(4,'רגע של טבע עוצמתי'),(3,'של ערבות הדדית'),
-(3,'ושל כמה ימים'),(3,'שבהם ירושלים פשוט'),(2,'עצרה מלכת')]
-assert sum(n for n,_ in chunks)==len(words),(sum(n for n,_ in chunks),len(words))
-out=[];i=0
-for n,t in chunks:
-    ws=words[i:i+n];i+=n
-    out.append(dict(text=t,start=round(ws[0][1],2),end=round(ws[-1][2]+0.25,2),spoken=' '.join(w[0] for w in ws)))
+REP=[('אלפיים ושלוש עשרה.','2013.'),('שלוש עשרה','13'),('ארבע ארבעים ושלוש','443'),('ארבעים עד שבעים סנטימטר.','40–70 ס״מ.'),('כביש אחת','כביש 1'),('כאלפיים','כ־2,000')]
+def merge(ws):
+    out=[];i=0
+    while i<len(ws):
+        for pat,rp in REP:
+            p=pat.split();n=len(p)
+            if [w[0] for w in ws[i:i+n]]==p:
+                out.append((rp,ws[i][1],ws[i+n-1][2]));i+=n;break
+        else: out.append(ws[i]);i+=1
+    return out
+words=merge(words)
+rep=[('שלוש עשרה','13'),('אלפיים ושלוש עשרה','2013'),('כביש אחת','כביש 1'),('ארבע ארבעים ושלוש','443'),('ארבעים עד שבעים סנטימטר','40–70 ס״מ'),('כאלפיים','כ־2,000')]
+phr=[];cur=[]
+for w in words:
+    cur.append(w)
+    if re.search(r'[.,:?!…]$',w[0]) or w[0].endswith('...'): phr.append(cur);cur=[]
+if cur: phr.append(cur)
+caps=[]
+for p in phr:
+    n=len(p)
+    k=max(1,round(n/3.6)) if n>4 else 1
+    size=-(-n//k)
+    for i in range(0,n,size): caps.append(p[i:i+size])
+# merge 1-word leftovers into previous chunk of same phrase is handled by ceil split
+out=[]
+for c in caps:
+    t=' '.join(x[0] for x in c)
+    t=re.sub(r'[.,:…]+$','',t).replace('...','').strip()
+    out.append(dict(text=t,start=round(c[0][1],2),end=round(c[-1][2]+0.25,2)))
+for o in out:
+    for x,y in [('שלוש עשרה שנה','13 שנה')]+rep: o['text']=o['text'].replace(x,y)
 for k in range(len(out)-1):
     if out[k+1]['start']-out[k]['end']<0.6: out[k]['end']=out[k+1]['start']
 json.dump(out,open('captions.json','w'),ensure_ascii=False,indent=0)
-for o in out: print(f"{o['start']:5.2f} {o['text']:30} <= {o['spoken']}")
+for o in out: print(f"{o['start']:6.2f} {o['text']}")
