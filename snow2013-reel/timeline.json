@@ -39,22 +39,32 @@
   {
    "seq": "seq/depths",
    "start": 16.32,
-   "end": 27.44,
+   "end": 22.08,
    "credit": "גרפיקה: הפקת הסרטון · מפה: Natural Earth · נתונים: ECMWF, ויקיפדיה"
   },
   {
-   "photo": "photos/p07.jpg",
-   "start": 27.44,
-   "end": 30.2,
-   "motion": "right",
-   "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+   "seq": "seq/n10_cow",
+   "start": 22.08,
+   "end": 24.0,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
   },
   {
-   "photo": "photos/p16.jpg",
+   "seq": "seq/n10_flood",
+   "start": 24.0,
+   "end": 27.44,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/n10_highway",
+   "start": 27.44,
+   "end": 30.2,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
+  },
+  {
+   "seq": "seq/n10_stuck",
    "start": 30.2,
    "end": 32.48,
-   "motion": "in",
-   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
   },
   {
    "photo": "photos/p22.jpg",
@@ -64,25 +74,22 @@
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
-   "photo": "photos/p09.jpg",
+   "seq": "seq/n10_police",
    "start": 35.52,
    "end": 38.08,
-   "motion": "left",
-   "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
   },
   {
-   "photo": "photos/p17.jpg",
+   "seq": "seq/n10_plow",
    "start": 38.08,
-   "end": 42.32,
-   "motion": "up",
-   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+   "end": 40.48,
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
   },
   {
-   "photo": "photos/p10.jpg",
-   "start": 42.32,
+   "seq": "seq/n10_relief",
+   "start": 40.48,
    "end": 45.19,
-   "motion": "right",
-   "credit": "צילום: Shirley Saramito · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
   },
   {
    "seq": "seq/synoptic",
@@ -140,11 +147,10 @@
    "credit": "צילום: SuperJew · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0"
   },
   {
-   "photo": "photos/p00.jpg",
+   "seq": "seq/n10_snowball",
    "start": 81.32,
    "end": 83.12,
-   "motion": "left",
-   "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
+   "credit": "חדשות 10 (ערוץ 10) · משדר מיוחד, 13.12.2013"
   },
   {
    "photo": "photos/p19.jpg",
@@ -185,20 +191,7 @@
   "Eldad Cohen Tzedek",
   "SuperJew"
  ],
- "news10_slots": [
-  {
-   "start": 27.44,
-   "end": 35.52,
-   "file": "news10/route1.mp4",
-   "credit": "חדשות 10 (ערוץ 10) · 13.12.2013"
-  },
-  {
-   "start": 35.52,
-   "end": 45.19,
-   "file": "news10/rescue.mp4",
-   "credit": "חדשות 10 (ערוץ 10) · 13.12.2013"
-  }
- ],
+ "news10_slots": [],
  "title": {
   "start": 0,
   "end": 4.4

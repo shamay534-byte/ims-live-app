@@ -27,7 +27,7 @@ function stateAt(t) {
     title: t >= tl.title.start && t < tl.title.end,
     caption: end ? '' : (at(caps, t) || {}).text || '',
     credit: news ? news.credit : shot.credit,
-    news: !!news,
+    news: !!news || /חדשות 10/.test(shot.credit),
     stat: end ? null : at(tl.stats, t) || null,
     end,
   };
@@ -65,7 +65,7 @@ function html(s) {
   if (s.caption) h += `<div class="cap"><span>${s.caption}</span></div>`;
   if (s.news) h += `<div class="news">ארכיון · חדשות 10</div>`;
   if (s.end) h += `<div class="endcard"><div class="main">13 שנה<br>לסופת השלג</div><div class="sub">ירושלים · דצמבר 2013</div>
-    <div class="src">צילומים דרך <bdi>Wikimedia Commons</bdi> (פיקיוויקי, <bdi>Flickr</bdi>) ברישיונות <bdi>Creative Commons</bdi>:<br>${tl.artists.map(a => `<bdi>${a}</bdi>`).join(' · ')}${tl.news10_slots.some(hasNews) ? '<br>קטעי ארכיון: חדשות 10 (ערוץ 10), דצמבר 2013' : ''}<br>מפות: <bdi>Natural Earth</bdi> · נתונים: <bdi>ECMWF</bdi>, ויקיפדיה<br>קריינות: שמאי · מוזיקה: <bdi>ElevenLabs</bdi></div></div>`;
+    <div class="src">צילומים דרך <bdi>Wikimedia Commons</bdi> (פיקיוויקי, <bdi>Flickr</bdi>) ברישיונות <bdi>Creative Commons</bdi>:<br>${tl.artists.map(a => `<bdi>${a}</bdi>`).join(' · ')}${tl.shots.some(x => /חדשות 10/.test(x.credit)) ? '<br>קטעי ארכיון: חדשות 10 (ערוץ 10), משדר מיוחד 13.12.2013' : ''}<br>מפות: <bdi>Natural Earth</bdi> · נתונים: <bdi>ECMWF</bdi>, ויקיפדיה<br>קריינות: שמאי · מוזיקה: <bdi>ElevenLabs</bdi></div></div>`;
   else h += `<div class="credit">${s.credit.split(' · ').map((x, i) => i === 0 ? x.replace(/^(צילום:)\s*(.*)$/, '<b>$1</b> <bdi>$2</bdi>') : `<bdi>${x}</bdi>`).join(' &nbsp;|&nbsp; ')}</div>`;
   return `<!doctype html><html lang="he"><head><meta charset="utf-8"><style>${css}</style></head><body>${h}</body></html>`;
 }
