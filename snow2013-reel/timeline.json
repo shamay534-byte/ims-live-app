@@ -1,309 +1,280 @@
 {
- "duration": 105.61,
+ "duration": 97.85,
  "shots": [
   {
    "seq": "seq/b_talopen_0",
    "start": 0.0,
    "credit": "",
    "offset": 0,
-   "end": 1.3
-  },
-  {
-   "seq": "seq/b_talopen_1",
-   "start": 1.3,
-   "credit": "",
-   "offset": 0.25,
-   "hard": true,
-   "end": 5.17
+   "end": 3.82
   },
   {
    "seq": "seq/c_1292",
-   "start": 5.17,
+   "start": 3.82,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 6.934
+   "end": 5.584
   },
   {
    "seq": "seq/c_48",
-   "start": 6.934,
+   "start": 5.584,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 8.334
+   "end": 6.984
   },
   {
    "seq": "seq/c_54",
-   "start": 8.334,
+   "start": 6.984,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 8.95
+   "end": 7.6
   },
   {
    "photo": "photos/p04.jpg",
-   "start": 8.95,
-   "end": 10.77,
+   "start": 7.6,
+   "end": 9.42,
    "motion": "in",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   },
   {
    "seq": "seq/c_1068",
-   "start": 10.77,
+   "start": 9.42,
    "credit": "",
    "offset": 0,
-   "end": 12.51
+   "end": 11.16
   },
   {
    "seq": "seq/c_12",
-   "start": 12.51,
+   "start": 11.16,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 14.13
+   "end": 12.78
   },
   {
    "seq": "seq/c_84",
-   "start": 14.13,
+   "start": 12.78,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 15.09
+   "end": 13.74
   },
   {
    "seq": "seq/c_24",
-   "start": 15.09,
+   "start": 13.74,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 16.81
+   "end": 15.46
   },
   {
    "photo": "photos/q02.jpg",
-   "start": 16.81,
-   "end": 17.98,
+   "start": 15.46,
+   "end": 16.63,
    "motion": "in",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p05.jpg",
-   "start": 17.98,
-   "end": 20.46,
+   "start": 16.63,
+   "end": 19.11,
    "motion": "up",
    "credit": "צילום: Hedva Sanderovitz · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "seq": "seq/depths",
-   "start": 20.46,
+   "start": 19.11,
    "credit": "",
    "offset": 0,
-   "end": 31.32
+   "end": 29.97
   },
   {
    "photo": "photos/q44.jpg",
    "motion": "left",
    "credit": "צילום: Avishay · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0",
-   "start": 31.32,
-   "end": 34.87
+   "start": 29.97,
+   "end": 33.52
   },
   {
    "seq": "seq/b_tal_0",
-   "start": 34.87,
+   "start": 33.52,
    "credit": "",
    "offset": 0,
-   "end": 37.74
+   "end": 36.39
   },
   {
    "seq": "seq/b_tal_1",
-   "start": 37.74,
+   "start": 36.39,
    "credit": "",
    "offset": 0.25,
    "hard": true,
-   "end": 40.14
+   "end": 38.79
   },
   {
    "seq": "seq/n10_highway",
-   "start": 40.14,
+   "start": 38.79,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 42.28
+   "end": 40.93
   },
   {
    "seq": "seq/c_34.8",
-   "start": 42.28,
+   "start": 40.93,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 43.48
+   "end": 42.13
   },
   {
    "seq": "seq/c_744",
-   "start": 43.48,
+   "start": 42.13,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 44.56
+   "end": 43.21
   },
   {
    "seq": "seq/c_306",
-   "start": 44.56,
+   "start": 43.21,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 45.83
+   "end": 44.48
   },
   {
    "photo": "photos/p22.jpg",
-   "start": 45.83,
-   "end": 48.03,
+   "start": 44.48,
+   "end": 46.68,
    "motion": "left",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "seq": "seq/b_driver_0",
-   "start": 48.03,
+   "start": 46.68,
    "credit": "",
    "offset": 0,
-   "end": 53.24
+   "end": 51.89
   },
   {
    "seq": "seq/n10_police",
-   "start": 53.24,
+   "start": 51.89,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 54.86
+   "end": 53.51
   },
   {
    "seq": "seq/c_1092",
-   "start": 54.86,
+   "start": 53.51,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 55.6
+   "end": 54.25
   },
   {
    "seq": "seq/c_240",
-   "start": 55.6,
+   "start": 54.25,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 56.64
+   "end": 55.29
   },
   {
    "seq": "seq/c_264",
-   "start": 56.64,
+   "start": 55.29,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 58.38
+   "end": 57.03
   },
   {
    "seq": "seq/c_1331",
-   "start": 58.38,
+   "start": 57.03,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 60.48
+   "end": 59.13
   },
   {
    "seq": "seq/b_omri_0",
-   "start": 60.48,
+   "start": 59.13,
    "credit": "",
    "offset": 0,
    "hard": true,
-   "end": 65.36
+   "end": 64.01
   },
   {
    "seq": "seq/synoptic",
-   "start": 65.36,
+   "start": 64.01,
    "credit": "",
    "offset": 0,
-   "end": 81.0
+   "end": 79.65
   },
   {
    "seq": "seq/c_924",
-   "start": 81.0,
+   "start": 79.65,
    "credit": "",
    "offset": 0,
-   "end": 83.33
+   "end": 81.98
   },
   {
    "photo": "photos/p11.jpg",
-   "start": 83.33,
-   "end": 86.51,
+   "start": 81.98,
+   "end": 85.16,
    "motion": "in",
    "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p26.jpg",
-   "start": 86.51,
-   "end": 87.55,
+   "start": 85.16,
+   "end": 86.2,
    "motion": "left",
    "credit": "צילום: Eldad Cohen Tzedek · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/q01.jpg",
-   "start": 87.55,
-   "end": 88.07,
+   "start": 86.2,
+   "end": 86.72,
    "motion": "in",
    "credit": "צילום: זאב שטיין · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p12.jpg",
-   "start": 88.07,
-   "end": 88.77,
+   "start": 86.72,
+   "end": 87.42,
    "motion": "up",
    "credit": "צילום: יהודה גרינברג · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "photo": "photos/p14.jpg",
-   "start": 88.77,
-   "end": 90.06,
-   "motion": "in",
-   "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
-  },
-  {
-   "photo": "photos/q09.jpg",
-   "start": 90.06,
-   "end": 91.5,
-   "motion": "in",
-   "credit": "צילום: SuperJew · ויקישיתוף / Wikimedia Commons · CC BY-SA 3.0"
-  },
-  {
-   "seq": "seq/n10_snowball",
-   "start": 91.5,
-   "credit": "",
-   "offset": 0,
-   "end": 93.04
-  },
-  {
-   "photo": "photos/p19.jpg",
-   "start": 93.04,
-   "end": 96.28,
+   "start": 87.42,
+   "end": 88.52,
    "motion": "in",
    "credit": "צילום: Dror Feitelson · פיקיוויקי / Wikimedia Commons · CC BY 2.5"
   },
   {
    "seq": "seq/b_woman_0",
-   "start": 96.28,
+   "start": 88.52,
    "credit": "",
    "offset": 0,
-   "end": 97.93
+   "end": 90.17
   },
   {
    "seq": "seq/b_woman_1",
-   "start": 97.93,
+   "start": 90.17,
    "credit": "",
    "offset": 0.25,
    "hard": true,
-   "end": 99.15
+   "end": 91.39
   },
   {
    "photo": "photos/p04.jpg",
-   "start": 99.15,
-   "end": 105.61,
+   "start": 91.39,
+   "end": 97.85,
    "motion": "out",
    "credit": "צילום: Miriam Mezzera · Flickr / Wikimedia Commons · CC BY 2.0"
   }
@@ -321,19 +292,19 @@
  "news10_slots": [],
  "title": {
   "start": 0,
-  "end": 99.15
+  "end": 91.39
  },
  "stats": [
   {
-   "start": 45.93,
-   "end": 48.53,
+   "start": 44.58,
+   "end": 47.18,
    "big": "עשרות אלפים",
    "small": "בתים ללא חשמל"
   }
  ],
  "endcard": {
-  "start": 99.15,
-  "end": 105.61
+  "start": 91.39,
+  "end": 97.85
  },
  "profile": {
   "name": "טל שמאי",

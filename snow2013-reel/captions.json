@@ -1,434 +1,404 @@
 [
 {
 "text": "\"בוקר טוב מאריאל\"",
-"start": 0.33,
-"end": 1.37,
+"start": 0.38,
+"end": 1.28,
 "quote": true
 },
 {
-"text": "\"שלג כזה\"",
-"start": 1.37,
-"end": 2.33,
+"text": "\"אנחנו נמצאים כאן\"",
+"start": 1.28,
+"end": 2.16,
 "quote": true
 },
 {
-"text": "\"תושבי העיר לא זוכרים\"",
-"start": 2.89,
-"end": 3.87,
-"quote": true
-},
-{
-"text": "\"כמעט 14 שנה\"",
-"start": 3.87,
-"end": 5.25,
+"text": "\"בגובה של 500 מטר\"",
+"start": 2.16,
+"end": 3.9,
 "quote": true
 },
 {
 "text": "\"מאות אזרחים נתקעו ברכבם\"",
-"start": 5.25,
-"end": 7.03,
+"start": 3.9,
+"end": 5.68,
 "quote": true
 },
 {
 "text": "\"בכניסות לירושלים ובתוך העיר\"",
-"start": 7.03,
-"end": 9.09,
+"start": 5.68,
+"end": 7.74,
 "quote": true
 },
 {
 "text": "בדיוק היום לפני 13 שנה",
-"start": 9.09,
-"end": 10.87,
+"start": 7.74,
+"end": 9.52,
 "quote": false
 },
 {
 "text": "ירושלים וגם אני באריאל",
-"start": 10.87,
-"end": 12.61,
+"start": 9.52,
+"end": 11.26,
 "quote": false
 },
 {
 "text": "התעוררנו לתוך סופת השלג",
-"start": 12.61,
-"end": 14.23,
+"start": 11.26,
+"end": 12.88,
 "quote": false
 },
 {
 "text": "הגדולה של הדור",
-"start": 14.23,
-"end": 15.19,
+"start": 12.88,
+"end": 13.84,
 "quote": false
 },
 {
 "text": "דצמבר 2013",
-"start": 15.19,
-"end": 16.91,
+"start": 13.84,
+"end": 15.56,
 "quote": false
 },
 {
 "text": "סופת אלכסה",
-"start": 16.91,
-"end": 18.08,
+"start": 15.56,
+"end": 16.73,
 "quote": false
 },
 {
 "text": "בתוך שעות העיר נעלמה",
-"start": 18.08,
-"end": 19.4,
+"start": 16.73,
+"end": 18.05,
 "quote": false
 },
 {
 "text": "תחת מעטה לבן",
-"start": 19.4,
-"end": 20.56,
+"start": 18.05,
+"end": 19.21,
 "quote": false
 },
 {
 "text": "בירושלים נערמו ⁦40–70⁩ ס״מ",
-"start": 20.56,
-"end": 23.1,
+"start": 19.21,
+"end": 21.75,
 "quote": false
 },
 {
 "text": "בגוש עציון קרוב למטר",
-"start": 23.1,
-"end": 25.04,
+"start": 21.75,
+"end": 23.69,
 "quote": false
 },
 {
 "text": "בצפת",
-"start": 25.04,
-"end": 25.5,
+"start": 23.69,
+"end": 24.15,
 "quote": false
 },
 {
 "text": "בגליל העליון וברמת הגולן",
-"start": 25.5,
-"end": 26.94,
+"start": 24.15,
+"end": 25.59,
 "quote": false
 },
 {
 "text": "עשרות סנטימטרים של לבן",
-"start": 26.94,
-"end": 28.54,
+"start": 25.59,
+"end": 27.19,
 "quote": false
 },
 {
 "text": "ובמישור החוף גשם עז",
-"start": 28.54,
-"end": 30.46,
+"start": 27.19,
+"end": 29.11,
 "quote": false
 },
 {
 "text": "והצפות",
-"start": 30.46,
-"end": 31.42,
+"start": 29.11,
+"end": 30.07,
 "quote": false
 },
 {
 "text": "גם בהרי השומרון ובאריאל",
-"start": 31.42,
-"end": 32.82,
+"start": 30.07,
+"end": 31.47,
 "quote": false
 },
 {
 "text": "שם הייתי",
-"start": 32.82,
-"end": 33.52,
+"start": 31.47,
+"end": 32.17,
 "quote": false
 },
 {
 "text": "שלג בכמות נדירה",
-"start": 33.52,
-"end": 35.17,
+"start": 32.17,
+"end": 33.82,
 "quote": false
 },
 {
 "text": "\"השלג מצטבר לגובה של 40 ס״מ\"",
-"start": 35.17,
-"end": 37.8,
+"start": 33.82,
+"end": 36.45,
 "quote": true
 },
 {
 "text": "\"או, בדיוק עכשיו\"",
-"start": 37.8,
-"end": 38.52,
+"start": 36.45,
+"end": 37.17,
 "quote": true
 },
 {
 "text": "\"גם היה רעם\"",
-"start": 38.52,
-"end": 40.24,
+"start": 37.17,
+"end": 38.89,
 "quote": true
 },
 {
 "text": "כבישים 1 ו־443 נסגרו",
-"start": 40.24,
-"end": 42.38,
+"start": 38.89,
+"end": 41.03,
 "quote": false
 },
 {
 "text": "אלפי נהגים נתקעו לאורך",
-"start": 42.38,
-"end": 44.04,
+"start": 41.03,
+"end": 42.69,
 "quote": false
 },
 {
 "text": "כל הלילה בדרך לבירה",
-"start": 44.04,
-"end": 45.93,
+"start": 42.69,
+"end": 44.58,
 "quote": false
 },
 {
 "text": "ועשרות אלפי בתים נותרו",
-"start": 45.93,
-"end": 47.31,
+"start": 44.58,
+"end": 45.96,
 "quote": false
 },
 {
 "text": "בלי חשמל",
-"start": 47.31,
-"end": 48.41,
+"start": 45.96,
+"end": 47.06,
 "quote": false
 },
 {
 "text": "\"טיפה שלג יורד\"",
-"start": 48.41,
-"end": 49.39,
+"start": 47.06,
+"end": 48.04,
 "quote": true
 },
 {
 "text": "\"המדינה נסגרת\"",
-"start": 49.39,
-"end": 50.59,
+"start": 48.04,
+"end": 49.24,
 "quote": true
 },
 {
 "text": "\"הכביש נסגר\"",
-"start": 50.59,
-"end": 51.39,
+"start": 49.24,
+"end": 50.04,
 "quote": true
 },
 {
 "text": "\"כביש מספר 1\"",
-"start": 51.39,
-"end": 52.23,
+"start": 50.04,
+"end": 50.88,
 "quote": true
 },
 {
 "text": "\"הכביש של המדינה\"",
-"start": 52.23,
-"end": 53.34,
+"start": 50.88,
+"end": 51.99,
 "quote": true
 },
 {
 "text": "ואז הצד היפה של הסיפור",
-"start": 53.34,
-"end": 54.96,
+"start": 51.99,
+"end": 53.61,
 "quote": false
 },
 {
 "text": "חיילי צה\"ל",
-"start": 54.96,
-"end": 55.7,
+"start": 53.61,
+"end": 54.35,
 "quote": false
 },
 {
 "text": "שוטרים ומתנדבים יצאו לחלץ",
-"start": 55.7,
-"end": 57.46,
+"start": 54.35,
+"end": 56.11,
 "quote": false
 },
 {
 "text": "נהגים מהשלג ושכנים פתחו",
-"start": 57.46,
-"end": 59.34,
+"start": 56.11,
+"end": 57.99,
 "quote": false
 },
 {
 "text": "את הדלת לזרים",
-"start": 59.34,
-"end": 60.81,
+"start": 57.99,
+"end": 59.46,
 "quote": false
 },
 {
 "text": "\"עד כה חולצו כבר כ־1,500\"",
-"start": 60.81,
-"end": 63.17,
+"start": 59.46,
+"end": 61.82,
 "quote": true
 },
 {
 "text": "\"אנשים מהנוסעים שנסעו שם\"",
-"start": 63.75,
-"end": 65.46,
+"start": 62.4,
+"end": 64.11,
 "quote": true
 },
 {
 "text": "אז מה בעצם קרה?",
-"start": 65.46,
-"end": 66.42,
+"start": 64.11,
+"end": 65.07,
 "quote": false
 },
 {
 "text": "מעל אירופה התמקמה רמה",
-"start": 66.42,
-"end": 67.72,
+"start": 65.07,
+"end": 66.37,
 "quote": false
 },
 {
 "text": "ברומטרית ענקית שפתחה מסדרון",
-"start": 67.72,
-"end": 69.78,
+"start": 66.37,
+"end": 68.43,
 "quote": false
 },
 {
 "text": "ישיר של אוויר קוטבי",
-"start": 69.78,
-"end": 71.1,
+"start": 68.43,
+"end": 69.75,
 "quote": false
 },
 {
 "text": "מצפון רוסיה דרך טורקיה",
-"start": 71.1,
-"end": 72.74,
+"start": 69.75,
+"end": 71.39,
 "quote": false
 },
 {
 "text": "היישר אל מזרח הים",
-"start": 72.74,
-"end": 73.82,
+"start": 71.39,
+"end": 72.47,
 "quote": false
 },
 {
 "text": "התיכון",
-"start": 73.82,
-"end": 74.58,
+"start": 72.47,
+"end": 73.23,
 "quote": false
 },
 {
 "text": "מעלינו העמיק שקע קר וכשהאוויר",
-"start": 74.58,
-"end": 76.7,
+"start": 73.23,
+"end": 75.35,
 "quote": false
 },
 {
 "text": "הקפוא פגש את הלחות",
-"start": 76.7,
-"end": 77.94,
+"start": 75.35,
+"end": 76.59,
 "quote": false
 },
 {
 "text": "של הים התיכון",
-"start": 77.94,
-"end": 78.74,
+"start": 76.59,
+"end": 77.39,
 "quote": false
 },
 {
 "text": "שעדיין היה יחסית חם",
-"start": 78.74,
-"end": 80.3,
+"start": 77.39,
+"end": 78.95,
 "quote": false
 },
 {
 "text": "התחיל השלג",
-"start": 80.3,
-"end": 81.1,
+"start": 78.95,
+"end": 79.75,
 "quote": false
 },
 {
 "text": "שלושה ימים ככה ברציפות",
-"start": 81.1,
-"end": 83.43,
+"start": 79.75,
+"end": 82.08,
 "quote": false
 },
 {
 "text": "וכשהשמיים התבהרו",
-"start": 83.43,
-"end": 84.65,
+"start": 82.08,
+"end": 83.3,
 "quote": false
 },
 {
 "text": "ירושלים נראתה כמו גלויה",
-"start": 84.65,
-"end": 86.61,
+"start": 83.3,
+"end": 85.26,
 "quote": false
 },
 {
 "text": "חומות העיר העתיקה",
-"start": 86.61,
-"end": 87.65,
+"start": 85.26,
+"end": 86.3,
 "quote": false
 },
 {
 "text": "הכותל",
-"start": 87.65,
-"end": 88.17,
+"start": 86.3,
+"end": 86.82,
 "quote": false
 },
 {
 "text": "השכונות",
-"start": 88.17,
-"end": 88.87,
+"start": 86.82,
+"end": 87.52,
 "quote": false
 },
 {
 "text": "הכל לבן",
-"start": 88.87,
-"end": 90.16,
-"quote": false
-},
-{
-"text": "ברחובות אנשי שלג",
-"start": 90.16,
-"end": 91.6,
-"quote": false
-},
-{
-"text": "מלחמות כדורי שלג",
-"start": 91.6,
-"end": 93.14,
-"quote": false
-},
-{
-"text": "וילדים וגם מבוגרים שלא",
-"start": 93.14,
-"end": 94.94,
-"quote": false
-},
-{
-"text": "האמינו למראה עיניהם",
-"start": 94.94,
-"end": 96.63,
+"start": 87.52,
+"end": 88.87,
 "quote": false
 },
 {
 "text": "\"חוויה לכל החיים\"",
-"start": 96.63,
-"end": 98.05,
+"start": 88.87,
+"end": 90.29,
 "quote": true
 },
 {
 "text": "\"נהנים מכל רגע\"",
-"start": 98.05,
-"end": 99.45,
+"start": 90.29,
+"end": 91.69,
 "quote": true
 },
 {
 "text": "תעקבו אחריי לעוד",
-"start": 99.45,
-"end": 100.47,
+"start": 91.69,
+"end": 92.71,
 "quote": false
 },
 {
 "text": "מזג אוויר נוסטלגי",
-"start": 100.47,
-"end": 101.55,
+"start": 92.71,
+"end": 93.79,
 "quote": false
 },
 {
 "text": "תחזיות ועדכונים",
-"start": 101.55,
-"end": 103.09,
+"start": 93.79,
+"end": 95.33,
 "quote": false
 }
 ]
