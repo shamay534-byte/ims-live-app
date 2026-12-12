@@ -103,7 +103,7 @@ def cut(name, src, ss, dur):
     subprocess.run(['rm', '-rf', d]); os.makedirs(d)
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(ss), '-t', str(dur), '-i', src, '-filter_complex', LAYOUT, '-q:v', '3', f'{d}/f%04d.jpg'], check=True)
 for p in PIECES:
-    if p['k'] == 'bite' and not p['vo'] and not p['name'].startswith('b_tal'): cut(p['name'], p['src'], p['a'] - PRE, p['b'] - p['a'] + PRE + 0.8)
+    if p['k'] == 'bite' and not p['vo']: cut(p['name'], p['src'], p['a'] - PRE, p['b'] - p['a'] + PRE + 0.8)
 BROLL = dict(n10_highway=1796, n10_police=1810, n10_snowball=31.5)
 for s in [12, 24, 34.8, 48, 54, 84, 96, 162, 240, 264, 306, 744, 924, 1068, 1092, 1292, 1331]: BROLL[f'c_{s}'] = s
 for n, ss in BROLL.items(): cut(n, PART, ss, 3.5)
@@ -155,25 +155,8 @@ shots = [
     P(W('תעקבו', 151) - 0.3, 'p04', 'out'),
 ]
 # bites with sound: the first piece fades in (PRE early), later jump-cut pieces are hard cuts
-# Tal's live shot from Ariel: the broadcast's own A/V sync drifts (cellular live feed), so his (cleaned) voice
-# plays over slow push-ins on three stills of the live shot instead of moving lips.
-TAL_STILLS = {('b_tal_0', 'b_tal_1'): 3041.8, ('b_tal_2', 'b_tal_3'): 3046.0, ('b_tal_4', 'b_tal_5'): 3050.0}
-for names, ss in TAL_STILLS.items():
-    d = round(pc[names[1]]['end'] - pc[names[0]]['start'] + 1.2, 2); n = f'tal_still_{int(ss)}'
-    if FORCE or not os.path.isdir(f'seq/{n}'):
-        subprocess.run(['rm', '-rf', f'seq/{n}']); os.makedirs(f'seq/{n}')
-        fr = int(d * 30)
-        zp = f"fps=30,zoompan=z='1+0.07*on/{fr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={fr}:s=480x360:fps=30,"
-        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', str(ss), '-i', FULL, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'],
-                       stdout=open(f'seq/{n}/still.png', 'wb'), check=True)
-        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-loop', '1', '-i', f'seq/{n}/still.png', '-frames:v', '1', '-filter_complex',
-                        LAYOUT.replace('[0:v]fps=30,', '[0:v]' + zp), '-frames:v', str(fr), '-q:v', '3', f'seq/{n}/f%04d.jpg'], check=True)
-        os.remove(f'seq/{n}/still.png')
-    s = Q(pc[names[0]]['start'] - (PRE if names[0] == 'b_tal_0' else 0.05), n)
-    if names[0] != 'b_tal_0': s['hard'] = True
-    shots.append(s)
 for name, p in pc.items():
-    if p['vo'] or name.startswith('b_tal'): continue
+    if p['vo']: continue
     first = name.endswith('_0')
     s = Q(p['start'] - (PRE if first else 0), name, offset=0 if first else PRE)
     if not first: s['hard'] = True

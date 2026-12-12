@@ -36,16 +36,16 @@ function stateAt(t) {
 }
 
 const css = `
-@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;700;900&display=block');
+@import url('https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;900&family=Heebo:wght@400;700;900&family=Rubik:wght@700;800;900&display=block');
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-family:Heebo,sans-serif;color:#fff;overflow:hidden}
 .scrim{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,12,25,.62) 0,rgba(5,12,25,.25) 28%,rgba(5,12,25,0) 42%,rgba(5,12,25,0) 52%,rgba(5,12,25,.45) 68%,rgba(5,12,25,.78) 100%)}
 .dim{position:absolute;inset:0;background:rgba(5,12,25,.6)}
-.title{position:absolute;top:205px;width:100%;text-align:center}
-.title .kicker{font:700 36px Heebo;letter-spacing:9px;color:#cfe3ff;text-shadow:0 2px 18px rgba(0,0,0,.9)}
-.title .main{font:900 128px/1.0 'Frank Ruhl Libre',serif;margin-top:18px;text-shadow:0 6px 40px rgba(0,0,0,.85)}
-.title .year{display:inline-block;margin-top:20px;font:700 44px Heebo;letter-spacing:6px;padding:8px 34px;border-top:2px solid rgba(255,255,255,.75);border-bottom:2px solid rgba(255,255,255,.75);text-shadow:0 2px 18px rgba(0,0,0,.9)}
-.cap{position:absolute;top:1445px;width:100%;text-align:center;padding:0 120px}
+.title{position:absolute;top:200px;width:100%;text-align:center}
+.title .kicker{font:800 42px/1.1 Rubik;color:#fff;-webkit-text-stroke:9px #0a1730;paint-order:stroke fill;text-shadow:0 4px 14px rgba(0,0,0,.45)}
+.title .main{font:900 136px/1.02 Rubik;color:#e9f6ff;-webkit-text-stroke:14px #0a1730;paint-order:stroke fill;text-shadow:0 8px 24px rgba(0,0,0,.5);margin-top:4px}
+.title .year{display:inline-block;margin-top:10px;font:800 40px/1 Rubik;color:#0a1730;background:#bfe6ff;border:4px solid #0a1730;border-radius:16px;padding:8px 24px 10px}
+.cap{position:absolute;top:1445px;width:100%;text-align:center;padding:0 115px;text-wrap:balance}
 .cap.q span{font:800 62px/1.2 Heebo;color:#ffe7a3}
 .card{position:absolute;left:95px;top:650px;width:196px;padding:16px 12px 14px;background:#fff;border-radius:30px;text-align:center;color:#111;box-shadow:0 6px 26px rgba(0,0,0,.35)}
 .card .ph{width:132px;height:132px;margin:0 auto;border-radius:50%;padding:5px;background:conic-gradient(from 200deg,#f9ce34,#ee2a7b,#6228d7,#ee2a7b,#f9ce34)}
@@ -61,10 +61,10 @@ html,body{width:1080px;height:1920px;background:transparent;direction:rtl;font-f
 .credit b{font-weight:700}
 .news{position:absolute;top:566px;right:110px;font:900 28px Heebo;background:#c8102e;padding:5px 16px;border-radius:6px 6px 0 0}
 .stat{position:absolute;top:660px;width:100%;text-align:center}
-.stat .big{font:900 170px/1 'Frank Ruhl Libre',serif;text-shadow:0 6px 40px rgba(0,0,0,.85)}
+.stat .big{font:900 150px/1 Rubik;-webkit-text-stroke:12px #0a1730;paint-order:stroke fill;text-shadow:0 6px 40px rgba(0,0,0,.85)}
 .stat .small{font:700 50px Heebo;margin-top:10px;color:#e3efff;text-shadow:0 2px 18px rgba(0,0,0,.95)}
 .endcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 90px}
-.endcard .main{font:900 104px/1.1 'Frank Ruhl Libre',serif;text-shadow:0 6px 40px rgba(0,0,0,.9)}
+.endcard .main{font:900 100px/1.08 Rubik;color:#e9f6ff;-webkit-text-stroke:12px #0a1730;paint-order:stroke fill;text-shadow:0 6px 30px rgba(0,0,0,.6)}
 .endcard .sub{font:700 44px Heebo;margin-top:26px;letter-spacing:4px;color:#e3efff;text-shadow:0 2px 18px rgba(0,0,0,.95)}
 .endcard .src bdi{white-space:nowrap}
 .endcard .src{position:absolute;bottom:250px;left:70px;right:70px;font:400 24px/1.55 Heebo;color:rgba(255,255,255,.85);text-shadow:0 1px 8px #000}

@@ -67,15 +67,15 @@ window.draw=function(t){
         el('circle',{cx:xx,cy:yy,r:1.5+(i%3)*0.8,fill:'#fff',opacity:.85*s},dyn)});
       label(cx+190,cy+20,'שלג',80,s);}
   } else {
-    const items=[[35.75,33.0,'רמת הגולן','עשרות ס״מ',B.golan,640,'#ffffff'],[35.5,32.96,'צפת והגליל','עשרות ס״מ',B.safed,770,'#ffffff'],
-      [35.17,32.10,'השומרון ואריאל',B.samariaVal,B.samaria,900,'#ffffff'],[34.78,32.08,'מישור החוף',B.coastVal,B.coast,1030,'#5fe0c8'],
-      [35.21,31.77,'ירושלים','\u206640–70\u2069 ס״מ',B.jer,1160,'#ffffff'],[35.12,31.65,'גוש עציון','קרוב למטר',B.gush,1290,'#ffffff']];
+    const items=[[35.75,33.0,'רמת הגולן','עשרות ס״מ',B.golan,585,'#ffffff'],[35.5,32.96,'צפת והגליל','עשרות ס״מ',B.safed,735,'#ffffff'],
+      [35.17,32.10,'השומרון ואריאל',B.samariaVal,B.samaria,885,'#ffffff'],[34.78,32.08,'מישור החוף',B.coastVal,B.coast,1035,'#5fe0c8'],
+      [35.21,31.77,'ירושלים','\u206640–70\u2069 ס״מ',B.jer,1185,'#ffffff'],[35.12,31.65,'גוש עציון','קרוב למטר',B.gush,1335,'#ffffff']];
     items.forEach(([lo_,la,name,val,t0,ly,col])=>{const u=ease((t-t0)/0.7);if(u<=0)return;const [x,y]=P(lo_,la);
       el('circle',{cx:x,cy:y,r:14,fill:col,opacity:u},dyn);
       const ph=((t-t0)*45)%70;el('circle',{cx:x,cy:y,r:18+ph,fill:'none',stroke:col,'stroke-width':4,opacity:Math.max(0,.8-ph/70)},dyn);
       const lx=560;el('path',{d:`M${x},${y} L${lx+30},${ly+18}`,stroke:col,'stroke-width':3,opacity:.75*u,fill:'none'},dyn);
-      const nt=label(lx,ly,name,46,u,'lbl nm','end');nt.setAttribute('opacity',1);const bb=nt.getBoundingClientRect();nt.setAttribute('opacity',u);
+      const nt=label(lx,ly,name,40,u,'lbl nm','end');nt.setAttribute('opacity',1);const bb=nt.getBoundingClientRect();nt.setAttribute('opacity',u);
       const bub=el('rect',{x:bb.left-22,y:bb.top-6,width:bb.width+44,height:bb.height+12,rx:(bb.height+12)/2,fill:col==='#ffffff'?'#2f7bff':'#12a58c',opacity:u},dyn);dyn.insertBefore(bub,nt);
-      label(lx,ly+66,val,52,u,'lbl','end').setAttribute('fill',col==='#ffffff'?'#bfe3ff':'#8ff0de');});
+      label(lx,ly+60,val,42,u,'lbl','end').setAttribute('fill',col==='#ffffff'?'#bfe3ff':'#8ff0de');});
   }
 };
