@@ -18,7 +18,7 @@ python3 frames.py | ffmpeg -y -v warning -stats \
   -i voice.wav -i music_v6.mp3 $NEWS \
   -filter_complex "\
 [0:v]eq=contrast=1.07:saturation=0.72:gamma=0.96,colorbalance=rs=-0.04:bs=0.07:rm=-0.02:bm=0.04:rh=0.02:bh=0.03,vignette=angle=PI/4.6,noise=alls=8:allf=t+u,format=rgb24[g]$NF;\
-${CHAIN}format=rgba[base];[1:v]fps=30,format=rgba[ov];[base][ov]overlay=0:0:shortest=0,fade=in:0:18,fade=out:st=$(python3 -c "print($D-1.2)"):d=1.2,format=yuv420p[v];\
+${CHAIN}format=rgba[base];[1:v]fps=30,format=rgba[ov];[base][ov]overlay=0:0:shortest=0,fade=out:st=$(python3 -c "print($D-1.2)"):d=1.2,format=yuv420p[v];\
 [2:a]aresample=48000,asplit[vo][sc];[3:a]aresample=48000,volume=0.55[mu];[mu][sc]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=600[duck];\
 [duck][vo]amix=inputs=2:normalize=0:duration=longest,apad,atrim=0:$D,afade=t=out:st=$(python3 -c "print($D-2.5)"):d=2.5,loudnorm=I=-14:TP=-1.5:LRA=11[a]" \
   -map "[v]" -map "[a]" -t $D -c:v libx264 -preset medium -crf 19 -profile:v high -pix_fmt yuv420p -r 30 \
