@@ -742,7 +742,17 @@ def hair_matte(I, m):
     dec = I.copy()
     if not HAIR_SKY:                     # background behind the head is city, not sky: plain edge-aware matte, tightened
         ref = np.clip((ref - 0.5) * 1.6 + 0.5, 0, 1)
-        return cv2.GaussianBlur(ref, (0, 0), 0.7), None
+        ref = cv2.GaussianBlur(ref, (0, 0), 0.7)
+        # colour decontamination: edge pixels carry the bright city/sky behind him -> estimate the pure hair colour
+        # from the confident interior and the matching background, so the panel replaces ALL of the old backdrop
+        w8 = (ref > 0.93).astype(np.float32)
+        Fh = _normconv(I, w8, 5)
+        Fh = np.where((cv2.GaussianBlur(w8, (0, 0), 5) > 0.01)[..., None], Fh, I)
+        a = ref[..., None]
+        B = np.clip((I - a * Fh) / np.maximum(1 - a, 0.04), 0, 255)
+        edge = ((ref > 0.003) & (ref < 0.995))[..., None]
+        dec = np.where(edge, B, I).astype(np.float32)
+        return ref, dec
     hard = (m > 0.5)
     cols = np.where(hard.any(0))[0]
     if len(cols) == 0: return ref, dec
