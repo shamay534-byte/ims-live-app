@@ -593,7 +593,7 @@ def follow_card(followed):
     wr = Image.new("RGBA", (106, 106), (0, 0, 0, 0)); ImageDraw.Draw(wr).ellipse((4, 4, 101, 101), fill=(255, 255, 255, 255))
     ring = Image.alpha_composite(wr, ring); ring.alpha_composite(av, (7, 7))
     base.alpha_composite(ring, (pad + (w - 106) // 2, pad + 16))
-    num = text_layer("66.6K", 40, 800, fill=(18, 24, 38), pad=0)
+    num = text_layer("66.9K", 40, 800, fill=(18, 24, 38), pad=0)
     lab = text_layer("עוקבים", 26, 600, fill=(110, 118, 132), pad=0)
     base.alpha_composite(num, (pad + (w - num.size[0]) // 2, pad + 132))
     base.alpha_composite(lab, (pad + (w - lab.size[0]) // 2, pad + 180))
@@ -730,6 +730,7 @@ def _normconv(img, w, sig):
     num = cv2.GaussianBlur(img * w[..., None], (0, 0), sig); den = cv2.GaussianBlur(w, (0, 0), sig)
     return num / np.maximum(den, 1e-4)[..., None]
 
+HAIR_SKY = False
 def hair_matte(I, m):
     """Old guided matte everywhere; at the crown (hair over bright sky) a darkness-based alpha with exact
     background recovery, so strands stay fine and no cloud is left between them. Returns (alpha, bg-estimate)."""
@@ -739,6 +740,9 @@ def hair_matte(I, m):
     ref = np.clip((ref - 0.5) * 2.2 + 0.5, 0, 1)
     ref = cv2.GaussianBlur(ref, (0, 0), 0.8)
     dec = I.copy()
+    if not HAIR_SKY:                     # background behind the head is city, not sky: plain edge-aware matte, tightened
+        ref = np.clip((ref - 0.5) * 1.6 + 0.5, 0, 1)
+        return cv2.GaussianBlur(ref, (0, 0), 0.7), None
     hard = (m > 0.5)
     cols = np.where(hard.any(0))[0]
     if len(cols) == 0: return ref, dec
@@ -801,7 +805,7 @@ def render(i, raw):
     if RS_T0 - 0.05 <= t <= RS_T1 + 0.05 or AM_T0 - 0.05 <= t <= AM_T1 + 0.05:
         ref, dec = hair_matte(img[:1000], pm[:1000])
         pm = pm.copy(); pm[:1000] = ref
-        DEC = (np.concatenate([dec, img[1000:]], 0))
+        DEC = (np.concatenate([dec, img[1000:]], 0)) if dec is not None else None
     else:
         pm = cv2.GaussianBlur(pm, (0, 0), 1.6)
     hm = warp(hm, z)
