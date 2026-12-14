@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import maplibregl, { type Map as MlMap, type ImageSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
+import maplibregl, { type Map as MlMap, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { fieldsFor, unitFor, type LevelId, type ModelId, type ParamDef } from '@/lib/catalog';
 import {
@@ -33,9 +33,6 @@ interface Props {
   onError: (msg: string | null) => void;
 }
 
-const BLANK =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
-
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const RTL_PLUGIN = 'https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js';
 
@@ -53,10 +50,10 @@ function ensureRtl() {
 }
 
 /**
- * Take the OpenFreeMap dark style, prefer Hebrew place names, drop road clutter and slot the
- * model field (an image source) in below borders and labels.
+ * Take the OpenFreeMap dark style, prefer Hebrew place names and drop road clutter. The model
+ * field is painted on a DOM overlay canvas (see drawField), not as a MapLibre layer.
  */
-async function buildStyle(coords: [number, number][]): Promise<StyleSpecification> {
+async function buildStyle(): Promise<StyleSpecification> {
   const style = (await (await fetch(STYLE_URL)).json()) as StyleSpecification;
   // Hebrew where OSM has it, otherwise a Latin name (the font stack has no Arabic glyphs)
   const hebrew = ['coalesce', ['get', 'name:he'], ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']];
@@ -66,16 +63,8 @@ async function buildStyle(coords: [number, number][]): Promise<StyleSpecificatio
     if (l.type === 'symbol' && l.layout && 'text-field' in l.layout) {
       l.layout = { ...l.layout, 'text-field': hebrew as unknown as string };
     }
-    if (l.id === 'boundary_state') {
-      layers.push({ id: 'field', type: 'raster', source: 'field', paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 0, 'raster-opacity': 0.8 } });
-    }
     layers.push(l);
   }
-  if (!layers.some((l) => l.id === 'field')) {
-    const firstSymbol = layers.findIndex((l) => l.type === 'symbol');
-    layers.splice(firstSymbol < 0 ? layers.length : firstSymbol, 0, { id: 'field', type: 'raster', source: 'field', paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 0, 'raster-opacity': 0.8 } });
-  }
-  style.sources = { ...style.sources, field: { type: 'image', url: BLANK, coordinates: coords as [[number, number], [number, number], [number, number], [number, number]] } };
   style.layers = layers;
   return style;
 }
@@ -83,11 +72,13 @@ async function buildStyle(coords: [number, number][]): Promise<StyleSpecificatio
 export default function EcmwfMap(props: Props) {
   const { manifest, model, param, level, step, scale, particles, isolines, pick, onPick, onLoading, onError } = props;
   const box = useRef<HTMLDivElement>(null);
+  const fieldOverlay = useRef<HTMLCanvasElement>(null);
   const isoCanvas = useRef<HTMLCanvasElement>(null);
   const windCanvas = useRef<HTMLCanvasElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const windRef = useRef<WindParticles | null>(null);
-  const fieldCanvas = useRef<HTMLCanvasElement | null>(null);
+  const fieldCanvas = useRef<HTMLCanvasElement | null>(null); // offscreen source, in merc-row space
+  const fieldInfo = useRef<{ opacity: number } | null>(null);  // null = nothing to paint
   const linesRef = useRef<{ lines: ContourLine[]; unit: string } | null>(null);
   const [ready, setReady] = useState(false);
   const [fields, setFields] = useState<Record<string, Field> | null>(null);
@@ -99,7 +90,6 @@ export default function EcmwfMap(props: Props) {
     if (!box.current) return;
     const b = bounds(grid);
     const small = window.innerWidth < 760;
-    const coords: [number, number][] = [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south]];
     ensureRtl();
     const map = new maplibregl.Map({
       container: box.current,
@@ -121,7 +111,7 @@ export default function EcmwfMap(props: Props) {
       }),
       'bottom-left',
     );
-    buildStyle(coords)
+    buildStyle()
       .then((st) => {
         map.setStyle(st);
         map.once('styledata', () => {
@@ -134,8 +124,6 @@ export default function EcmwfMap(props: Props) {
         // Tile service unreachable: use the bundled Natural Earth lines (public/basemap.json)
         // and plain HTML labels for the main cities.
         const add = async () => {
-          map.addSource('field', { type: 'image', url: BLANK, coordinates: coords as [[number, number], [number, number], [number, number], [number, number]] });
-          map.addLayer({ id: 'field', type: 'raster', source: 'field', paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 0 } });
           try {
             const bm = await (await fetch(`${BASE}/basemap.json`)).json();
             const line = (id: string, color: string, width: number, dash?: number[]) => {
@@ -202,13 +190,11 @@ export default function EcmwfMap(props: Props) {
     if (vals) {
       if (!fieldCanvas.current) fieldCanvas.current = document.createElement('canvas');
       renderField(fieldCanvas.current, grid, vals, scale);
-      const b = bounds(grid);
-      (map.getSource('field') as ImageSource).updateImage({
-        url: fieldCanvas.current.toDataURL(),
-        coordinates: [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south]],
-      });
-      map.setPaintProperty('field', 'raster-opacity', param.opacity);
+      fieldInfo.current = { opacity: param.opacity };
+    } else {
+      fieldInfo.current = null;
     }
+    drawField();
     const c = param.contours?.(level);
     if (isolines && c && fields[c.field]) {
       linesRef.current = { lines: contours(grid, stepValues(fields[c.field], step), c.step), unit: c.unit };
@@ -224,6 +210,41 @@ export default function EcmwfMap(props: Props) {
     } else w?.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, fields, step, src, scale, isolines, particles]);
+
+  // ---- field overlay (blit the merc-row field canvas, reprojected while the map moves) --
+  // Drawn on a plain 2D canvas rather than a MapLibre raster/image layer: the sandboxed
+  // artifact viewer's CSP blocks the data: URL an image source needs, and canvas sources
+  // don't paint reliably there either. The field canvas is laid out in longitude × Web-
+  // Mercator-row space, and the map is north-up Web-Mercator, so placing it is one scaled
+  // drawImage between the projected NW and SE corners — an exact warp.
+  const drawField = () => {
+    const map = mapRef.current;
+    const cv = fieldOverlay.current;
+    const fc = fieldCanvas.current;
+    if (!map || !cv) return;
+    const dpr = window.devicePixelRatio || 1;
+    const mc = map.getCanvas();
+    const W = Math.round(mc.clientWidth * dpr);
+    const H = Math.round(mc.clientHeight * dpr);
+    if (cv.width !== W || cv.height !== H) {
+      cv.width = W;
+      cv.height = H;
+      cv.style.width = `${mc.clientWidth}px`;
+      cv.style.height = `${mc.clientHeight}px`;
+    }
+    const ctx = cv.getContext('2d')!;
+    ctx.clearRect(0, 0, W, H);
+    const info = fieldInfo.current;
+    if (!info || !fc || fc.width < 2) return;
+    const { west, east, north, south } = bounds(grid);
+    const nw = map.project([west, north]);
+    const se = map.project([east, south]);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = info.opacity;
+    ctx.drawImage(fc, nw.x * dpr, nw.y * dpr, (se.x - nw.x) * dpr, (se.y - nw.y) * dpr);
+    ctx.globalAlpha = 1;
+  };
 
   // ---- isolines canvas (redrawn while the map moves) -----------------------------------
   const drawIso = () => {
@@ -289,6 +310,7 @@ export default function EcmwfMap(props: Props) {
     };
     const onMove = () => {
       place();
+      drawField();
       drawIso();
     };
     place();
@@ -333,6 +355,7 @@ export default function EcmwfMap(props: Props) {
   return (
     <div className="map-wrap">
       <div ref={box} className="map" />
+      <canvas ref={fieldOverlay} className="overlay" />
       <canvas ref={isoCanvas} className="overlay" />
       <canvas ref={windCanvas} className="overlay" />
       {inside && (

@@ -16,7 +16,20 @@ import type { Pick } from './EcmwfMap';
 const EcmwfMap = dynamic(() => import('./EcmwfMap'), { ssr: false });
 
 const DEFAULT_PICK: Pick = { lon: 34.78, lat: 32.08, name: 'תל אביב' };
-const ALL_MODELS: ModelId[] = ['ecmwf', 'icon', 'cosmo'];
+const KNOWN_MODELS: ModelId[] = ['ecmwf', 'icon', 'cosmo'];
+
+// A deployment can restrict which models ship. The single-page artifact drops ECMWF so the two
+// IMS models fit at hourly resolution; it sets window.__APP_MODELS__ in index.html. Default: all.
+const APP_MODELS: ModelId[] = (() => {
+  if (typeof window !== 'undefined') {
+    const m = (window as unknown as { __APP_MODELS__?: unknown }).__APP_MODELS__;
+    if (Array.isArray(m)) {
+      const f = m.filter((x): x is ModelId => KNOWN_MODELS.includes(x as ModelId));
+      if (f.length) return f;
+    }
+  }
+  return KNOWN_MODELS;
+})();
 
 function nearest(ticks: Tick[], ms: number) {
   let best = 0;
@@ -32,7 +45,7 @@ function readHash() {
 }
 
 export default function Viewer() {
-  const [model, setModel] = useState<ModelId>('ecmwf');
+  const [model, setModel] = useState<ModelId>(APP_MODELS[0]);
   const [param, setParam] = useState<ParamId>('temp');
   const [level, setLevel] = useState<LevelId>('sfc');
   const [idx, setIdx] = useState(0);
@@ -50,7 +63,7 @@ export default function Viewer() {
   // Restore the view from the URL hash after mount (keeps server and client render identical)
   useEffect(() => {
     const h = readHash();
-    const m = MODELS.find((x) => x.id === h.m)?.id;
+    const m = MODELS.find((x) => x.id === h.m && APP_MODELS.includes(x.id))?.id;
     if (m) setModel(m);
     const pp = PARAMS.find((x) => x.id === h.p)?.id;
     if (pp) setParam(pp);
@@ -61,7 +74,7 @@ export default function Viewer() {
 
   // Load every model's manifest up front so switching is instant.
   useEffect(() => {
-    ALL_MODELS.forEach((m) => {
+    APP_MODELS.forEach((m) => {
       loadManifest(m)
         .then((mf) => setMans((s) => ({ ...s, [m]: mf })))
         .catch((e) => setErrs((s) => ({ ...s, [m]: String(e.message || e) })));
@@ -202,7 +215,7 @@ export default function Viewer() {
             <span className="brand-name">מפות מודלים</span>
           </div>
           <div className="models glass" role="group" aria-label="בחירת מודל">
-            {MODELS.map((m) => (
+            {MODELS.filter((m) => APP_MODELS.includes(m.id)).map((m) => (
               <button key={m.id} className={`mdl${model === m.id ? ' on' : ''}`} onClick={() => switchModel(m.id)} aria-pressed={model === m.id}>
                 <b>{m.label}</b>
                 <span>{m.sub}</span>
