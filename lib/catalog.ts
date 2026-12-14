@@ -130,33 +130,17 @@ export function fieldsFor(p: ParamDef, l: LevelId, particles: boolean): string[]
 export type ModelId = 'ecmwf' | 'icon' | 'cosmo';
 export const MODELS: { id: ModelId; label: string; sub: string }[] = [
   { id: 'ecmwf', label: 'ECMWF', sub: 'IFS · 0.1°' },
-  { id: 'icon', label: 'ICON שמ״ט', sub: 'ICON-IL' },
-  { id: 'cosmo', label: 'COSMO שמ״ט', sub: 'COSMO-IL' },
+  { id: 'icon', label: 'ICON שמ״ט', sub: 'ICON-IL · 2.5 ק״מ' },
+  { id: 'cosmo', label: 'COSMO שמ״ט', sub: 'COSMO-IL · 2.5 ק״מ' },
 ];
 
-/** Best IMS map type for an ECMWF param/level, used when switching model. */
-export function imsTypeFor(p: ParamId, l: LevelId): string {
-  if (l === 'sfc') {
-    return ({ temp: 'temp2wind10', wind: 'temp2wind10', gust: 'temp2wind10', precip: 'precip3hr', clouds: 'wxclouds', rh: 'rh2wind10', pressure: 'slp', cape: 'capeWater' } as Record<ParamId, string>)[p];
-  }
-  if (p === 'rh') return l === '850' || l === '925' ? 'map850rhWind' : l === '700' ? 'map700rhWind' : 'map500rhWind';
-  if (p === 'wind' && (l === '300' || l === '250')) return 'map200';
-  if (l === '925' || l === '850') return 'map850tempWind';
-  if (l === '700') return 'map700hgt';
-  if (l === '500') return '500temp';
-  return 'map200';
+/** Levels a model actually carries: 'sfc' plus whatever pressure levels its manifest lists. */
+export function modelLevels(manifestLevels: string[]): LevelId[] {
+  const up = LEVELS.filter((l) => l.id !== 'sfc' && manifestLevels.includes(l.id)).map((l) => l.id);
+  return ['sfc', ...up];
 }
 
-/** Reverse mapping, used when switching from an IMS model back to ECMWF. */
-export function ecmwfFor(type: string): { p: ParamId; l: LevelId } {
-  const m: Record<string, { p: ParamId; l: LevelId }> = {
-    temp2wind10: { p: 'temp', l: 'sfc' }, rh2wind10: { p: 'rh', l: 'sfc' }, slp: { p: 'pressure', l: 'sfc' },
-    slpThickness: { p: 'pressure', l: 'sfc' }, precip3hr: { p: 'precip', l: 'sfc' }, prProb05: { p: 'precip', l: 'sfc' },
-    prProb2: { p: 'precip', l: 'sfc' }, prProb5: { p: 'precip', l: 'sfc' }, map850tempWind: { p: 'temp', l: '850' },
-    map850rhWind: { p: 'rh', l: '850' }, map700omega: { p: 'rh', l: '700' }, map700hgt: { p: 'temp', l: '700' },
-    map700rhWind: { p: 'rh', l: '700' }, '500temp': { p: 'temp', l: '500' }, '500vort': { p: 'pressure', l: '500' },
-    map500rhWind: { p: 'rh', l: '500' }, map200: { p: 'wind', l: '250' }, capeWater: { p: 'cape', l: 'sfc' },
-    ecclouds: { p: 'clouds', l: 'sfc' }, wxclouds: { p: 'clouds', l: 'sfc' },
-  };
-  return m[type] ?? { p: 'temp', l: 'sfc' };
+/** Effective levels for a parameter on a given model (param support ∩ model support). */
+export function paramLevels(p: ParamDef, avail: LevelId[]): LevelId[] {
+  return p.levels.filter((l) => avail.includes(l));
 }

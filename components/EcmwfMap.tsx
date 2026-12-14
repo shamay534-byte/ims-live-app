@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import maplibregl, { type Map as MlMap, type ImageSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { fieldsFor, unitFor, type LevelId, type ParamDef } from '@/lib/catalog';
+import { fieldsFor, unitFor, type LevelId, type ModelId, type ParamDef } from '@/lib/catalog';
 import {
   BASE, bounds, loadField, pointSeries, renderField, stepValues, valuesFor,
   type Field, type Manifest,
@@ -20,6 +20,7 @@ export interface Pick {
 
 interface Props {
   manifest: Manifest;
+  model: ModelId;
   param: ParamDef;
   level: LevelId;
   step: number;
@@ -80,7 +81,7 @@ async function buildStyle(coords: [number, number][]): Promise<StyleSpecificatio
 }
 
 export default function EcmwfMap(props: Props) {
-  const { manifest, param, level, step, scale, particles, isolines, pick, onPick, onLoading, onError } = props;
+  const { manifest, model, param, level, step, scale, particles, isolines, pick, onPick, onLoading, onError } = props;
   const box = useRef<HTMLDivElement>(null);
   const isoCanvas = useRef<HTMLCanvasElement>(null);
   const windCanvas = useRef<HTMLCanvasElement>(null);
@@ -116,7 +117,7 @@ export default function EcmwfMap(props: Props) {
     map.addControl(
       new maplibregl.AttributionControl({
         compact: true,
-        customAttribution: 'ECMWF open data (CC-BY-4.0)',
+        customAttribution: manifest.source,
       }),
       'bottom-left',
     );
@@ -177,7 +178,7 @@ export default function EcmwfMap(props: Props) {
   useEffect(() => {
     let dead = false;
     onLoading(true);
-    Promise.all(needed.filter((id) => manifest.fields[id]).map((id) => loadField(manifest, id).then((f) => [id, f] as const)))
+    Promise.all(needed.filter((id) => manifest.fields[id]).map((id) => loadField(manifest, id, model).then((f) => [id, f] as const)))
       .then((list) => {
         if (dead) return;
         setFields(Object.fromEntries(list));

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "npx serve out",
     "data:ecmwf": "python3 scripts/ecmwf_fetch.py",
-    "data:ims": "python3 scripts/ims_manifest.py",
+    "data:ims": "python3 scripts/ims_fetch.py --model both",
     "data": "npm run data:ims && npm run data:ecmwf",
     "typecheck": "tsc --noEmit"
   },

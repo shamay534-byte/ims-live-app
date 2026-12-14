@@ -39,8 +39,16 @@ jobs:
           key: ecmwf-${{ github.run_id }}
           restore-keys: ecmwf-
 
-      - name: IMS model-map catalogue (ICON-IL / COSMO-IL)
-        run: python scripts/ims_manifest.py
+      # Raw ICON-IL / COSMO-IL grids from the IMS data portal (NTLM).
+      # Requires repository secrets IMS_USER / IMS_PASS; skipped if they are not set.
+      - name: IMS ICON-IL / COSMO-IL grids
+        continue-on-error: true
+        env:
+          IMS_USER: ${{ secrets.IMS_USER }}
+          IMS_PASS: ${{ secrets.IMS_PASS }}
+        run: |
+          if [ -n "$IMS_USER" ]; then python scripts/ims_fetch.py --model both; \
+          else echo "IMS_USER/IMS_PASS not set — skipping IMS grids"; fi
 
       - name: ECMWF IFS 0.1° (GRIB2 -> cropped binary grids)
         continue-on-error: true

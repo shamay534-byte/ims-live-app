@@ -1,7 +1,14 @@
 import { lutFor, Scale } from './colors';
-import type { Source } from './catalog';
+import type { Source, ModelId } from './catalog';
 
 export const BASE = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
+/** Sub-directory under public/data for each gridded model. */
+export const DATA_DIR: Record<ModelId, string> = {
+  ecmwf: 'ecmwf',
+  icon: 'ims-icon',
+  cosmo: 'ims-cosmo',
+};
 
 export interface Grid {
   lat0: number; // northernmost row
@@ -40,21 +47,21 @@ export interface Field {
   n: number; // points per step
 }
 
-export async function loadManifest(): Promise<Manifest> {
-  const r = await fetch(`${BASE}/data/ecmwf/manifest.json`, { cache: 'no-cache' });
+export async function loadManifest(model: ModelId = 'ecmwf'): Promise<Manifest> {
+  const r = await fetch(`${BASE}/data/${DATA_DIR[model]}/manifest.json`, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`manifest ${r.status}`);
   return r.json();
 }
 
 const cache = new Map<string, Promise<Field>>();
 
-export function loadField(man: Manifest, id: string): Promise<Field> {
+export function loadField(man: Manifest, id: string, model: ModelId = 'ecmwf'): Promise<Field> {
   const meta = man.fields[id];
   if (!meta) return Promise.reject(new Error(`missing field ${id}`));
-  const key = `${man.runId}/${id}`;
+  const key = `${model}/${man.runId}/${id}`;
   let p = cache.get(key);
   if (!p) {
-    p = fetch(`${BASE}/data/ecmwf/${meta.file}`)
+    p = fetch(`${BASE}/data/${DATA_DIR[model]}/${meta.file}`)
       .then(async (r) => {
         if (!r.ok) throw new Error(`${id}: ${r.status}`);
         // Hosts that only serve text types get the same int16 grid as base64 in a .txt file
