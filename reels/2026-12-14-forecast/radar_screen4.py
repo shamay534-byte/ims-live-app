@@ -55,7 +55,7 @@ def frame_time(k):
 DAYS_HE = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
 def frame_day(k):
     t = datetime.datetime.fromtimestamp(int(NAMES[k][:-4]), datetime.timezone.utc) + datetime.timedelta(hours=2)
-    return DAYS_HE[t.weekday()]
+    return f"{DAYS_HE[t.weekday()]} {t.day}.{t.month}"
 
 CITIES = [("חיפה", 32.794, 34.989, "R"), ("נתניה", 32.329, 34.857, "R"), ("תל אביב", 32.080, 34.781, "R"),
           ("ירושלים", 31.768, 35.214, "L"), ("אשקלון", 31.669, 34.571, "L"), ("באר שבע", 31.252, 34.791, "R")]
@@ -186,13 +186,13 @@ def callout():
 @functools.lru_cache(None)
 def time_chip(s, latest, day="רביעי"):
     big = font(84, 800)
-    can = Image.new("RGBA", (420, 100), (0, 0, 0, 0)); d = ImageDraw.Draw(can)
-    d.text((410, 50), s, font=big, fill=(255, 214, 70, 255), anchor="rm")
+    can = Image.new("RGBA", (560, 100), (0, 0, 0, 0)); d = ImageDraw.Draw(can)
+    d.text((550, 50), s, font=big, fill=(255, 214, 70, 255), anchor="rm")
     w = d.textlength(s, font=big)
     lab = day
     f = font(30, 800)
     lw = d.textlength(lab, font=f, direction="rtl", language="he") + 28
-    x1 = 410 - w - 20
+    x1 = 550 - w - 20
     fill = (230, 30, 45, 255) if latest else (30, 60, 110, 255)
     d.rounded_rectangle((x1 - lw, 30, x1, 72), 21, fill=fill)
     d.text((x1 - lw / 2, 50), lab, font=f, fill=(255, 255, 255, 255), anchor="mm", direction="rtl", language="he")

@@ -200,8 +200,8 @@ FOLLOW_T0, TAP_T = 49.88, 50.48
 # forecast boards at the top (source seconds) -> r21/gpt/b{k}.png
 BOARDS = []
 TITLE_BACK = 16.3
-TITLE_T1 = 4.85                     # title -> rain-amounts board
-RS_T0, RS_T1 = 5.0, 16.35         # radar screen behind him; title returns after
+TITLE_T1 = 6.85                     # title -> rain-amounts board
+RS_T0, RS_T1 = 7.0, 16.35         # radar screen behind him; title returns after
 AM_T0, AM_T1 = -7.0, -6.0          # rain-amounts board above his head
 AM_HL = []          # "100+ mm in Tel Aviv"
 RAIN_AMTS = [("ראשל״צ", 95), ("נגבה", 80), ("אשדוד", 80), ("ניצן", 75), ("נס ציונה", 68), ("אשקלון", 67), ("צובה", 60), ("ירושלים", 50)]
