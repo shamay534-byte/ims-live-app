@@ -83,6 +83,12 @@ export default function EcmwfMap(props: Props) {
   const [ready, setReady] = useState(false);
   const [fields, setFields] = useState<Record<string, Field> | null>(null);
   const [bubble, setBubble] = useState<{ x: number; y: number } | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  // City labels for the no-tiles fallback. Rendered as our own overlay (above the field),
+  // not as MapLibre markers: markers live inside the map canvas, under the field overlay,
+  // so a full-domain field (ICON) washes them out.
+  const [labelCities, setLabelCities] = useState<{ name: string; lon: number; lat: number }[]>([]);
+  const cityEls = useRef<(HTMLDivElement | null)[]>([]);
   const grid = manifest.grid;
 
   // ---- map setup -----------------------------------------------------------------------
@@ -136,12 +142,9 @@ export default function EcmwfMap(props: Props) {
           } catch {
             /* no basemap file: field only */
           }
-          for (const c of CITIES.filter((x) => FALLBACK_CITIES.includes(x.name))) {
-            const el = document.createElement('div');
-            el.className = 'city';
-            el.textContent = c.name;
-            new maplibregl.Marker({ element: el, anchor: 'left' }).setLngLat([c.lon, c.lat]).addTo(map);
-          }
+          setLabelCities(
+            CITIES.filter((x) => FALLBACK_CITIES.includes(x.name)).map((c) => ({ name: c.name, lon: c.lon, lat: c.lat })),
+          );
           setReady(true);
         };
         if (map.isStyleLoaded()) add();
@@ -160,6 +163,11 @@ export default function EcmwfMap(props: Props) {
 
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
+
+  // A fresh pick (map click or search) brings the value bubble back after it was dismissed.
+  useEffect(() => {
+    setDismissed(false);
+  }, [pick.lon, pick.lat]);
 
   // ---- load the fields needed for this param/level -------------------------------------
   const needed = useMemo(() => fieldsFor(param, level, particles), [param, level, particles]);
@@ -300,6 +308,23 @@ export default function EcmwfMap(props: Props) {
     }
   };
 
+  // ---- position the fallback city labels (our overlay, above the field) ----------------
+  const placeCities = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    const mc = map.getCanvas();
+    const w = mc.clientWidth;
+    const h = mc.clientHeight;
+    labelCities.forEach((c, i) => {
+      const el = cityEls.current[i];
+      if (!el) return;
+      const p = map.project([c.lon, c.lat]);
+      const vis = p.x > -60 && p.y > -20 && p.x < w + 10 && p.y < h + 20;
+      el.style.display = vis ? '' : 'none';
+      el.style.transform = `translate(${p.x}px, ${p.y}px) translateY(-50%)`;
+    });
+  };
+
   // ---- keep overlays + picker bubble in place while panning / zooming -----------------
   useEffect(() => {
     const map = mapRef.current;
@@ -315,6 +340,7 @@ export default function EcmwfMap(props: Props) {
     const sync = () => {
       drawField();
       drawIso();
+      placeCities();
     };
     const onResize = () => {
       sync();
@@ -331,7 +357,7 @@ export default function EcmwfMap(props: Props) {
       map.off('resize', onResize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, pick.lon, pick.lat]);
+  }, [ready, pick.lon, pick.lat, labelCities]);
 
   // ---- picker value + sparkline --------------------------------------------------------
   const series = useMemo(
@@ -368,9 +394,27 @@ export default function EcmwfMap(props: Props) {
       <canvas ref={fieldOverlay} className="overlay" />
       <canvas ref={isoCanvas} className="overlay" />
       <canvas ref={windCanvas} className="overlay" />
-      {inside && (
+      {labelCities.length > 0 && (
+        <div className="city-layer" aria-hidden="true">
+          {labelCities.map((c, i) => (
+            <div
+              key={c.name}
+              className="city"
+              ref={(el) => {
+                cityEls.current[i] = el;
+              }}
+            >
+              {c.name}
+            </div>
+          ))}
+        </div>
+      )}
+      {inside && !dismissed && (
         <div className="picker" style={{ left: bubble!.x, top: bubble!.y }}>
           <div className="picker-card glass">
+            <button type="button" className="picker-x" aria-label="סגור" onClick={() => setDismissed(true)}>
+              ×
+            </button>
             <span className="picker-name">{pick.name ?? `${pick.lat.toFixed(2)}°N ${pick.lon.toFixed(2)}°E`}</span>
             <span className="picker-val">
               {fmt(value)}
