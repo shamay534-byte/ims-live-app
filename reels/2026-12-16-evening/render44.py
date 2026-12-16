@@ -241,6 +241,7 @@ def rain_screen_base():
     return np.asarray(can).astype(np.float32)
 
 import radar_screen4 as RSC
+RSC.FPS_LOOP = 5            # last hour only (13 frames) -> slower loop
 CL_SCHED = [(6.6, 0), (13.5, 1), (16.6, 2), (19.0, 3), (20.2, 4), (21.4, 5), (22.8, 6), (25.1, 7), (29.5, 8), (31.8, 9), (34.1, 10), (36.0, 11), (37.6, 13), (38.9, 14)]
 import amounts_screen4 as AMS
 ASHDOD = None
@@ -503,7 +504,7 @@ def title_img():
     l0 = TS3.styled("רביעי, 16.12", 70, stroke=7)
     l1 = fit(TS3.styled("גל גשם אחרון", 160, fill=(150, 222, 255), stroke=16), 900)
     l2 = fit(TS3.styled("לפני יובש ממושך", 110, fill=RED_TXT, stroke=11), 900)
-    a = TS3.stack([l0, l1, l2], [-26, -30])
+    a = TS3.stack([l0, l1, l2], [-26, -58])
     sc = min(1.0, 900 / a.shape[1], 390 / a.shape[0])
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
     return a, 272 + a.shape[0] / 2, 0, 0
@@ -593,7 +594,7 @@ def follow_card(followed):
     wr = Image.new("RGBA", (106, 106), (0, 0, 0, 0)); ImageDraw.Draw(wr).ellipse((4, 4, 101, 101), fill=(255, 255, 255, 255))
     ring = Image.alpha_composite(wr, ring); ring.alpha_composite(av, (7, 7))
     base.alpha_composite(ring, (pad + (w - 106) // 2, pad + 16))
-    num = text_layer("67.3K", 40, 800, fill=(18, 24, 38), pad=0)
+    num = text_layer("67.4K", 40, 800, fill=(18, 24, 38), pad=0)
     lab = text_layer("עוקבים", 26, 600, fill=(110, 118, 132), pad=0)
     base.alpha_composite(num, (pad + (w - num.size[0]) // 2, pad + 132))
     base.alpha_composite(lab, (pad + (w - lab.size[0]) // 2, pad + 180))
