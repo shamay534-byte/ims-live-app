@@ -1,0 +1,38 @@
+# One-command deployment: a static web server plus a scheduled data fetcher
+# sharing a data volume.
+#
+#   cp .env.example .env     # then fill in your IMS_USER / IMS_PASS
+#   docker compose up -d --build
+#
+# The map is then served on http://<host>:8080 and refreshes itself whenever a
+# new IMS run appears; the last IMS_KEEP_RUNS runs stay available in the run
+# picker.
+services:
+  fetcher:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.fetch
+    env_file: .env
+    environment:
+      IMS_KEEP_RUNS: "${IMS_KEEP_RUNS:-8}"
+      FETCH_INTERVAL: "${FETCH_INTERVAL:-21600}"
+      IMS_MAX_STEP: "${IMS_MAX_STEP:-90}"
+      IMS_STRIDE: "${IMS_STRIDE:-1}"
+    volumes:
+      - imsdata:/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - imsdata:/usr/share/nginx/html/data:ro
+    depends_on:
+      - fetcher
+    restart: unless-stopped
+
+volumes:
+  imsdata:

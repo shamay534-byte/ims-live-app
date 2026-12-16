@@ -1,0 +1,8 @@
+.git
+node_modules
+.next
+out
+public/data
+public/basemap.json.bak
+*.log
+scratchpad

@@ -1,0 +1,15 @@
+# Periodically downloads the latest IMS runs into the shared /data volume.
+FROM python:3.13-slim
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+# Binary wheels bundle the eccodes/netCDF libraries, so no system GRIB/NetCDF libs are needed.
+# eccodes/eckit libraries ship inside the wheels (eccodeslib), so no system GRIB libs needed.
+WORKDIR /app
+COPY scripts/requirements.txt scripts/requirements.txt
+RUN pip install --no-cache-dir -r scripts/requirements.txt
+COPY scripts/ scripts/
+COPY deploy/fetch-loop.sh /usr/local/bin/fetch-loop.sh
+RUN chmod +x /usr/local/bin/fetch-loop.sh
+# IMS_USER / IMS_PASS come from the environment (never baked into the image).
+ENV IMS_OUT=/data IMS_MAX_STEP=90 IMS_STRIDE=1 IMS_KEEP_RUNS=8 FETCH_INTERVAL=21600
+ENTRYPOINT ["/usr/local/bin/fetch-loop.sh"]

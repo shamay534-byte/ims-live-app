@@ -5,3 +5,5 @@ next-env.d.ts
 *.tsbuildinfo
 public/data/
 __pycache__/
+
+.env

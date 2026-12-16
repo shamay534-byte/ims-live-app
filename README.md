@@ -41,11 +41,37 @@ python3 scripts/ecmwf_fetch.py --max-step 48         # ECMWF עד +48 ש׳ (דק
 npm run dev                                          # http://localhost:3000
 ```
 
-## פרסום (GitHub Pages)
+## פרסום
+
+### היסטוריית ריצות ועדכון אוטומטי
+
+`scripts/ims_fetch.py` שומר את **8 הריצות האחרונות** (ניתן לשינוי עם `IMS_KEEP_RUNS`), כותב
+`runs.json` בכל מודל, והאפליקציה מציגה **בורר ריצות** בשורה העליונה כשיש יותר מריצה אחת – אפשר
+לחזור לריצות קודמות. בפריסת שרת (למטה) הנתונים נשמרים בדיסק מתמשך, כך שההיסטוריה מצטברת
+והמפה מתעדכנת מעצמה כשמגיעה ריצה חדשה.
+
+### א. שרת עם Docker (מומלץ – היסטוריה מלאה ברזולוציה מלאה)
+
+שני קונטיינרים חולקים דיסק נתונים: `nginx` מגיש את האתר, ו-`fetcher` מושך את הריצה האחרונה
+כל כמה שעות. רץ על כל מארח עם Docker (VPS, Fly.io, Railway, Render):
+
+```bash
+cp .env.example .env         # מלא IMS_USER / IMS_PASS (ואופציונלית IMS_KEEP_RUNS, FETCH_INTERVAL)
+docker compose up -d --build
+# המפה מוגשת ב-http://<host>:8080 ומתרעננת לבד; הריצות האחרונות נשמרות בבורר הריצות
+```
+
+הסיסמאות נקראות מ-`.env` (שנמצא ב-gitignore) ולעולם לא נכנסות לדימוי או ל-Git.
+
+### ב. GitHub Pages (חינם, ללא שרת – ריצה אחרונה בלבד)
 
 1. ב-GitHub: **Settings → Pages → Source: GitHub Actions**.
-2. למזג ל-`main`. ה-workflow ירוץ בכל push ל-`main`, כל 3 שעות, ובאופן ידני (Actions → Run workflow).
-3. האתר יעלה בכתובת `https://<user>.github.io/ims-live-app/`.
+2. **Settings → Secrets and variables → Actions** → הוסף `IMS_USER` ו-`IMS_PASS` (אחרת שלב ה-IMS מדלג).
+3. למזג ל-`main`. ה-workflow ירוץ בכל push ל-`main`, כל 3 שעות, ובאופן ידני (Actions → Run workflow).
+4. האתר יעלה בכתובת `https://<user>.github.io/ims-live-app/`.
+
+> כל פרסום ל-Pages מכיל את הריצה האחרונה בלבד (הרץ חד-פעמי ומוחלף בכל פעם), כך שבורר הריצות
+> מוסתר שם. להיסטוריית ריצות – השתמש בפריסת השרת שלמעלה, שבה הדיסק מתמשך.
 
 ## שימוש
 
