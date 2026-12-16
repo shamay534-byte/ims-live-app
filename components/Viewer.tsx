@@ -6,7 +6,7 @@ import {
   type LevelId, type ModelId, type ParamId,
 } from '@/lib/catalog';
 import { cssGradient } from '@/lib/colors';
-import { loadManifest, type Manifest } from '@/lib/ecmwf';
+import { loadManifest, loadRuns, type Manifest, type RunInfo } from '@/lib/ecmwf';
 import { parseRun, runLabel } from '@/lib/time';
 import { CITIES } from '@/lib/cities';
 import { Icon } from './Icons';
@@ -17,6 +17,9 @@ const EcmwfMap = dynamic(() => import('./EcmwfMap'), { ssr: false });
 
 const DEFAULT_PICK: Pick = { lon: 34.78, lat: 32.08, name: 'תל אביב' };
 const KNOWN_MODELS: ModelId[] = ['ecmwf', 'icon', 'cosmo'];
+
+// Manifests are cached by model + selected run (undefined run = the model's latest).
+const manKey = (m: ModelId, run?: string) => `${m}:${run ?? '_latest'}`;
 
 // A deployment can restrict which models ship. The single-page artifact drops ECMWF so the two
 // IMS models fit at hourly resolution; it sets window.__APP_MODELS__ in index.html. Default: all.
@@ -55,8 +58,10 @@ export default function Viewer() {
   const [pick, setPick] = useState<Pick>(DEFAULT_PICK);
   const [loading, setLoading] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
-  const [mans, setMans] = useState<Record<ModelId, Manifest | null>>({ ecmwf: null, icon: null, cosmo: null });
+  const [mans, setMans] = useState<Record<string, Manifest>>({});
   const [errs, setErrs] = useState<Record<ModelId, string | null>>({ ecmwf: null, icon: null, cosmo: null });
+  const [runs, setRuns] = useState<Record<ModelId, RunInfo[] | null>>({ ecmwf: null, icon: null, cosmo: null });
+  const [runSel, setRunSel] = useState<Partial<Record<ModelId, string>>>({});
   const [query, setQuery] = useState('');
   const pendingLead = useRef<number | null>(null);
 
@@ -72,16 +77,27 @@ export default function Viewer() {
     if (h.t) pendingLead.current = Number(h.t);
   }, []);
 
-  // Load every model's manifest up front so switching is instant.
+  // Load every model's latest manifest + run list up front so switching is instant.
   useEffect(() => {
     APP_MODELS.forEach((m) => {
       loadManifest(m)
-        .then((mf) => setMans((s) => ({ ...s, [m]: mf })))
+        .then((mf) => setMans((s) => ({ ...s, [manKey(m)]: mf })))
         .catch((e) => setErrs((s) => ({ ...s, [m]: String(e.message || e) })));
+      loadRuns(m).then((r) => r && setRuns((s) => ({ ...s, [m]: r })));
     });
   }, []);
 
-  const man = mans[model];
+  // Load a specific (older) run's manifest on demand when it is selected.
+  const selRun = runSel[model];
+  useEffect(() => {
+    if (!selRun || mans[manKey(model, selRun)]) return;
+    loadManifest(model, selRun)
+      .then((mf) => setMans((s) => ({ ...s, [manKey(model, selRun)]: mf })))
+      .catch((e) => setErrs((s) => ({ ...s, [model]: String(e.message || e) })));
+  }, [model, selRun, mans]);
+
+  // Active manifest: the selected run if loaded, otherwise the model's latest.
+  const man = mans[manKey(model, selRun)] ?? mans[manKey(model)] ?? null;
   const p = paramById(param);
   const avail = useMemo<LevelId[]>(() => (man ? modelLevels(man.levels) : ['sfc']), [man]);
   const lvlOptions = useMemo(() => paramLevels(p, avail), [p, avail]);
@@ -118,7 +134,7 @@ export default function Viewer() {
   const switchModel = (m: ModelId) => {
     if (m === model) return;
     const ms = ticks[curIdx]?.ms;
-    const nm = mans[m];
+    const nm = mans[manKey(m, runSel[m])] ?? mans[manKey(m)];
     if (ms != null && nm) {
       const r = parseRun(nm.run);
       const nt = nm.steps.map((s) => ({ ms: r + s * 3600e3, lead: s }));
@@ -238,10 +254,38 @@ export default function Viewer() {
           <datalist id="cities">
             {CITIES.map((c) => <option key={c.name} value={c.name} />)}
           </datalist>
-          <div className="run glass">
-            <span>ריצה</span>
-            <b>{runText}</b>
-          </div>
+          {(() => {
+            const rl = runs[model];
+            if (rl && rl.length > 1) {
+              const cur = runSel[model] ?? rl[0].runId;
+              return (
+                <label className="run glass run-pick">
+                  <span>ריצה</span>
+                  <select
+                    aria-label="בחירת ריצה"
+                    value={cur}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setPlaying(false);
+                      setRunSel((s) => ({ ...s, [model]: v === rl[0].runId ? undefined : v }));
+                    }}
+                  >
+                    {rl.map((r, i) => (
+                      <option key={r.runId} value={r.runId}>
+                        {runLabel(parseRun(r.run))}{i === 0 ? ' · אחרונה' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              );
+            }
+            return (
+              <div className="run glass">
+                <span>ריצה</span>
+                <b>{runText}</b>
+              </div>
+            );
+          })()}
         </div>
       </header>
 

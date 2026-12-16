@@ -47,8 +47,27 @@ export interface Field {
   n: number; // points per step
 }
 
-export async function loadManifest(model: ModelId = 'ecmwf'): Promise<Manifest> {
-  const r = await fetch(`${BASE}/data/${DATA_DIR[model]}/manifest.json`, { cache: 'no-cache' });
+export interface RunInfo {
+  runId: string;
+  run: string; // ISO, e.g. 2026-12-16T00:00Z
+}
+
+/** Available runs for a model, newest first; null when the host serves no runs.json
+ *  (e.g. the single-run artifact build). */
+export async function loadRuns(model: ModelId): Promise<RunInfo[] | null> {
+  try {
+    const r = await fetch(`${BASE}/data/${DATA_DIR[model]}/runs.json`, { cache: 'no-cache' });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return Array.isArray(j?.runs) && j.runs.length ? (j.runs as RunInfo[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function loadManifest(model: ModelId = 'ecmwf', runId?: string): Promise<Manifest> {
+  const dir = `${BASE}/data/${DATA_DIR[model]}`;
+  const r = await fetch(runId ? `${dir}/${runId}/manifest.json` : `${dir}/manifest.json`, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`manifest ${r.status}`);
   return r.json();
 }

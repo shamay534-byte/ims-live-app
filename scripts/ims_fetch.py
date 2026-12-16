@@ -323,20 +323,34 @@ def write_model(out_root, subdir, model_name, resolution, source, run, run_id,
         }
     shutil.rmtree(out_dir, ignore_errors=True)
     os.rename(tmp_dir, out_dir)
-    for d in os.listdir(out):
-        p = os.path.join(out, d)
-        if os.path.isdir(p) and d != run_id:
-            shutil.rmtree(p, ignore_errors=True)
     manifest = {
         "model": model_name, "resolution": resolution, "source": source,
         "run": run.strftime("%Y-%m-%dT%H:%MZ"), "runId": run_id,
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "grid": grid, "steps": steps, "levels": levels, "fields": entries,
     }
+    # Per-run manifest (the run picker loads this), plus a `manifest.json` alias at the
+    # model root that always points at the latest run (default load, back-compat).
+    with open(os.path.join(out_dir, "manifest.json"), "w") as fh:
+        json.dump(manifest, fh, ensure_ascii=False, indent=1)
     with open(os.path.join(out, "manifest.json"), "w") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=1)
+    # Keep the most recent IMS_KEEP_RUNS runs on disk; prune older ones, then write the
+    # newest-first run index that the app offers in the run picker.
+    keep = max(1, int(os.environ.get("IMS_KEEP_RUNS", "8")))
+    run_ids = sorted((d for d in os.listdir(out)
+                      if os.path.isdir(os.path.join(out, d)) and re.fullmatch(r"\d{10}", d)),
+                     reverse=True)
+    for rid in run_ids[keep:]:
+        shutil.rmtree(os.path.join(out, rid), ignore_errors=True)
+    kept = run_ids[:keep]
+    runs = [{"runId": rid,
+             "run": dt.datetime.strptime(rid, "%Y%m%d%H").strftime("%Y-%m-%dT%H:%MZ")}
+            for rid in kept]
+    with open(os.path.join(out, "runs.json"), "w") as fh:
+        json.dump({"runs": runs}, fh, ensure_ascii=False)
     log(f"wrote {len(entries)} fields -> {out_dir}  ({len(steps)} steps, grid "
-        f"{grid['nlat']}x{grid['nlon']})")
+        f"{grid['nlat']}x{grid['nlon']}); keeping {len(kept)} run(s)")
 
 
 def main():
