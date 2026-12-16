@@ -171,10 +171,14 @@ def fetch_icon(out: str, run: str | None, max_step: int, stride: int, tmp: str):
                     "dlat": -round(dlat, 6), "dlon": round(dlon, 6),
                     "nlat": int(lat.size), "nlon": int(lon.size)}
         keep, flip = sel
-        arr = ds.variables[var][keep, :, :].astype(np.float32)  # (step, lat, lon)
-        arr = np.ma.filled(arr, np.nan)
+        # Index only the time axis: ICON fields carry a singleton `height` axis between
+        # time and lat (dims (time, height, lat, lon)), so slicing [keep, :, :] would
+        # leave lon unsliced and make the lat-reverse below hit `height` instead of lat.
+        arr = np.ma.filled(ds.variables[var][keep].astype(np.float32), np.nan)
+        while arr.ndim > 3:  # collapse height/depth singleton(s) -> (step, lat, lon)
+            arr = arr[:, 0]
         if flip:
-            arr = arr[:, ::-1, :]
+            arr = arr[:, ::-1, :]  # -> north-first, matching the manifest grid (dlat<0)
         ds.close(); os.remove(nc)
         fields[fid] = arr
 
