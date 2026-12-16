@@ -215,7 +215,9 @@ export default function Viewer() {
             <span className="brand-name">מפות מודלים</span>
           </div>
           <div className="models glass" role="group" aria-label="בחירת מודל">
-            {MODELS.filter((m) => APP_MODELS.includes(m.id)).map((m) => (
+            {APP_MODELS.map((id) => MODELS.find((m) => m.id === id))
+              .filter((m): m is (typeof MODELS)[number] => !!m)
+              .map((m) => (
               <button key={m.id} className={`mdl${model === m.id ? ' on' : ''}`} onClick={() => switchModel(m.id)} aria-pressed={model === m.id}>
                 <b>{m.label}</b>
                 <span>{m.sub}</span>
