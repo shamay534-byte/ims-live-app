@@ -300,7 +300,7 @@ export default function EcmwfMap(props: Props) {
     }
   };
 
-  // ---- keep overlays + picker bubble in place while panning ---------------------------
+  // ---- keep overlays + picker bubble in place while panning / zooming -----------------
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map) return;
@@ -308,17 +308,27 @@ export default function EcmwfMap(props: Props) {
       const p = map.project([pick.lon, pick.lat]);
       setBubble({ x: p.x, y: p.y });
     };
-    const onMove = () => {
-      place();
+    // Sync the field + isolines on every painted frame ('render'), not just on 'move':
+    // during an animated zoom/pan 'move' can trail the rendered frames, which makes the
+    // overlay drift off the base map. 'render' only fires while MapLibre is actually
+    // repainting, so when the map is idle this costs nothing.
+    const sync = () => {
       drawField();
       drawIso();
     };
+    const onResize = () => {
+      sync();
+      place();
+    };
     place();
-    map.on('move', onMove);
-    map.on('resize', onMove);
+    sync();
+    map.on('render', sync);
+    map.on('move', place);
+    map.on('resize', onResize);
     return () => {
-      map.off('move', onMove);
-      map.off('resize', onMove);
+      map.off('render', sync);
+      map.off('move', place);
+      map.off('resize', onResize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, pick.lon, pick.lat]);
