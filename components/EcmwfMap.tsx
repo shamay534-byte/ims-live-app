@@ -91,15 +91,16 @@ export default function EcmwfMap(props: Props) {
   const cityEls = useRef<(HTMLDivElement | null)[]>([]);
   const grid = manifest.grid;
 
-  // ---- map setup -----------------------------------------------------------------------
+  const attribRef = useRef<maplibregl.AttributionControl | null>(null);
+
+  // ---- map setup (created ONCE for the component's life) --------------------------------
+  // Deliberately keyed on [] rather than the model/run: a model switch used to tear the map
+  // down (map.remove()) and build a new one, which leaks a WebGL context each time. iOS
+  // Safari caps the number of live WebGL contexts and kills the oldest when the cap is hit —
+  // which crashed the whole app ("client-side exception") after a few model switches. The map
+  // now persists; only its bounds, credit and data overlay change (see the effects below).
   useEffect(() => {
     if (!box.current) return;
-    // A model/run switch rebuilds the map below (map.remove() + new Map). Drop `ready` to
-    // false first so it goes false->true again when the new style loads: that re-runs the
-    // overlay-sync effect, which otherwise keeps its 'render'/'move' listeners bound to the
-    // destroyed map and leaves the field/isolines frozen while the new map pans. (On first
-    // mount this is a no-op.)
-    setReady(false);
     const b = bounds(grid);
     const small = window.innerWidth < 760;
     ensureRtl();
@@ -116,13 +117,11 @@ export default function EcmwfMap(props: Props) {
       pitchWithRotate: false,
     });
     map.touchZoomRotate.disableRotation();
-    map.addControl(
-      new maplibregl.AttributionControl({
-        compact: true,
-        customAttribution: manifest.source,
-      }),
-      'bottom-left',
-    );
+    attribRef.current = new maplibregl.AttributionControl({ compact: true, customAttribution: manifest.source });
+    map.addControl(attribRef.current, 'bottom-left');
+    // If the GPU drops the WebGL context (common on mobile under memory pressure), let the
+    // browser try to restore it instead of letting the exception bubble up and kill the page.
+    map.getCanvas().addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
     buildStyle()
       .then((st) => {
         map.setStyle(st);
@@ -165,7 +164,22 @@ export default function EcmwfMap(props: Props) {
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [manifest.runId]);
+  }, []);
+
+  // ---- model/run switch: update bounds + data-source credit on the persistent map -------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const b = bounds(grid);
+    map.setMaxBounds([[b.west - 6, b.south - 4], [b.east + 6, b.north + 4]]);
+    if (attribRef.current) {
+      try { map.removeControl(attribRef.current); } catch { /* not added yet */ }
+      attribRef.current = new maplibregl.AttributionControl({ compact: true, customAttribution: manifest.source });
+      map.addControl(attribRef.current, 'bottom-left');
+      box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grid.lat0, grid.lon0, grid.nlat, grid.nlon, grid.dlat, grid.dlon, manifest.source]);
 
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
