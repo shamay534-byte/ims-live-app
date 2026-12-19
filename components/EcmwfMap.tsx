@@ -94,6 +94,12 @@ export default function EcmwfMap(props: Props) {
   // ---- map setup -----------------------------------------------------------------------
   useEffect(() => {
     if (!box.current) return;
+    // A model/run switch rebuilds the map below (map.remove() + new Map). Drop `ready` to
+    // false first so it goes false->true again when the new style loads: that re-runs the
+    // overlay-sync effect, which otherwise keeps its 'render'/'move' listeners bound to the
+    // destroyed map and leaves the field/isolines frozen while the new map pans. (On first
+    // mount this is a no-op.)
+    setReady(false);
     const b = bounds(grid);
     const small = window.innerWidth < 760;
     ensureRtl();
