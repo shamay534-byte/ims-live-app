@@ -1,0 +1,18 @@
+# Build the static site and serve it with nginx.
+# The model data is NOT baked in: it is served from a shared volume that the
+# fetcher container populates (see docker-compose.yml), mounted at /data.
+FROM node:20-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json* ./
+RUN npm ci
+COPY . .
+# Served at the domain root; the deploy sets no base path.
+ENV NEXT_PUBLIC_BASE_PATH=""
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/out /usr/share/nginx/html
+# /usr/share/nginx/html/data is a mount point for the shared data volume.
+RUN mkdir -p /usr/share/nginx/html/data
+EXPOSE 80
