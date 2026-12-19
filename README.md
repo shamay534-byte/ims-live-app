@@ -56,9 +56,15 @@ npm run dev                                          # http://localhost:3000
 כל כמה שעות. רץ על כל מארח עם Docker (VPS, Fly.io, Railway, Render):
 
 ```bash
+./deploy/deploy.sh           # מבקש IMS_USER / IMS_PASS בפעם הראשונה, בונה ומעלה הכול
+# המפה מוגשת ב-http://<host>:8080 ומתרעננת לבד; הריצות האחרונות נשמרות בבורר הריצות
+```
+
+או ידנית:
+
+```bash
 cp .env.example .env         # מלא IMS_USER / IMS_PASS (ואופציונלית IMS_KEEP_RUNS, FETCH_INTERVAL)
 docker compose up -d --build
-# המפה מוגשת ב-http://<host>:8080 ומתרעננת לבד; הריצות האחרונות נשמרות בבורר הריצות
 ```
 
 הסיסמאות נקראות מ-`.env` (שנמצא ב-gitignore) ולעולם לא נכנסות לדימוי או ל-Git.
