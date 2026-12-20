@@ -51,7 +51,8 @@ function ensureRtl() {
 
 /**
  * Take the OpenFreeMap dark style, prefer Hebrew place names and drop road clutter. The model
- * field is painted on a DOM overlay canvas (see drawField), not as a MapLibre layer.
+ * field and contours are painted as native MapLibre layers (see updateFieldLayer / updateIsoLayer),
+ * inserted above the base so place names stay readable on top.
  */
 async function buildStyle(): Promise<StyleSpecification> {
   const style = (await (await fetch(STYLE_URL)).json()) as StyleSpecification;
@@ -72,13 +73,10 @@ async function buildStyle(): Promise<StyleSpecification> {
 export default function EcmwfMap(props: Props) {
   const { manifest, model, param, level, step, scale, particles, isolines, pick, onPick, onLoading, onError } = props;
   const box = useRef<HTMLDivElement>(null);
-  const fieldOverlay = useRef<HTMLCanvasElement>(null);
-  const isoCanvas = useRef<HTMLCanvasElement>(null);
   const windCanvas = useRef<HTMLCanvasElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const windRef = useRef<WindParticles | null>(null);
   const fieldCanvas = useRef<HTMLCanvasElement | null>(null); // offscreen source, in merc-row space
-  const fieldInfo = useRef<{ opacity: number } | null>(null);  // null = nothing to paint
   const linesRef = useRef<{ lines: ContourLine[]; unit: string } | null>(null);
   const [ready, setReady] = useState(false);
   const [fields, setFields] = useState<Record<string, Field> | null>(null);
@@ -218,16 +216,13 @@ export default function EcmwfMap(props: Props) {
     if (vals) {
       if (!fieldCanvas.current) fieldCanvas.current = document.createElement('canvas');
       renderField(fieldCanvas.current, grid, vals, scale);
-      fieldInfo.current = { opacity: param.opacity };
-    } else {
-      fieldInfo.current = null;
     }
-    drawField();
+    updateFieldLayer(map, !!vals);
     const c = param.contours?.(level);
     if (isolines && c && fields[c.field]) {
       linesRef.current = { lines: contours(grid, stepValues(fields[c.field], step), c.step), unit: c.unit };
     } else linesRef.current = null;
-    drawIso();
+    updateIsoLayer(map);
 
     const w = windRef.current;
     const uId = level === 'sfc' ? 'u10' : `u_${level}`;
@@ -239,93 +234,108 @@ export default function EcmwfMap(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, fields, step, src, scale, isolines, particles]);
 
-  // ---- field overlay (blit the merc-row field canvas, reprojected while the map moves) --
-  // Drawn on a plain 2D canvas rather than a MapLibre raster/image layer: the sandboxed
-  // artifact viewer's CSP blocks the data: URL an image source needs, and canvas sources
-  // don't paint reliably there either. The field canvas is laid out in longitude × Web-
-  // Mercator-row space, and the map is north-up Web-Mercator, so placing it is one scaled
-  // drawImage between the projected NW and SE corners — an exact warp.
-  const drawField = () => {
-    const map = mapRef.current;
-    const cv = fieldOverlay.current;
+  // ---- field as a native MapLibre raster layer -----------------------------------------
+  // The model field is a real GL layer (a canvas source), not a 2D canvas synced in JS every
+  // frame: MapLibre reprojects it in lockstep with the base map, so it stays pixel-locked
+  // while panning/zooming and costs no per-frame JS. It is inserted *below* the first label
+  // layer, so place names stay readable on top of the field. A canvas source carries no data:
+  // URL, so it also works under the sandboxed artifact viewer's CSP. The field canvas is laid
+  // out in longitude × Web-Mercator-row space; the quad corners below map that exactly.
+  const fieldCoordsKey = useRef('');
+  const updateFieldLayer = (map: MlMap, visible: boolean) => {
     const fc = fieldCanvas.current;
-    if (!map || !cv) return;
-    const dpr = window.devicePixelRatio || 1;
-    const mc = map.getCanvas();
-    const W = Math.round(mc.clientWidth * dpr);
-    const H = Math.round(mc.clientHeight * dpr);
-    if (cv.width !== W || cv.height !== H) {
-      cv.width = W;
-      cv.height = H;
-      cv.style.width = `${mc.clientWidth}px`;
-      cv.style.height = `${mc.clientHeight}px`;
+    if (!fc || fc.width < 2) {
+      if (map.getLayer('field')) map.setPaintProperty('field', 'raster-opacity', 0);
+      return;
     }
-    const ctx = cv.getContext('2d')!;
-    ctx.clearRect(0, 0, W, H);
-    const info = fieldInfo.current;
-    if (!info || !fc || fc.width < 2) return;
-    const { west, east, north, south } = bounds(grid);
-    const nw = map.project([west, north]);
-    const se = map.project([east, south]);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.globalAlpha = info.opacity;
-    ctx.drawImage(fc, nw.x * dpr, nw.y * dpr, (se.x - nw.x) * dpr, (se.y - nw.y) * dpr);
-    ctx.globalAlpha = 1;
+    const b = bounds(grid);
+    const coords: [[number, number], [number, number], [number, number], [number, number]] =
+      [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south]];
+    const key = `${b.west},${b.east},${b.north},${b.south}`;
+    let source = map.getSource('field') as maplibregl.CanvasSource | undefined;
+    if (!source) {
+      map.addSource('field', { type: 'canvas', canvas: fc, coordinates: coords, animate: false } as never);
+      const firstSymbol = (map.getStyle().layers || []).find((l) => l.type === 'symbol')?.id;
+      map.addLayer(
+        { id: 'field', type: 'raster', source: 'field',
+          paint: { 'raster-opacity': visible ? param.opacity : 0, 'raster-resampling': 'linear', 'raster-fade-duration': 0 } },
+        firstSymbol,
+      );
+      source = map.getSource('field') as maplibregl.CanvasSource;
+      fieldCoordsKey.current = key;
+    } else if (key !== fieldCoordsKey.current) {
+      try { source.setCoordinates(coords); } catch { /* source not ready */ }
+      fieldCoordsKey.current = key;
+    }
+    map.setPaintProperty('field', 'raster-opacity', visible ? param.opacity : 0);
+    // Force one texture re-upload from the freshly rendered canvas (same-size canvases are not
+    // re-read otherwise), then stop so the map doesn't keep repainting while idle.
+    try {
+      (source as unknown as { play: () => void }).play();
+      map.once('render', () => { try { (source as unknown as { pause: () => void }).pause(); } catch { /* removed */ } });
+      map.triggerRepaint();
+    } catch { /* ignore */ }
   };
 
-  // ---- isolines canvas (redrawn while the map moves) -----------------------------------
-  const drawIso = () => {
-    const map = mapRef.current;
-    const cv = isoCanvas.current;
-    if (!map || !cv) return;
-    const dpr = window.devicePixelRatio || 1;
-    const mc = map.getCanvas();
-    const W = Math.round(mc.clientWidth * dpr);
-    const H = Math.round(mc.clientHeight * dpr);
-    if (cv.width !== W || cv.height !== H) {
-      cv.width = W;
-      cv.height = H;
-      cv.style.width = `${mc.clientWidth}px`;
-      cv.style.height = `${mc.clientHeight}px`;
-    }
-    const ctx = cv.getContext('2d')!;
-    ctx.clearRect(0, 0, W, H);
+  // ---- isolines as native MapLibre layers ----------------------------------------------
+  // Like the field, contours are real GL layers (a GeoJSON source), not a 2D canvas reprojected
+  // in JS every frame. A line layer draws the contours and a symbol layer labels them; MapLibre
+  // reprojects both in lockstep with the base map and thins the labels with its own collision
+  // detection as you zoom. The source carries plain GeoJSON, so it works under the artifact
+  // viewer's CSP too. Only the GeoJSON data changes on step/level change (via setData).
+  const isoFont = useRef<string[]>(['Noto Sans Regular']);
+  const EMPTY_FC = { type: 'FeatureCollection', features: [] } as const;
+  const updateIsoLayer = (map: MlMap) => {
     const data = linesRef.current;
-    if (!data) return;
-    ctx.lineWidth = 1.5 * dpr;
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-    ctx.beginPath();
-    const labels: { x: number; y: number; t: string }[] = [];
-    for (const ln of data.lines) {
-      const s = ln.segs;
-      let n = 0;
-      for (let i = 0; i < s.length; i += 4) {
-        const a = map.project([s[i], s[i + 1]]);
-        const b = map.project([s[i + 2], s[i + 3]]);
-        ctx.moveTo(a.x * dpr, a.y * dpr);
-        ctx.lineTo(b.x * dpr, b.y * dpr);
-        if (n++ % 70 === 35) {
-          const x = (a.x + b.x) / 2;
-          const y = (a.y + b.y) / 2;
-          if (x > 20 && y > 20 && x < mc.clientWidth - 20 && y < mc.clientHeight - 20 &&
-            labels.every((l) => Math.hypot(l.x - x, l.y - y) > 90)) {
-            labels.push({ x, y, t: String(Math.round(ln.level)) });
-          }
+    const features: GeoJSON.Feature[] = [];
+    if (data) {
+      for (const ln of data.lines) {
+        const s = ln.segs;
+        const coords: [number, number][][] = [];
+        for (let i = 0; i + 3 < s.length; i += 4) coords.push([[s[i], s[i + 1]], [s[i + 2], s[i + 3]]]);
+        if (!coords.length) continue;
+        features.push({ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: coords } });
+        const label = String(Math.round(ln.level));
+        // Scatter candidate label anchors along the contour; MapLibre's symbol collision
+        // detection keeps only the ones that fit at the current zoom.
+        for (let i = 0; i < coords.length; i += 40) {
+          const seg = coords[i];
+          features.push({
+            type: 'Feature',
+            properties: { label },
+            geometry: { type: 'Point', coordinates: [(seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2] },
+          });
         }
       }
     }
-    ctx.stroke();
-    ctx.font = `600 ${11 * dpr}px Rubik, system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    for (const l of labels) {
-      ctx.lineWidth = 3.5 * dpr;
-      ctx.strokeStyle = 'rgba(5,10,20,0.85)';
-      ctx.strokeText(l.t, l.x * dpr, l.y * dpr);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(l.t, l.x * dpr, l.y * dpr);
+    const fc = { type: 'FeatureCollection', features } as GeoJSON.FeatureCollection;
+    const src = map.getSource('iso') as maplibregl.GeoJSONSource | undefined;
+    if (src) {
+      src.setData(features.length ? fc : (EMPTY_FC as unknown as GeoJSON.FeatureCollection));
+      return;
     }
+    // Reuse a font the loaded style already ships glyphs for, so labels always render.
+    const styled = (map.getStyle().layers || []).find(
+      (l) => l.type === 'symbol' && l.layout && Array.isArray((l.layout as Record<string, unknown>)['text-font']),
+    );
+    const f = styled && (styled.layout as Record<string, unknown>)['text-font'];
+    if (Array.isArray(f) && typeof f[0] === 'string') isoFont.current = f as string[];
+    map.addSource('iso', { type: 'geojson', data: fc });
+    map.addLayer({
+      id: 'iso-line', type: 'line', source: 'iso',
+      filter: ['==', ['geometry-type'], 'LineString'],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': 'rgba(255,255,255,0.85)', 'line-width': 1.4 },
+    });
+    map.addLayer({
+      id: 'iso-label', type: 'symbol', source: 'iso',
+      filter: ['==', ['geometry-type'], 'Point'],
+      layout: {
+        'text-field': ['get', 'label'], 'text-size': 11, 'text-font': isoFont.current,
+        'text-allow-overlap': false, 'text-ignore-placement': false, 'text-padding': 6,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(5,10,20,0.9)', 'text-halo-width': 1.6 },
+    });
   };
 
   // ---- position the fallback city labels (our overlay, above the field) ----------------
@@ -353,13 +363,9 @@ export default function EcmwfMap(props: Props) {
       const p = map.project([pick.lon, pick.lat]);
       setBubble({ x: p.x, y: p.y });
     };
-    // Sync the field + isolines on every painted frame ('render'), not just on 'move':
-    // during an animated zoom/pan 'move' can trail the rendered frames, which makes the
-    // overlay drift off the base map. 'render' only fires while MapLibre is actually
-    // repainting, so when the map is idle this costs nothing.
+    // The field and contours are now native GL layers (MapLibre reprojects them itself). Only
+    // the HTML city labels of the no-tiles fallback still need to follow the map each frame.
     const sync = () => {
-      drawField();
-      drawIso();
       placeCities();
     };
     const onResize = () => {
@@ -411,8 +417,6 @@ export default function EcmwfMap(props: Props) {
   return (
     <div className="map-wrap">
       <div ref={box} className="map" />
-      <canvas ref={fieldOverlay} className="overlay" />
-      <canvas ref={isoCanvas} className="overlay" />
       <canvas ref={windCanvas} className="overlay" />
       {labelCities.length > 0 && (
         <div className="city-layer" aria-hidden="true">
