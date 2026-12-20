@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
+import ErrorTap from '@/components/ErrorTap';
 
 export const metadata: Metadata = {
   title: 'מפות מודלים – ECMWF · ICON · COSMO',
@@ -21,7 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
-      <body>{children}</body>
+      <body>
+        <ErrorTap />
+        {children}
+      </body>
     </html>
   );
 }

@@ -11,6 +11,7 @@ import { contours, type ContourLine } from '@/lib/contours';
 import { WindParticles } from '@/lib/particles';
 import type { Scale } from '@/lib/colors';
 import { CITIES } from '@/lib/cities';
+import { describeErr, pushErr } from '@/lib/errlog';
 
 export interface Pick {
   lon: number;
@@ -128,7 +129,8 @@ export default function EcmwfMap(props: Props) {
     map.addControl(attribRef.current, 'bottom-left');
     // If the GPU drops the WebGL context (common on mobile under memory pressure), let the
     // browser try to restore it instead of letting the exception bubble up and kill the page.
-    map.getCanvas().addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
+    map.getCanvas().addEventListener('webglcontextlost', (e) => { e.preventDefault(); pushErr('webglcontextlost (GPU dropped the map context)'); }, false);
+    map.getCanvas().addEventListener('webglcontextrestored', () => pushErr('webglcontextrestored'), false);
     buildStyle()
       .then((st) => {
         map.setStyle(st);
@@ -253,8 +255,9 @@ export default function EcmwfMap(props: Props) {
           w.setWind(grid, stepValues(fields[uId], step), stepValues(fields[vId], step));
           w.start();
         } else w?.stop();
-      } catch {
+      } catch (e) {
         /* a transient state during fast scrubbing / context loss — the next step recovers */
+        pushErr(`paint(step ${step}, ${level}): ${describeErr(e)}`);
       }
     };
     const MIN_MS = 70;
