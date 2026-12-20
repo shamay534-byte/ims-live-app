@@ -218,17 +218,22 @@ export default function EcmwfMap(props: Props) {
   const src = useMemo(() => param.source(level), [param, level]);
 
   // ---- draw field / contours / wind for the current step ---------------------------------
-  // The heavy work (renderField paints ~1M pixels, contours() runs marching squares, the field
-  // texture is re-uploaded to the GPU) is coalesced into a single animation frame. When the user
-  // scrubs the timeline fast, each new step cancels the previous pending frame, so only the step
-  // the scrub lands on is actually rendered — intermediate steps are skipped. Without this the
-  // per-step work piled up faster than it could complete and crashed mobile Safari (memory/GL).
+  // The heavy work (renderField paints the field, contours() runs marching squares, the field
+  // texture is re-uploaded to the GPU) is rate-limited. When the user scrubs the timeline fast,
+  // doing all this on every single step — many times a second — spiked memory and GPU use and
+  // crashed mobile Safari. We cap it to roughly one paint per MIN_MS: a burst of steps schedules
+  // a trailing paint, and because each new step cancels the previous pending one, only the step
+  // the scrub settles on is rendered. Playback (≥500 ms/step) and single steps still paint at once.
+  const lastHeavyRef = useRef(0);
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !fields) return;
-    const raf = requestAnimationFrame(() => {
+    let raf = 0;
+    let timer = 0;
+    const paint = () => {
       try {
         if (!mapRef.current) return;
+        lastHeavyRef.current = performance.now();
         const vals = valuesFor(src, fields, step);
         if (vals) {
           if (!fieldCanvas.current) fieldCanvas.current = document.createElement('canvas');
@@ -249,10 +254,14 @@ export default function EcmwfMap(props: Props) {
           w.start();
         } else w?.stop();
       } catch {
-        /* a transient state during fast scrubbing / context loss — the next frame recovers */
+        /* a transient state during fast scrubbing / context loss — the next step recovers */
       }
-    });
-    return () => cancelAnimationFrame(raf);
+    };
+    const MIN_MS = 70;
+    const since = performance.now() - lastHeavyRef.current;
+    if (since >= MIN_MS) raf = requestAnimationFrame(paint);
+    else timer = window.setTimeout(() => { raf = requestAnimationFrame(paint); }, MIN_MS - since);
+    return () => { cancelAnimationFrame(raf); clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, fields, step, src, scale, isolines, particles]);
 
