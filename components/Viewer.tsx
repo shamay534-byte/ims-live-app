@@ -64,6 +64,7 @@ export default function Viewer() {
   const [runSel, setRunSel] = useState<Partial<Record<ModelId, string>>>({});
   const [query, setQuery] = useState('');
   const pendingLead = useRef<number | null>(null);
+  const hashTimer = useRef<number | null>(null);
 
   // Restore the view from the URL hash after mount (keeps server and client render identical)
   useEffect(() => {
@@ -119,15 +120,27 @@ export default function Viewer() {
     pendingLead.current = null;
   }, [ticks]);
 
-  // Keep the URL hash in sync (shareable links)
+  // Keep the URL hash in sync (shareable links). DEBOUNCED: iOS WebKit throws a SecurityError
+  // after ~100 history.replaceState() calls per 10s. Scrubbing the timeline fast changes curIdx
+  // dozens of times a second, so a per-change call blew past that limit and crashed the app
+  // (the exception escaped to the error boundary). We now write the hash only once the view has
+  // settled for ~400ms, which keeps us far under the limit while playback (≥500ms/step) and a
+  // settled scrub still update the shareable URL. The hash is a convenience, never essential.
   useEffect(() => {
-    const q = new URLSearchParams({ m: model, p: param, l: lvl });
-    if (ticks[curIdx]) q.set('t', String(ticks[curIdx].lead));
-    try {
-      history.replaceState(null, '', `#${q.toString()}`);
-    } catch {
-      /* sandboxed frames may refuse history changes */
-    }
+    const update = () => {
+      const q = new URLSearchParams({ m: model, p: param, l: lvl });
+      if (ticks[curIdx]) q.set('t', String(ticks[curIdx].lead));
+      try {
+        history.replaceState(null, '', `#${q.toString()}`);
+      } catch {
+        /* sandboxed frames refuse, or the rate limit was still hit — ignore, it's cosmetic */
+      }
+    };
+    if (hashTimer.current != null) clearTimeout(hashTimer.current);
+    hashTimer.current = window.setTimeout(update, 400);
+    return () => {
+      if (hashTimer.current != null) clearTimeout(hashTimer.current);
+    };
   }, [model, param, lvl, curIdx, ticks]);
 
   // ---- model switching keeps the valid time ---------------------------------------------
