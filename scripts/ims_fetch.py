@@ -124,7 +124,7 @@ def latest_run(folder: str, prefix: str, ext: str, need: list[str]) -> str:
             return run
     if runs:
         return runs[0]
-    raise SystemExit(f"no runs found in {folder}")
+    raise RuntimeError(f"no runs found in {folder}")
 
 
 def run_dt(run: str) -> dt.datetime:
@@ -367,14 +367,29 @@ def main():
 
     tmp = args.tmp or tempfile.mkdtemp(prefix="ims_")
     os.makedirs(tmp, exist_ok=True)
+    # Fetch each model independently: a transient failure on one (e.g. the portal listing comes
+    # back empty for ICON) must not take down the other. Only if every requested model fails do we
+    # exit non-zero. On a partial/!total failure the already-written model(s) are kept, and in CI
+    # the cached last-good data (see the workflow's "Restore IMS data" step) covers the rest.
+    wanted = [m for m in ("icon", "cosmo") if args.model in (m, "both")]
+    done, failed = [], []
     try:
-        if args.model in ("icon", "both"):
-            fetch_icon(args.out, args.run, args.max_step, args.stride, tmp)
-        if args.model in ("cosmo", "both"):
-            fetch_cosmo(args.out, args.run, args.max_step, args.stride, levels, tmp)
+        for m in wanted:
+            try:
+                if m == "icon":
+                    fetch_icon(args.out, args.run, args.max_step, args.stride, tmp)
+                else:
+                    fetch_cosmo(args.out, args.run, args.max_step, args.stride, levels, tmp)
+                done.append(m)
+            except Exception as e:  # noqa: BLE001 - keep going so one model can't block the other
+                failed.append(m)
+                log(f"{m.upper()} fetch failed: {e}")
     finally:
         if not args.tmp:
             shutil.rmtree(tmp, ignore_errors=True)
+    log(f"IMS done: ok={done or '-'} failed={failed or '-'}")
+    if not done:
+        raise SystemExit(f"all IMS fetches failed: {failed}")
 
 
 if __name__ == "__main__":
