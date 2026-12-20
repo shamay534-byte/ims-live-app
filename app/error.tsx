@@ -1,16 +1,25 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { describeErr, pushErr, readErrLog } from '@/lib/errlog';
 
 /**
  * Route-level error boundary. Replaces Next's default bare "Application error" screen with a
  * Hebrew message and a one-tap recovery, so a transient client exception (e.g. the GPU dropping
- * the WebGL context on mobile) never leaves the user stuck on a dead page.
+ * the WebGL context on mobile) never leaves the user stuck on a dead page. A collapsible panel
+ * shows the actual error + the global error log, so device-only faults can be reported.
  */
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line no-console
     console.error('App error boundary:', error);
+    pushErr(`BOUNDARY(error): ${describeErr(error)}${error.digest ? ` [digest ${error.digest}]` : ''}`);
   }, [error]);
+
+  const dump =
+    `${describeErr(error)}${error.digest ? `\ndigest: ${error.digest}` : ''}` +
+    `\nUA: ${typeof navigator !== 'undefined' ? navigator.userAgent : ''}` +
+    `\n\n— יומן שגיאות —\n${readErrLog()}`;
 
   return (
     <div
@@ -41,6 +50,27 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
           טען מחדש
         </button>
       </div>
+      <details style={{ maxWidth: 'min(92vw, 560px)', width: '100%', marginTop: 4 }}>
+        <summary style={{ cursor: 'pointer', color: '#64748b', fontSize: 13 }}>פרטים טכניים</summary>
+        <button
+          onClick={() => {
+            try { navigator.clipboard?.writeText(dump); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* no clipboard */ }
+          }}
+          style={{ margin: '8px 0', padding: '6px 12px', borderRadius: 8, border: '1px solid #334155', background: 'transparent', color: '#e2e8f0', fontSize: 13, cursor: 'pointer' }}
+        >
+          {copied ? 'הועתק ✓' : 'העתק'}
+        </button>
+        <pre
+          dir="ltr"
+          style={{
+            textAlign: 'left', whiteSpace: 'pre-wrap', wordBreak: 'break-word', overflow: 'auto',
+            maxHeight: '38vh', margin: 0, padding: 12, borderRadius: 10, background: '#060d18',
+            border: '1px solid #1e293b', color: '#cbd5e1', fontSize: 11, lineHeight: 1.45,
+          }}
+        >
+          {dump}
+        </pre>
+      </details>
     </div>
   );
 }
