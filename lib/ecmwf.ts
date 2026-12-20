@@ -164,7 +164,7 @@ const invMercY = (y: number) => (360 / Math.PI) * Math.atan(Math.exp(y)) - 90;
  * Paint the field into a canvas laid out in Web-Mercator rows, so that MapLibre's linear
  * image placement lines up exactly with the lat/lon grid. Values are bilinearly smoothed.
  */
-export function renderField(canvas: HTMLCanvasElement, g: Grid, vals: Float32Array, scale: Scale, upsample = 4) {
+export function renderField(canvas: HTMLCanvasElement, g: Grid, vals: Float32Array, scale: Scale, upsample = 2) {
   const lut = lutFor(scale);
   const { west, east, north, south } = bounds(g);
   const W = g.nlon * upsample;
@@ -176,7 +176,15 @@ export function renderField(canvas: HTMLCanvasElement, g: Grid, vals: Float32Arr
     canvas.height = H;
   }
   const ctx = canvas.getContext('2d')!;
-  const img = ctx.createImageData(W, H);
+  // Reuse one ImageData buffer across frames (keyed by size). Fast time-scrubbing re-rendered the
+  // field many times a second; allocating a fresh multi-megabyte ImageData each time spiked memory
+  // and crashed mobile Safari. Every pixel's alpha is written below, so the reused buffer is fully
+  // overwritten each pass.
+  const holder = canvas as unknown as { _img?: ImageData };
+  if (!holder._img || holder._img.width !== W || holder._img.height !== H) {
+    holder._img = ctx.createImageData(W, H);
+  }
+  const img = holder._img;
   const px = img.data;
   const span = lut.max - lut.min;
   const xs = new Float32Array(W);
