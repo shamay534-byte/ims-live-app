@@ -79,6 +79,36 @@ async function buildStyle(): Promise<StyleSpecification> {
   return style;
 }
 
+/**
+ * Draw an explicit coastline above the model field. The vector style has no dedicated coastline
+ * line — the coast is only the edge of the (opaque) water fill, which the field hides, and the
+ * national boundary that used to trace the shore was dropped with the offshore maritime lines.
+ * We stroke the bundled Natural Earth coast + lake outlines (a clean continuous line, unlike the
+ * tile-clipped water polygons) so the shore is always delineated and matches the real coast.
+ */
+async function addCoastline(map: MlMap) {
+  try {
+    if (map.getSource('coastline-data')) return;
+    const bm = await (await fetch(`${BASE}/basemap.json`)).json();
+    const fc = { type: 'FeatureCollection', features: [bm.coast, bm.lakes].filter(Boolean) } as GeoJSON.FeatureCollection;
+    map.addSource('coastline-data', { type: 'geojson', data: fc });
+    const firstSymbol = (map.getStyle().layers || []).find((l) => l.type === 'symbol')?.id;
+    map.addLayer(
+      {
+        id: 'coastline', type: 'line', source: 'coastline-data',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': 'rgba(255,255,255,0.62)',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.6, 7, 1.1, 11, 1.7],
+        },
+      },
+      firstSymbol,
+    );
+  } catch {
+    /* coastline is a visual nicety — a fetch/style failure must not break the map */
+  }
+}
+
 export default function EcmwfMap(props: Props) {
   const { manifest, model, param, level, step, scale, particles, isolines, pick, onPick, onLoading, onError } = props;
   const box = useRef<HTMLDivElement>(null);
@@ -134,7 +164,8 @@ export default function EcmwfMap(props: Props) {
     buildStyle()
       .then((st) => {
         map.setStyle(st);
-        map.once('styledata', () => {
+        map.once('styledata', async () => {
+          await addCoastline(map);
           setReady(true);
           // start with the attribution collapsed to its (i) button
           box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
@@ -291,10 +322,13 @@ export default function EcmwfMap(props: Props) {
     if (!source) {
       map.addSource('field', { type: 'canvas', canvas: fc, coordinates: coords, animate: false } as never);
       const firstSymbol = (map.getStyle().layers || []).find((l) => l.type === 'symbol')?.id;
+      // Keep the field below the coastline (tile path) / fallback coast line, so the shore stays
+      // drawn on top of the field, and below the first label so place names remain readable.
+      const beforeId = (['coastline', 'coast'] as const).find((id) => map.getLayer(id)) ?? firstSymbol;
       map.addLayer(
         { id: 'field', type: 'raster', source: 'field',
           paint: { 'raster-opacity': visible ? param.opacity : 0, 'raster-resampling': 'linear', 'raster-fade-duration': 0 } },
-        firstSymbol,
+        beforeId,
       );
       source = map.getSource('field') as maplibregl.CanvasSource;
       fieldCoordsKey.current = key;
