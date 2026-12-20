@@ -9,12 +9,33 @@ SEGS = [  # t0, t1, image, header, kind, labels [(text, x, y, colour)]
     (30.55, 33.75, 2, "עננים מול שמיים בהירים", "rad", [("עננים: החום נשאר", 215, 175, (255, 190, 120)), ("שמיים בהירים: החום בורח", 715, 175, (150, 222, 255))]),
     (33.75, 36.35, 2, "התקררות קרינתית", "rad", [("עננים: החום נשאר", 215, 175, (255, 190, 120)), ("שמיים בהירים: החום בורח", 715, 175, (150, 222, 255))]),
     (36.35, 39.88, 3, "הימים מתחממים · הלילות קרים", "daynight", [("יום חמים", 200, 175, (255, 214, 90)), ("לילה קר", 740, 175, (150, 222, 255))]),
-    (39.88, 47.2, 4, "חמישי 24.12 · שרב קל", "heat", [("כמעט 30 מעלות", 470, 175, (255, 190, 40)), ("חוף · שפלה · נגב", 470, 245, (255, 255, 255))]),
+    (39.88, 47.2, 4, "", "heat", []),
     (47.2, 51.5, 1, "צפון והרים: רוח מזרחית מציקה", "wind", [("צפון והרים", 560, 175, (255, 214, 150))]),
-    (51.5, 54.35, 4, "שישי 25.12 · ירידה קלה, עדיין יבש", "plain", []),
-    (54.35, 57.08, 5, "שבת 26.12 · תחילת שינוי", "plain", []),
-    (57.08, 60.05, 5, "בשבוע הבא: חזרת הגשם?", "rain", []),
+    (51.5, 54.35, 4, "", "plain", []),
+    (54.35, 57.08, 5, "", "plain", []),
+    (57.08, 60.05, 5, "", "rain", []),
 ]
+DAYINFO = {7: ("חמישי", "24.12", "שרב קל", "כמעט 30 מעלות · חוף, שפלה, נגב", 3, (255, 190, 40)),
+           9: ("שישי", "25.12", "ירידה קלה", "עדיין יבש", 5, (255, 214, 90)),
+           10: ("שבת", "26.12", "תחילת שינוי", "", 0, (255, 230, 160)),
+           11: ("בשבוע הבא", "", "חזרת הגשם?", "", 6, (150, 222, 255))}
+@functools.lru_cache(None)
+def day_lines(k):
+    import title_sketches3 as TS3
+    day, date, c1, c2, ic, col = DAYINFO[k]
+    out = [TS3.styled(day, 118 if len(day) < 6 else 96, fill=col, stroke=12)]
+    out.append(TS3.styled(date, 66, stroke=8) if date else None)
+    out.append(TS3.styled(c1, 62, fill=(255, 255, 255), stroke=8))
+    out.append(sc_text(c2, 34, (255, 255, 255)) if c2 else None)
+    return out
+@functools.lru_cache(None)
+def sc_dicon(ic, size):
+    im = Image.open(os.path.join(HERE, "r44", "ic", "ic%d.png" % ic)).convert("RGBA")
+    al = np.asarray(im)[..., 3]; ys, xs = np.where(al > 12); im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    s_ = size / max(im.size); im = im.resize((int(im.size[0] * s_), int(im.size[1] * s_)), Image.LANCZOS)
+    return np.asarray(im).astype(np.float32)
+def paste_r(dst, spr, xr, cy, a=1.0):
+    paste(dst, spr, xr - spr.shape[1] / 2, cy, a)
 @functools.lru_cache(None)
 def sc_img(k):
     im = Image.open(os.path.join(HERE, "r46", "sc", "s%d.png" % k)).convert("RGB")
@@ -120,7 +141,7 @@ def sc_panel(t):
         img += cold[..., None] * (np.array([140, 210, 255], np.float32) - img)
     if kind == "rad":
         fx_rad(img, t)
-    if kind == "heat":
+    if False:
         sh = (np.sin(np.arange(SC_H, dtype=np.float32)[:, None] / 7 + t * 9) * 1.6).astype(np.float32)
         mx = (np.arange(SC_W, dtype=np.float32)[None, :] + sh * (np.arange(SC_H)[:, None] > 300)).astype(np.float32)
         my = np.repeat(np.arange(SC_H, dtype=np.float32)[:, None], SC_W, 1)
@@ -136,12 +157,26 @@ def sc_panel(t):
     img = img * (1 - band[..., None]) + np.array([4, 10, 26], np.float32) * band[..., None]
     # header (crossfade on change)
     ha = ease_out_cubic((t - t0) / 0.35) if k > 0 and SEGS[k - 1][3] != hdr else 1.0
-    if ha < 1 and k > 0: paste(img, sc_text(SEGS[k - 1][3], 54, (255, 255, 255), False), SC_W / 2, 58, 1 - ha)
-    paste(img, sc_text(hdr, 54, (255, 255, 255), False), SC_W / 2, 58 + (1 - ha) * 14, ha)
+    if ha < 1 and k > 0 and SEGS[k - 1][3]: paste(img, sc_text(SEGS[k - 1][3], 54, (255, 255, 255), False), SC_W / 2, 58, 1 - ha)
+    if hdr: paste(img, sc_text(hdr, 54, (255, 255, 255), False), SC_W / 2, 58 + (1 - ha) * 14, ha)
     newlab = k == 0 or SEGS[k - 1][5] != labs
     la = ease_out_cubic((t - t0 - 0.15) / 0.4) if newlab else 1.0
     for (tx, x, y, col) in labs:
         paste(img, sc_text(tx, 34 if kind == "rad" else 40, col), x, y + (1 - la) * 20, la)
+    if k in DAYINFO:
+        da = ease_out_cubic((t - t0) / 0.4)
+        yy = np.arange(SC_H, dtype=np.float32)[:, None]
+        band2 = (np.clip(1 - yy / 380, 0, 1) ** 1.1 * 0.6 * da)[..., None]
+        img = img * (1 - band2) + np.array([4, 10, 26], np.float32) * band2
+        L = day_lines(k); xr = 905; sl = (1 - da) * 40
+        paste_r(img, L[0], xr + sl, 88, da)
+        y = 88 + L[0].shape[0] / 2 - 8
+        if L[1] is not None: paste_r(img, L[1], xr + sl, y + L[1].shape[0] / 2 - 10, da); y += L[1].shape[0] - 22
+        paste_r(img, L[2], xr + sl, y + L[2].shape[0] / 2 - 4, da); y += L[2].shape[0] - 4
+        if L[3] is not None: paste_r(img, L[3], xr + sl, y + L[3].shape[0] / 2 + 4, da)
+        ic = DAYINFO[k][4]; pop = 0.6 + 0.4 * ease_out_back(clamp((t - t0) / 0.5), 1.6)
+        spr = sc_dicon(ic, int(340 * pop))
+        paste(img, spr, 215, 215 + math.sin(t * 2.0) * 8, da)
     img = img * (1 - rim[..., None] * 0.9) + np.array([140, 205, 255], np.float32) * rim[..., None] * 0.9
     out = np.concatenate([img, (m * 255)[..., None]], 2).astype(np.float32)
     return out
