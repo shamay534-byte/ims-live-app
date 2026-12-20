@@ -29,8 +29,8 @@ export interface ParamDef {
   decimals: number;
   source: (lvl: LevelId) => Source;
   scale: (lvl: LevelId, range?: [number, number]) => Scale;
-  /** optional contour overlay: field id and interval */
-  contours?: (lvl: LevelId) => { field: string; step: number; unit: string } | null;
+  /** optional contour overlay: a scalar field or a wind-speed source, plus the interval */
+  contours?: (lvl: LevelId) => { source: Source; step: number; unit: string } | null;
   opacity: number;
   levelTitle: (lvl: LevelId) => string;
 }
@@ -43,7 +43,8 @@ export const PARAMS: ParamDef[] = [
     id: 'temp', label: 'טמפרטורה', short: 'טמפ׳', icon: 'temp', levels: ALL, unit: '°C', decimals: 0,
     source: (l) => ({ kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }),
     scale: () => SCALES.temp,
-    contours: (l) => (l === 'sfc' ? null : { field: `gh_${l}`, step: l === '925' || l === '850' ? 3 : 6, unit: 'dam' }),
+    // Isotherms every 2°C (the temperature field itself).
+    contours: (l) => ({ source: { kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }, step: 2, unit: '°C' }),
     opacity: 0.78,
     levelTitle: (l) => (l === 'sfc' ? '2 מ׳' : PL(l)),
   },
@@ -52,6 +53,11 @@ export const PARAMS: ParamDef[] = [
     source: (l) =>
       l === 'sfc' ? { kind: 'speed', u: 'u10', v: 'v10', factor: 3.6 } : { kind: 'speed', u: `u_${l}`, v: `v_${l}`, factor: 3.6 },
     scale: () => SCALES.wind,
+    // Isotachs (equal wind-speed lines) every 10 km/h.
+    contours: (l) => ({
+      source: l === 'sfc' ? { kind: 'speed', u: 'u10', v: 'v10', factor: 3.6 } : { kind: 'speed', u: `u_${l}`, v: `v_${l}`, factor: 3.6 },
+      step: 10, unit: 'קמ״ש',
+    }),
     opacity: 0.78,
     levelTitle: (l) => (l === 'sfc' ? '10 מ׳' : PL(l)),
   },
@@ -59,6 +65,8 @@ export const PARAMS: ParamDef[] = [
     id: 'gust', label: 'משבי רוח', short: 'משבים', icon: 'gust', levels: ['sfc'], unit: 'קמ״ש', decimals: 0,
     source: () => ({ kind: 'scalar', field: 'gust', factor: 3.6 }),
     scale: () => SCALES.wind,
+    // Isotachs of gust speed every 10 km/h (same interval as wind).
+    contours: () => ({ source: { kind: 'scalar', field: 'gust', factor: 3.6 }, step: 10, unit: 'קמ״ש' }),
     opacity: 0.78,
     levelTitle: () => '10 מ׳',
   },
@@ -66,7 +74,7 @@ export const PARAMS: ParamDef[] = [
     id: 'precip', label: 'משקעים', short: 'משקעים', icon: 'drop', levels: ['sfc'], unit: 'מ״מ', decimals: 1,
     source: () => ({ kind: 'scalar', field: 'tp' }),
     scale: () => SCALES.precip,
-    contours: () => ({ field: 'msl', step: 4, unit: 'hPa' }),
+    contours: () => ({ source: { kind: 'scalar', field: 'msl' }, step: 4, unit: 'hPa' }),
     opacity: 0.9,
     levelTitle: () => 'מצטבר מהצעד הקודם',
   },
@@ -93,7 +101,9 @@ export const PARAMS: ParamDef[] = [
       const step = hi - lo > 60 ? 12 : 6;
       return stretch(SCALES.gh, lo, hi, step);
     },
-    contours: (l) => (l === 'sfc' ? { field: 'msl', step: 2, unit: 'hPa' } : { field: `gh_${l}`, step: l === '925' || l === '850' ? 3 : 6, unit: 'dam' }),
+    contours: (l) => (l === 'sfc'
+      ? { source: { kind: 'scalar', field: 'msl' }, step: 2, unit: 'hPa' }
+      : { source: { kind: 'scalar', field: `gh_${l}` }, step: l === '925' || l === '850' ? 3 : 6, unit: 'dam' }),
     opacity: 0.7,
     levelTitle: (l) => (l === 'sfc' ? 'מפלס הים' : `גובה ${PL(l)}`),
   },
@@ -117,7 +127,10 @@ export function fieldsFor(p: ParamDef, l: LevelId, particles: boolean): string[]
   const s = p.source(l);
   const out = new Set<string>(s.kind === 'scalar' ? [s.field] : [s.u, s.v]);
   const c = p.contours?.(l);
-  if (c) out.add(c.field);
+  if (c) {
+    if (c.source.kind === 'scalar') out.add(c.source.field);
+    else { out.add(c.source.u); out.add(c.source.v); }
+  }
   if (particles) {
     out.add(l === 'sfc' ? 'u10' : `u_${l}`);
     out.add(l === 'sfc' ? 'v10' : `v_${l}`);

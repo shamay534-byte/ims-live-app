@@ -317,7 +317,7 @@ export default function Viewer() {
           </div>
           <div className="rail-extra">
             <label className="toggle"><input type="checkbox" checked={particles} onChange={(e) => setParticles(e.target.checked)} />חלקיקי רוח</label>
-            <label className="toggle"><input type="checkbox" checked={isolines} onChange={(e) => setIsolines(e.target.checked)} />קווי שווה לחץ / גובה</label>
+            <label className="toggle"><input type="checkbox" checked={isolines} onChange={(e) => setIsolines(e.target.checked)} />איזולינים (שווה־ערך)</label>
             <div className="source">
               <span className="caption">מקור הנתונים</span>
               <b>{modelInfo.src}</b>

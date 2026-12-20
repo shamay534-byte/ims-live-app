@@ -274,8 +274,9 @@ export default function EcmwfMap(props: Props) {
         }
         updateFieldLayer(map, !!vals);
         const c = param.contours?.(level);
-        if (isolines && c && fields[c.field]) {
-          linesRef.current = { lines: contours(grid, stepValues(fields[c.field], step), c.step), unit: c.unit };
+        const cv = isolines && c ? valuesFor(c.source, fields, step) : null;
+        if (c && cv) {
+          linesRef.current = { lines: contours(grid, cv, c.step), unit: c.unit };
         } else linesRef.current = null;
         updateIsoLayer(map);
 
