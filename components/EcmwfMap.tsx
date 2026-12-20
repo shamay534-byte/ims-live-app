@@ -58,11 +58,19 @@ async function buildStyle(): Promise<StyleSpecification> {
   const style = (await (await fetch(STYLE_URL)).json()) as StyleSpecification;
   // Hebrew where OSM has it, otherwise a Latin name (the font stack has no Arabic glyphs)
   const hebrew = ['coalesce', ['get', 'name:he'], ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']];
+  // Drop maritime boundaries (territorial-waters lines drawn out in the sea). They are political,
+  // not the coastline, and sit well offshore — people read them as a mismatch against the model
+  // field, which correctly follows the actual coast.
+  const noMaritime = ['!=', ['coalesce', ['get', 'maritime'], 0], 1];
   const layers: LayerSpecification[] = [];
   for (const l of style.layers) {
     if (/^(highway|road|railway|aeroway|building)/.test(l.id) && !/name/.test(l.id)) continue;
     if (l.type === 'symbol' && l.layout && 'text-field' in l.layout) {
       l.layout = { ...l.layout, 'text-field': hebrew as unknown as string };
+    }
+    if ((l as { 'source-layer'?: string })['source-layer'] === 'boundary' && l.type === 'line') {
+      const f = (l as { filter?: unknown }).filter;
+      (l as { filter?: unknown }).filter = f ? ['all', f, noMaritime] : noMaritime;
     }
     layers.push(l);
   }
@@ -113,6 +121,7 @@ export default function EcmwfMap(props: Props) {
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
+      keyboard: false, // arrow keys step through time (see Viewer), they must not also pan the map
     });
     map.touchZoomRotate.disableRotation();
     attribRef.current = new maplibregl.AttributionControl({ compact: true, customAttribution: manifest.source });
@@ -209,28 +218,41 @@ export default function EcmwfMap(props: Props) {
   const src = useMemo(() => param.source(level), [param, level]);
 
   // ---- draw field / contours / wind for the current step ---------------------------------
+  // The heavy work (renderField paints ~1M pixels, contours() runs marching squares, the field
+  // texture is re-uploaded to the GPU) is coalesced into a single animation frame. When the user
+  // scrubs the timeline fast, each new step cancels the previous pending frame, so only the step
+  // the scrub lands on is actually rendered — intermediate steps are skipped. Without this the
+  // per-step work piled up faster than it could complete and crashed mobile Safari (memory/GL).
   useEffect(() => {
     const map = mapRef.current;
     if (!ready || !map || !fields) return;
-    const vals = valuesFor(src, fields, step);
-    if (vals) {
-      if (!fieldCanvas.current) fieldCanvas.current = document.createElement('canvas');
-      renderField(fieldCanvas.current, grid, vals, scale);
-    }
-    updateFieldLayer(map, !!vals);
-    const c = param.contours?.(level);
-    if (isolines && c && fields[c.field]) {
-      linesRef.current = { lines: contours(grid, stepValues(fields[c.field], step), c.step), unit: c.unit };
-    } else linesRef.current = null;
-    updateIsoLayer(map);
+    const raf = requestAnimationFrame(() => {
+      try {
+        if (!mapRef.current) return;
+        const vals = valuesFor(src, fields, step);
+        if (vals) {
+          if (!fieldCanvas.current) fieldCanvas.current = document.createElement('canvas');
+          renderField(fieldCanvas.current, grid, vals, scale);
+        }
+        updateFieldLayer(map, !!vals);
+        const c = param.contours?.(level);
+        if (isolines && c && fields[c.field]) {
+          linesRef.current = { lines: contours(grid, stepValues(fields[c.field], step), c.step), unit: c.unit };
+        } else linesRef.current = null;
+        updateIsoLayer(map);
 
-    const w = windRef.current;
-    const uId = level === 'sfc' ? 'u10' : `u_${level}`;
-    const vId = level === 'sfc' ? 'v10' : `v_${level}`;
-    if (w && particles && fields[uId] && fields[vId]) {
-      w.setWind(grid, stepValues(fields[uId], step), stepValues(fields[vId], step));
-      w.start();
-    } else w?.stop();
+        const w = windRef.current;
+        const uId = level === 'sfc' ? 'u10' : `u_${level}`;
+        const vId = level === 'sfc' ? 'v10' : `v_${level}`;
+        if (w && particles && fields[uId] && fields[vId]) {
+          w.setWind(grid, stepValues(fields[uId], step), stepValues(fields[vId], step));
+          w.start();
+        } else w?.stop();
+      } catch {
+        /* a transient state during fast scrubbing / context loss — the next frame recovers */
+      }
+    });
+    return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, fields, step, src, scale, isolines, particles]);
 
@@ -242,6 +264,7 @@ export default function EcmwfMap(props: Props) {
   // URL, so it also works under the sandboxed artifact viewer's CSP. The field canvas is laid
   // out in longitude × Web-Mercator-row space; the quad corners below map that exactly.
   const fieldCoordsKey = useRef('');
+  const fieldRefreshing = useRef(false);
   const updateFieldLayer = (map: MlMap, visible: boolean) => {
     const fc = fieldCanvas.current;
     if (!fc || fc.width < 2) {
@@ -269,10 +292,19 @@ export default function EcmwfMap(props: Props) {
     }
     map.setPaintProperty('field', 'raster-opacity', visible ? param.opacity : 0);
     // Force one texture re-upload from the freshly rendered canvas (same-size canvases are not
-    // re-read otherwise), then stop so the map doesn't keep repainting while idle.
+    // re-read otherwise), then stop so the map doesn't keep repainting while idle. The pending
+    // flag keeps a single play→pause cycle in flight even under rapid updates, so once('render')
+    // handlers can't pile up.
     try {
-      (source as unknown as { play: () => void }).play();
-      map.once('render', () => { try { (source as unknown as { pause: () => void }).pause(); } catch { /* removed */ } });
+      const s = source as unknown as { play: () => void; pause: () => void };
+      s.play();
+      if (!fieldRefreshing.current) {
+        fieldRefreshing.current = true;
+        map.once('render', () => {
+          fieldRefreshing.current = false;
+          try { s.pause(); } catch { /* removed */ }
+        });
+      }
       map.triggerRepaint();
     } catch { /* ignore */ }
   };
