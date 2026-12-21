@@ -266,9 +266,12 @@ def prune_wip(out: str, keep_run_id: str) -> None:
             shutil.rmtree(os.path.join(root, d), ignore_errors=True)
 
 
-def assemble(out: str, run: dt.datetime, run_id: str, steps: list[int], wip: str) -> int:
-    """All steps are staged: convert in step order (precip de-accumulated against the previous
-    step) and write the per-field .bin files + manifest, then drop the staging + older runs."""
+def assemble(out: str, run: dt.datetime, run_id: str, steps: list[int], wip: str,
+             final: bool = True) -> int:
+    """Convert the given steps in order (precip de-accumulated against the previous step) and
+    write the per-field .bin files + manifest, atomically swapping in the run dir. With
+    final=True the run is complete and the staging is cleared; with final=False this is a
+    partial publish of the steps fetched so far, so the staging is kept to continue next poll."""
     nlat = int(round((LAT_N - LAT_S) / 0.1)) + 1
     nlon = len(lon_axis())
     fields: dict[str, np.ndarray] = {}
@@ -301,12 +304,14 @@ def assemble(out: str, run: dt.datetime, run_id: str, steps: list[int], wip: str
         }
     shutil.rmtree(out_dir, ignore_errors=True)
     os.rename(tmp_dir, out_dir)
-    # Remove older run dirs and all staging (this run's included — we have the final files now).
+    # Remove older run dirs. Keep this run's staging (.wip) unless this is the final, complete
+    # assembly — a partial publish still needs it to fetch the remaining steps next poll.
     for d in os.listdir(out):
         p = os.path.join(out, d)
         if os.path.isdir(p) and d != run_id and d != ".wip":
             shutil.rmtree(p, ignore_errors=True)
-    shutil.rmtree(os.path.join(out, ".wip"), ignore_errors=True)
+    if final:
+        shutil.rmtree(os.path.join(out, ".wip"), ignore_errors=True)
 
     manifest = {
         "model": "ECMWF IFS HRES",
@@ -317,12 +322,18 @@ def assemble(out: str, run: dt.datetime, run_id: str, steps: list[int], wip: str
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "grid": {"lat0": LAT_N, "lon0": LON_W, "dlat": -0.1, "dlon": 0.1, "nlat": nlat, "nlon": nlon},
         "steps": steps,
+        "complete": final,
         "levels": LEVELS,
         "fields": entries,
     }
     with open(os.path.join(out, "manifest.json"), "w") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=1)
     return len(entries)
+
+
+# Don't swap the previous complete run out for a brand-new partial one until it covers at least
+# this many leading steps (~the first +45h), so the map always has a useful range to show.
+MIN_PARTIAL_STEPS = 16
 
 
 def main():
@@ -382,12 +393,36 @@ def main():
 
     have = staged_steps(wip, steps)
     if len(have) >= len(steps):
-        n = assemble(args.out, run, run_id, steps, wip)
-        log(f"run {run_id} complete — wrote {n} fields")
+        n = assemble(args.out, run, run_id, steps, wip, final=True)
+        log(f"run {run_id} complete — wrote {n} fields, {len(steps)} steps")
         _emit(True, True)
+        return
+
+    # Not all steps are in yet. Publish the longest contiguous prefix we already have (precip
+    # de-accumulation needs an unbroken chain from +0h) so the maps update *while* the grid is
+    # still downloading, then extend that prefix on later polls until the run is complete.
+    prefix: list[int] = []
+    for s in steps:
+        if s in have:
+            prefix.append(s)
+        else:
+            break
+    published = 0
+    if os.path.exists(man_path):
+        try:
+            m = json.load(open(man_path))
+            if m.get("runId") == run_id:
+                published = len(m.get("steps", []))
+        except Exception:
+            pass
+    if len(prefix) >= MIN_PARTIAL_STEPS and len(prefix) > published:
+        n = assemble(args.out, run, run_id, prefix, wip, final=False)
+        log(f"run {run_id} partial published — {len(prefix)}/{len(steps)} steps "
+            f"(to +{prefix[-1]}h), {n} fields; will extend next poll")
+        _emit(True, newly > 0)
     else:
-        log(f"run {run_id} partial: {len(have)}/{len(steps)} steps staged; "
-            f"will continue next poll (staged {newly} this run)")
+        log(f"run {run_id} partial: {len(have)}/{len(steps)} staged, contiguous prefix "
+            f"{len(prefix)} (already published {published}); waiting (staged {newly} this run)")
         _emit(False, newly > 0)
 
 
