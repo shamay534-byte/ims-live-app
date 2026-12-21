@@ -32,8 +32,10 @@ export interface ParamDef {
   /** optional contour overlay: a scalar field or a wind-speed source, plus the interval.
    *  color: line/label colour ('white' default, 'black' for a cleaner look over bright fills).
    *  min:   only draw contours at or above this value (e.g. isotachs ≥ 20 km/h).
-   *  extrema: also label local maxima/minima of the field (e.g. the 29° peak inside a 28° isotherm). */
-  contours?: (lvl: LevelId) => { source: Source; step: number; unit: string; color?: 'white' | 'black'; min?: number; extrema?: boolean } | null;
+   *  extrema: also label local maxima/minima of the field (e.g. the 29° peak inside a 28° isotherm).
+   *  minorStep: also draw fainter in-between contours at this finer interval (e.g. 1° guides between
+   *             the labelled 2° isotherms), rendered as thin grey dashes with no labels. */
+  contours?: (lvl: LevelId) => { source: Source; step: number; unit: string; color?: 'white' | 'black'; min?: number; extrema?: boolean; minorStep?: number } | null;
   opacity: number;
   levelTitle: (lvl: LevelId) => string;
 }
@@ -46,8 +48,8 @@ export const PARAMS: ParamDef[] = [
     id: 'temp', label: 'טמפרטורה', short: 'טמפ׳', icon: 'temp', levels: ALL, unit: '°C', decimals: 0,
     source: (l) => ({ kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }),
     scale: () => SCALES.temp,
-    // Isotherms every 2°C (the temperature field itself), drawn in black, plus local hot/cold peaks.
-    contours: (l) => ({ source: { kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }, step: 2, unit: '°C', color: 'black', extrema: true }),
+    // Isotherms every 2°C in black (labelled), with faint grey 1° guides in between, plus local hot/cold peaks.
+    contours: (l) => ({ source: { kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }, step: 2, unit: '°C', color: 'black', extrema: true, minorStep: 1 }),
     opacity: 0.78,
     levelTitle: (l) => (l === 'sfc' ? '2 מ׳' : PL(l)),
   },

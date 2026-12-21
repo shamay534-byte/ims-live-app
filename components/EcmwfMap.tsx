@@ -123,7 +123,7 @@ export default function EcmwfMap(props: Props) {
   const mapRef = useRef<MlMap | null>(null);
   const windRef = useRef<WindParticles | null>(null);
   const fieldCanvas = useRef<HTMLCanvasElement | null>(null); // offscreen source, in merc-row space
-  const linesRef = useRef<{ lines: ContourLine[]; unit: string; color: 'white' | 'black'; extrema?: { lon: number; lat: number; value: number }[] } | null>(null);
+  const linesRef = useRef<{ lines: ContourLine[]; minorLines?: ContourLine[]; unit: string; color: 'white' | 'black'; extrema?: { lon: number; lat: number; value: number }[] } | null>(null);
   const [ready, setReady] = useState(false);
   const [fields, setFields] = useState<Record<string, Field> | null>(null);
   const [bubble, setBubble] = useState<{ x: number; y: number } | null>(null);
@@ -283,9 +283,21 @@ export default function EcmwfMap(props: Props) {
         const c = param.contours?.(level);
         const cv = isolines && c ? valuesFor(c.source, fields, step) : null;
         if (c && cv) {
-          let lines = contours(grid, cv, c.step);
-          if (c.min != null) lines = lines.filter((l) => l.level >= c.min!);
-          linesRef.current = { lines, unit: c.unit, color: c.color ?? 'white', extrema: c.extrema ? localExtrema(grid, cv) : undefined };
+          // When minorStep is set, trace contours at the finer interval and split them into
+          // major (multiples of `step`, labelled) and minor (the in-between guides, faint).
+          const trace = c.minorStep && c.minorStep < c.step ? c.minorStep : c.step;
+          let all = contours(grid, cv, trace);
+          if (c.min != null) all = all.filter((l) => l.level >= c.min!);
+          let lines = all;
+          let minorLines: ContourLine[] | undefined;
+          if (c.minorStep && c.minorStep < c.step) {
+            const major: ContourLine[] = [];
+            const minor: ContourLine[] = [];
+            for (const l of all) (Math.round(l.level) % c.step === 0 ? major : minor).push(l);
+            lines = major;
+            minorLines = minor;
+          }
+          linesRef.current = { lines, minorLines, unit: c.unit, color: c.color ?? 'white', extrema: c.extrema ? localExtrema(grid, cv) : undefined };
         } else linesRef.current = null;
         updateIsoLayer(map);
 
@@ -395,6 +407,24 @@ export default function EcmwfMap(props: Props) {
           });
         }
       }
+      // Faint in-between guides (e.g. the odd 1° isotherms): thin grey dashes, with their own
+      // smaller grey labels so every degree is readable without crowding the main isotherms.
+      for (const ln of data.minorLines || []) {
+        const s = ln.segs;
+        const coords: [number, number][][] = [];
+        for (let i = 0; i + 3 < s.length; i += 4) coords.push([[s[i], s[i + 1]], [s[i + 2], s[i + 3]]]);
+        if (!coords.length) continue;
+        features.push({ type: 'Feature', properties: { minor: '1' }, geometry: { type: 'MultiLineString', coordinates: coords } });
+        const label = String(Math.round(ln.level));
+        for (let i = 0; i < coords.length; i += 60) {
+          const seg = coords[i];
+          features.push({
+            type: 'Feature',
+            properties: { minor: '1', label },
+            geometry: { type: 'Point', coordinates: [(seg[0][0] + seg[1][0]) / 2, (seg[0][1] + seg[1][1]) / 2] },
+          });
+        }
+      }
     }
     // Local hot/cold peaks: the actual max/min value sitting inside the innermost isotherm.
     if (data?.extrema) {
@@ -433,15 +463,25 @@ export default function EcmwfMap(props: Props) {
     const f = styled && (styled.layout as Record<string, unknown>)['text-font'];
     if (Array.isArray(f) && typeof f[0] === 'string') isoFont.current = f as string[];
     map.addSource('iso', { type: 'geojson', data: fc });
+    // Faint grey dashed in-between guides (e.g. 1° isotherms), drawn first so they sit under
+    // the main contours and don't clutter the map.
+    map.addLayer({
+      id: 'iso-line-minor', type: 'line', source: 'iso',
+      filter: ['all', ['==', ['geometry-type'], 'LineString'], ['==', ['get', 'minor'], '1']],
+      layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: {
+        'line-color': 'rgba(55,55,55,0.45)', 'line-width': 0.7, 'line-dasharray': [2, 2.5],
+      },
+    });
     map.addLayer({
       id: 'iso-line', type: 'line', source: 'iso',
-      filter: ['==', ['geometry-type'], 'LineString'],
+      filter: ['all', ['==', ['geometry-type'], 'LineString'], ['!', ['has', 'minor']]],
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: { 'line-color': 'rgba(255,255,255,0.85)', 'line-width': 1.4 },
     });
     map.addLayer({
       id: 'iso-label', type: 'symbol', source: 'iso',
-      filter: ['all', ['==', ['geometry-type'], 'Point'], ['!', ['has', 'ex']]],
+      filter: ['all', ['==', ['geometry-type'], 'Point'], ['!', ['has', 'ex']], ['!', ['has', 'minor']]],
       layout: {
         'text-field': ['get', 'label'], 'text-size': 11, 'text-font': isoFont.current,
         'text-allow-overlap': false, 'text-ignore-placement': false, 'text-padding': 6,
@@ -458,6 +498,17 @@ export default function EcmwfMap(props: Props) {
         'text-allow-overlap': true, 'text-ignore-placement': false, 'text-padding': 4,
       },
       paint: { 'text-color': '#0a0a0a', 'text-halo-color': 'rgba(255,255,255,0.95)', 'text-halo-width': 2.2 },
+    });
+    // Labels for the faint in-between guides: smaller and grey, added last so they yield the
+    // available space to the main isotherm and peak labels.
+    map.addLayer({
+      id: 'iso-label-minor', type: 'symbol', source: 'iso',
+      filter: ['all', ['==', ['geometry-type'], 'Point'], ['==', ['get', 'minor'], '1']],
+      layout: {
+        'text-field': ['get', 'label'], 'text-size': 9, 'text-font': isoFont.current,
+        'text-allow-overlap': false, 'text-ignore-placement': false, 'text-padding': 8,
+      },
+      paint: { 'text-color': 'rgba(35,35,35,0.8)', 'text-halo-color': 'rgba(255,255,255,0.7)', 'text-halo-width': 1.2 },
     });
     applyColor();
   };
