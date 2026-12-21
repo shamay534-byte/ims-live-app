@@ -116,13 +116,23 @@ def listing(folder: str) -> str:
 
 
 def latest_run(folder: str, prefix: str, ext: str, need: list[str]) -> str:
-    """Newest run id (YYYYMMDDHH) for which every `need` variable file is present."""
+    """Newest run id (YYYYMMDDHH) for which every `need` variable file is present.
+
+    Logs the runs the portal lists and, for any newer run that is skipped, which files are
+    still missing — so a stall (no new run for many hours) can be told apart from a genuine
+    completeness problem (e.g. a renamed field that would otherwise freeze us on an old run).
+    """
     html = listing(folder)
     runs = sorted(set(re.findall(rf"{prefix}_(\d{{10}})_", html)), reverse=True)
+    log(f"  {folder}: {len(runs)} run(s) listed; newest: {', '.join(runs[:6]) or '-'}")
     for run in runs:
-        if all(f"{prefix}_{run}_{v}{ext}" in html for v in need):
+        missing = [v for v in need if f"{prefix}_{run}_{v}{ext}" not in html]
+        if not missing:
             return run
+        log(f"  {folder}: run {run} incomplete — {len(missing)}/{len(need)} file(s) missing: "
+            f"{', '.join(missing[:8])}{' …' if len(missing) > 8 else ''}")
     if runs:
+        log(f"  {folder}: no complete run found; falling back to newest listed {runs[0]}")
         return runs[0]
     raise RuntimeError(f"no runs found in {folder}")
 
