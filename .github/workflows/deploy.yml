@@ -4,9 +4,12 @@ on:
   push:
     branches: [main]
   schedule:
-    # hourly, so new IMS ICON-IL / COSMO-IL and ECMWF 0.1° runs are picked up soon after they
-    # publish (the fetch always takes the newest complete run; most hours re-use the current one)
-    - cron: '20 * * * *'
+    # Poll every 15 min so a new IMS ICON-IL / COSMO-IL or ECMWF 0.1° run goes live
+    # within ~15-25 min of the service publishing it. Most polls find nothing new: the
+    # fetch scripts detect the current run is already on disk and exit in seconds, and the
+    # build + deploy below are skipped unless a fetch actually wrote a new run (see `changed`).
+    # (GitHub may still delay or drop scheduled runs under load; this is best-effort.)
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -22,6 +25,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      proceed: ${{ steps.decide.outputs.proceed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -32,18 +37,17 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
       - run: pip install -r scripts/requirements.txt
 
-      # Re-use the last processed ECMWF run; the script skips work when the run is unchanged.
+      # Restore the last processed runs. Save happens later, only when a new run was written,
+      # so a no-op poll doesn't churn the cache.
       - name: Restore ECMWF data
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: public/data/ecmwf
           key: ecmwf-${{ github.run_id }}
           restore-keys: ecmwf-
 
-      # Keep the last good IMS grids so a transient portal/fetch failure doesn't take ICON/COSMO
-      # offline: this restores them before the fetch, and the fetch overwrites on success.
       - name: Restore IMS data
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             public/data/ims-icon
@@ -53,36 +57,75 @@ jobs:
 
       # Raw ICON-IL / COSMO-IL grids from the IMS data portal (NTLM).
       # Requires repository secrets IMS_USER / IMS_PASS; skipped if they are not set.
+      # Sets output `changed=true` only when a new run was fetched.
       - name: IMS ICON-IL / COSMO-IL grids
+        id: ims
         continue-on-error: true
         env:
           IMS_USER: ${{ secrets.IMS_USER }}
           IMS_PASS: ${{ secrets.IMS_PASS }}
         run: |
           if [ -n "$IMS_USER" ]; then python scripts/ims_fetch.py --model both; \
-          else echo "IMS_USER/IMS_PASS not set — skipping IMS grids"; fi
+          else echo "IMS_USER/IMS_PASS not set — skipping IMS grids"; echo "changed=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: ECMWF IFS 0.1° (GRIB2 -> cropped binary grids)
+        id: ecmwf
         continue-on-error: true
         run: python scripts/ecmwf_fetch.py --workers 12
 
+      # Build + deploy only when there is something new, or on a manual run / code push.
+      - name: Decide whether to build and deploy
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] \
+             || [ "${{ steps.ims.outputs.changed }}" = "true" ] \
+             || [ "${{ steps.ecmwf.outputs.changed }}" = "true" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            echo "Proceeding: event=${{ github.event_name }} ims=${{ steps.ims.outputs.changed }} ecmwf=${{ steps.ecmwf.outputs.changed }}"
+          else
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            echo "No new run — skipping build & deploy."
+          fi
+
+      # Persist the (possibly updated) runs so the next poll can detect "already present".
+      - name: Save IMS data
+        if: steps.decide.outputs.proceed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            public/data/ims-icon
+            public/data/ims-cosmo
+          key: ims-${{ github.run_id }}
+
+      - name: Save ECMWF data
+        if: steps.decide.outputs.proceed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: public/data/ecmwf
+          key: ecmwf-${{ github.run_id }}
+
       - uses: actions/setup-node@v4
+        if: steps.decide.outputs.proceed == 'true'
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
+      - if: steps.decide.outputs.proceed == 'true'
+        run: npm ci
       - name: Build static site
+        if: steps.decide.outputs.proceed == 'true'
         run: npm run build
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           NEXT_TELEMETRY_DISABLED: 1
 
       - uses: actions/upload-pages-artifact@v3
+        if: steps.decide.outputs.proceed == 'true'
         with:
           path: out
 
   deploy:
     needs: build
+    if: needs.build.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
