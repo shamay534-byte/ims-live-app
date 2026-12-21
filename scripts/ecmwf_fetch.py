@@ -208,6 +208,15 @@ def quant_key(field: str) -> str:
     return field.split("_")[0]
 
 
+def _emit_changed(changed: bool):
+    """Tell the workflow whether a new run was written, so a scheduled poll that found
+    nothing new can skip the (re)build + deploy. Push/dispatch rebuilds regardless."""
+    gh_out = os.environ.get("GITHUB_OUTPUT")
+    if gh_out:
+        with open(gh_out, "a") as fh:
+            fh.write(f"changed={'true' if changed else 'false'}\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="public/data/ecmwf")
@@ -230,6 +239,7 @@ def main():
             old = json.load(open(man_path))
             if old.get("runId") == run_id and old.get("steps") == steps:
                 log("already up to date")
+                _emit_changed(False)
                 return
         except Exception:
             pass
@@ -296,6 +306,7 @@ def main():
     with open(man_path, "w") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=1)
     log(f"wrote {len(entries)} fields to {out_dir}")
+    _emit_changed(True)
 
 
 if __name__ == "__main__":

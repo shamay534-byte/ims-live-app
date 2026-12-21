@@ -141,7 +141,11 @@ def rh_from(t_c: np.ndarray, td_c: np.ndarray) -> np.ndarray:
 def fetch_icon(out: str, run: str | None, max_step: int, stride: int, tmp: str):
     folder, prefix, ext = "IMS_ICON", "IE", ".nc.bz2"
     need = list(dict.fromkeys(ICON_SFC.values()))
+    explicit = run is not None
     run = run or latest_run(folder, prefix, ext, need)
+    if not explicit and os.path.isfile(os.path.join(out, "ims-icon", run, "manifest.json")):
+        log(f"ICON run {run} already present — up to date")
+        return False
     log(f"ICON run {run}")
     grid = steps = None
     fields: dict[str, np.ndarray] = {}
@@ -185,6 +189,7 @@ def fetch_icon(out: str, run: str | None, max_step: int, stride: int, tmp: str):
     conv = convert_fields(fields)
     write_model(out, "ims-icon", "ICON-IL (ICON שמ״ט)", "0.025° (~2.5 ק״מ)",
                 "השירות המטאורולוגי · ICON-IL", run_dt(run), run, steps, [], conv, grid)
+    return True
 
 
 # ---- COSMO (GRIB) -------------------------------------------------------------------------
@@ -232,7 +237,11 @@ def fetch_cosmo(out: str, run: str | None, max_step: int, stride: int, levels: l
     folder, prefix, ext = "IMS_COSMO", "C3", ".grb"
     want_lev = [int(x) for x in levels]
     need = list(COSMO_SFC.values()) + list(COSMO_PL.values())
+    explicit = run is not None
     run = run or latest_run(folder, prefix, ext, need)
+    if not explicit and os.path.isfile(os.path.join(out, "ims-cosmo", run, "manifest.json")):
+        log(f"COSMO run {run} already present — up to date")
+        return False
     log(f"COSMO run {run}")
     grid = None
     raw: dict[str, dict] = {}
@@ -275,6 +284,7 @@ def fetch_cosmo(out: str, run: str | None, max_step: int, stride: int, levels: l
     write_model(out, "ims-cosmo", "COSMO-IL (COSMO שמ״ט)", "0.025° (~2.5 ק״מ)",
                 "השירות המטאורולוגי · COSMO-IL", run_dt(run), run, steps,
                 [str(x) for x in want_lev], conv, grid)
+    return True
 
 
 # ---- shared conversion + writing ----------------------------------------------------------
@@ -372,22 +382,29 @@ def main():
     # exit non-zero. On a partial/!total failure the already-written model(s) are kept, and in CI
     # the cached last-good data (see the workflow's "Restore IMS data" step) covers the rest.
     wanted = [m for m in ("icon", "cosmo") if args.model in (m, "both")]
-    done, failed = [], []
+    done, failed, changed_any = [], [], False
     try:
         for m in wanted:
             try:
                 if m == "icon":
-                    fetch_icon(args.out, args.run, args.max_step, args.stride, tmp)
+                    wrote = fetch_icon(args.out, args.run, args.max_step, args.stride, tmp)
                 else:
-                    fetch_cosmo(args.out, args.run, args.max_step, args.stride, levels, tmp)
+                    wrote = fetch_cosmo(args.out, args.run, args.max_step, args.stride, levels, tmp)
                 done.append(m)
+                changed_any = changed_any or bool(wrote)
             except Exception as e:  # noqa: BLE001 - keep going so one model can't block the other
                 failed.append(m)
                 log(f"{m.upper()} fetch failed: {e}")
     finally:
         if not args.tmp:
             shutil.rmtree(tmp, ignore_errors=True)
-    log(f"IMS done: ok={done or '-'} failed={failed or '-'}")
+    log(f"IMS done: ok={done or '-'} failed={failed or '-'} changed={changed_any}")
+    # Tell the workflow whether a new run was written, so a scheduled poll that found
+    # nothing new can skip the (re)build + deploy. Push/dispatch rebuilds regardless.
+    gh_out = os.environ.get("GITHUB_OUTPUT")
+    if gh_out:
+        with open(gh_out, "a") as fh:
+            fh.write(f"changed={'true' if changed_any else 'false'}\n")
     if not done:
         raise SystemExit(f"all IMS fetches failed: {failed}")
 
