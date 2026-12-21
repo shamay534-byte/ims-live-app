@@ -73,6 +73,13 @@ COSMO_SFC = {
 }
 COSMO_PL = {"t": "T", "u": "U", "v": "V", "r": "RELHUM", "gh": "FI"}
 
+# A run goes live as soon as these "core" surface files are on the portal (temperature +
+# mean-sea-level pressure = the default view), even if other fields haven't been published yet;
+# the rest are added on later polls. This makes a new run appear in real time while the portal
+# is still filling in, instead of waiting for the last field file.
+ICON_CORE = ["t_2m", "pres_msl"]
+COSMO_CORE = ["T_2M", "PMSL"]
+
 G = 9.80665  # m/s^2, for geopotential -> height
 
 
@@ -115,26 +122,51 @@ def listing(folder: str) -> str:
     return (curl(f"{HOST}/{folder}/", None) or b"").decode("utf-8", "replace")
 
 
-def latest_run(folder: str, prefix: str, ext: str, need: list[str]) -> str:
-    """Newest run id (YYYYMMDDHH) for which every `need` variable file is present.
+def latest_run(folder: str, prefix: str, ext: str, need: list[str],
+               core: list[str]) -> tuple[str, list[str]]:
+    """Newest run id (YYYYMMDDHH) that has at least the `core` variable files, with the list of
+    `need` files currently present for it. A complete run (all `need` present) always qualifies;
+    so does a partially-published one whose core files are already up — so a new run goes live in
+    real time and fills in on later polls, rather than waiting for the last field file.
 
-    Logs the runs the portal lists and, for any newer run that is skipped, which files are
-    still missing — so a stall (no new run for many hours) can be told apart from a genuine
-    completeness problem (e.g. a renamed field that would otherwise freeze us on an old run).
+    Logs the runs the portal lists and, for newer runs that aren't even core-ready yet, which
+    files are still missing — so a stall can be told apart from a genuine completeness problem
+    (e.g. a renamed field that would otherwise freeze us on an old run).
     """
     html = listing(folder)
     runs = sorted(set(re.findall(rf"{prefix}_(\d{{10}})_", html)), reverse=True)
     log(f"  {folder}: {len(runs)} run(s) listed; newest: {', '.join(runs[:6]) or '-'}")
-    for run in runs:
-        missing = [v for v in need if f"{prefix}_{run}_{v}{ext}" not in html]
+    for run in runs:  # newest first — take the first run that is complete or core-ready
+        present = [v for v in need if f"{prefix}_{run}_{v}{ext}" in html]
+        missing = [v for v in need if v not in present]
         if not missing:
-            return run
-        log(f"  {folder}: run {run} incomplete — {len(missing)}/{len(need)} file(s) missing: "
+            return run, present
+        if all(c in present for c in core):
+            log(f"  {folder}: run {run} partial but core-ready — {len(present)}/{len(need)} "
+                f"field(s) present; publishing now, rest to follow")
+            return run, present
+        log(f"  {folder}: run {run} not ready — {len(missing)}/{len(need)} file(s) missing: "
             f"{', '.join(missing[:8])}{' …' if len(missing) > 8 else ''}")
     if runs:
-        log(f"  {folder}: no complete run found; falling back to newest listed {runs[0]}")
-        return runs[0]
+        run = runs[0]
+        present = [v for v in need if f"{prefix}_{run}_{v}{ext}" in html]
+        log(f"  {folder}: no core-ready run found; falling back to newest listed {run}")
+        return run, present
     raise RuntimeError(f"no runs found in {folder}")
+
+
+def published_have(out: str, subdir: str, run: str) -> set[str] | None:
+    """The set of raw field files already published for `run` (from the per-run manifest's
+    ims_have), or None if that run hasn't been published yet."""
+    p = os.path.join(out, subdir, run, "manifest.json")
+    if os.path.isfile(p):
+        try:
+            m = json.load(open(p))
+            if m.get("runId") == run:
+                return set(m.get("ims_have", []))
+        except Exception:
+            pass
+    return None
 
 
 def run_dt(run: str) -> dt.datetime:
@@ -152,15 +184,25 @@ def fetch_icon(out: str, run: str | None, max_step: int, stride: int, tmp: str):
     folder, prefix, ext = "IMS_ICON", "IE", ".nc.bz2"
     need = list(dict.fromkeys(ICON_SFC.values()))
     explicit = run is not None
-    run = run or latest_run(folder, prefix, ext, need)
-    if not explicit and os.path.isfile(os.path.join(out, "ims-icon", run, "manifest.json")):
-        log(f"ICON run {run} already present — up to date")
-        return False
-    log(f"ICON run {run}")
+    if explicit:
+        present = need
+    else:
+        run, present = latest_run(folder, prefix, ext, need, ICON_CORE)
+    present_set = set(present)
+    if not explicit:
+        have = published_have(out, "ims-icon", run)
+        if have is not None and have >= present_set:
+            log(f"ICON run {run} already present with {len(have)} field(s) — up to date")
+            return False
+    complete = present_set >= set(need)
+    log(f"ICON run {run} — {len(present_set)}/{len(need)} field(s) available"
+        f"{' (complete)' if complete else ' (partial; will extend next poll)'}")
     grid = steps = None
     fields: dict[str, np.ndarray] = {}
     sel = None
     for fid, var in ICON_SFC.items():
+        if var not in present_set:
+            continue
         name = f"{prefix}_{run}_{var}{ext}"
         bz = os.path.join(tmp, name)
         nc = bz[:-4]
@@ -198,7 +240,8 @@ def fetch_icon(out: str, run: str | None, max_step: int, stride: int, tmp: str):
 
     conv = convert_fields(fields)
     write_model(out, "ims-icon", "ICON-IL (ICON שמ״ט)", "0.025° (~2.5 ק״מ)",
-                "השירות המטאורולוגי · ICON-IL", run_dt(run), run, steps, [], conv, grid)
+                "השירות המטאורולוגי · ICON-IL", run_dt(run), run, steps, [], conv, grid,
+                complete=complete, have=sorted(present_set))
     return True
 
 
@@ -248,11 +291,19 @@ def fetch_cosmo(out: str, run: str | None, max_step: int, stride: int, levels: l
     want_lev = [int(x) for x in levels]
     need = list(COSMO_SFC.values()) + list(COSMO_PL.values())
     explicit = run is not None
-    run = run or latest_run(folder, prefix, ext, need)
-    if not explicit and os.path.isfile(os.path.join(out, "ims-cosmo", run, "manifest.json")):
-        log(f"COSMO run {run} already present — up to date")
-        return False
-    log(f"COSMO run {run}")
+    if explicit:
+        present = need
+    else:
+        run, present = latest_run(folder, prefix, ext, need, COSMO_CORE)
+    present_set = set(present)
+    if not explicit:
+        have = published_have(out, "ims-cosmo", run)
+        if have is not None and have >= present_set:
+            log(f"COSMO run {run} already present with {len(have)} field(s) — up to date")
+            return False
+    complete = present_set >= set(need)
+    log(f"COSMO run {run} — {len(present_set)}/{len(need)} field(s) available"
+        f"{' (complete)' if complete else ' (partial; will extend next poll)'}")
     grid = None
     raw: dict[str, dict] = {}
 
@@ -268,8 +319,8 @@ def fetch_cosmo(out: str, run: str | None, max_step: int, stride: int, levels: l
             grid = g
         return d
 
-    sfc = {fid: load(var, None) for fid, var in COSMO_SFC.items()}
-    pl = {fid: load(var, want_lev) for fid, var in COSMO_PL.items()}
+    sfc = {fid: load(var, None) for fid, var in COSMO_SFC.items() if var in present_set}
+    pl = {fid: load(var, want_lev) for fid, var in COSMO_PL.items() if var in present_set}
 
     all_steps = sorted(set().union(*[set(d) for d in sfc.values() if d]))
     steps = [s for s in all_steps if s <= max_step and s % stride == 0]
@@ -293,7 +344,8 @@ def fetch_cosmo(out: str, run: str | None, max_step: int, stride: int, levels: l
     conv = convert_fields(fields)
     write_model(out, "ims-cosmo", "COSMO-IL (COSMO שמ״ט)", "0.025° (~2.5 ק״מ)",
                 "השירות המטאורולוגי · COSMO-IL", run_dt(run), run, steps,
-                [str(x) for x in want_lev], conv, grid)
+                [str(x) for x in want_lev], conv, grid,
+                complete=complete, have=sorted(present_set))
     return True
 
 
@@ -321,7 +373,7 @@ def convert_fields(fields: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
 
 
 def write_model(out_root, subdir, model_name, resolution, source, run, run_id,
-                steps, levels, fields, grid):
+                steps, levels, fields, grid, complete=True, have=None):
     out = os.path.join(out_root, subdir)
     run_id = run_id  # YYYYMMDDHH
     out_dir = os.path.join(out, run_id)
@@ -348,6 +400,7 @@ def write_model(out_root, subdir, model_name, resolution, source, run, run_id,
         "run": run.strftime("%Y-%m-%dT%H:%MZ"), "runId": run_id,
         "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
         "grid": grid, "steps": steps, "levels": levels, "fields": entries,
+        "complete": complete, "ims_have": sorted(have) if have else [],
     }
     # Per-run manifest (the run picker loads this), plus a `manifest.json` alias at the
     # model root that always points at the latest run (default load, back-compat).
@@ -377,7 +430,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=["icon", "cosmo", "both"], default="both")
     ap.add_argument("--out", default="public/data")
-    ap.add_argument("--run", help="YYYYMMDDHH; default latest complete run")
+    ap.add_argument("--run", help="YYYYMMDDHH; default latest run whose core fields are ready")
     ap.add_argument("--max-step", type=int, default=90)
     ap.add_argument("--stride", type=int, default=1, help="keep every Nth hourly step")
     ap.add_argument("--levels", default=",".join(STD_LEVELS))
