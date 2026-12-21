@@ -4,7 +4,7 @@ import maplibregl, { type Map as MlMap, type LayerSpecification, type StyleSpeci
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { fieldsFor, unitFor, type LevelId, type ModelId, type ParamDef } from '@/lib/catalog';
 import {
-  BASE, bounds, loadField, pointSeries, renderField, stepValues, valuesFor,
+  BASE, bounds, loadField, localExtrema, pointSeries, renderField, stepValues, valuesFor,
   type Field, type Manifest,
 } from '@/lib/ecmwf';
 import { contours, type ContourLine } from '@/lib/contours';
@@ -123,7 +123,7 @@ export default function EcmwfMap(props: Props) {
   const mapRef = useRef<MlMap | null>(null);
   const windRef = useRef<WindParticles | null>(null);
   const fieldCanvas = useRef<HTMLCanvasElement | null>(null); // offscreen source, in merc-row space
-  const linesRef = useRef<{ lines: ContourLine[]; unit: string; color: 'white' | 'black' } | null>(null);
+  const linesRef = useRef<{ lines: ContourLine[]; unit: string; color: 'white' | 'black'; extrema?: { lon: number; lat: number; value: number }[] } | null>(null);
   const [ready, setReady] = useState(false);
   const [fields, setFields] = useState<Record<string, Field> | null>(null);
   const [bubble, setBubble] = useState<{ x: number; y: number } | null>(null);
@@ -285,7 +285,7 @@ export default function EcmwfMap(props: Props) {
         if (c && cv) {
           let lines = contours(grid, cv, c.step);
           if (c.min != null) lines = lines.filter((l) => l.level >= c.min!);
-          linesRef.current = { lines, unit: c.unit, color: c.color ?? 'white' };
+          linesRef.current = { lines, unit: c.unit, color: c.color ?? 'white', extrema: c.extrema ? localExtrema(grid, cv) : undefined };
         } else linesRef.current = null;
         updateIsoLayer(map);
 
@@ -396,6 +396,16 @@ export default function EcmwfMap(props: Props) {
         }
       }
     }
+    // Local hot/cold peaks: the actual max/min value sitting inside the innermost isotherm.
+    if (data?.extrema) {
+      for (const e of data.extrema) {
+        features.push({
+          type: 'Feature',
+          properties: { ex: '1', label: String(Math.round(e.value)) },
+          geometry: { type: 'Point', coordinates: [e.lon, e.lat] },
+        });
+      }
+    }
     const fc = { type: 'FeatureCollection', features } as GeoJSON.FeatureCollection;
     // Colour the lines/labels for the current parameter (black for temp/wind/gust, white otherwise).
     const applyColor = () => {
@@ -404,6 +414,10 @@ export default function EcmwfMap(props: Props) {
       if (map.getLayer('iso-label')) {
         map.setPaintProperty('iso-label', 'text-color', st.text);
         map.setPaintProperty('iso-label', 'text-halo-color', st.halo);
+      }
+      if (map.getLayer('iso-extreme')) {
+        map.setPaintProperty('iso-extreme', 'text-color', st.text);
+        map.setPaintProperty('iso-extreme', 'text-halo-color', st.halo);
       }
     };
     const src = map.getSource('iso') as maplibregl.GeoJSONSource | undefined;
@@ -427,12 +441,23 @@ export default function EcmwfMap(props: Props) {
     });
     map.addLayer({
       id: 'iso-label', type: 'symbol', source: 'iso',
-      filter: ['==', ['geometry-type'], 'Point'],
+      filter: ['all', ['==', ['geometry-type'], 'Point'], ['!', ['has', 'ex']]],
       layout: {
         'text-field': ['get', 'label'], 'text-size': 11, 'text-font': isoFont.current,
         'text-allow-overlap': false, 'text-ignore-placement': false, 'text-padding': 6,
       },
       paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(5,10,20,0.9)', 'text-halo-width': 1.6 },
+    });
+    // Hot/cold peak values: bold, larger, always shown, and they reserve space so isotherm labels
+    // step aside (allow-overlap on the symbol itself, but it still blocks the collision index).
+    map.addLayer({
+      id: 'iso-extreme', type: 'symbol', source: 'iso',
+      filter: ['==', ['get', 'ex'], '1'],
+      layout: {
+        'text-field': ['get', 'label'], 'text-size': 15, 'text-font': isoFont.current,
+        'text-allow-overlap': true, 'text-ignore-placement': false, 'text-padding': 4,
+      },
+      paint: { 'text-color': '#0a0a0a', 'text-halo-color': 'rgba(255,255,255,0.95)', 'text-halo-width': 2.2 },
     });
     applyColor();
   };

@@ -157,6 +157,50 @@ export function bounds(g: Grid) {
   return { west, east, north, south };
 }
 
+/**
+ * Local maxima/minima of a scalar field — the hot and cold centres. A cell qualifies when it is
+ * strictly the highest (or lowest) value within a window of `radiusDeg`, and stands out from the
+ * rest of that window by at least `minProm` (so smooth gradients and tiny noise are ignored). Used
+ * to label the actual peak value sitting inside the innermost closed isotherm (e.g. a 29° inside 28°).
+ */
+export function localExtrema(
+  g: Grid,
+  vals: Float32Array,
+  radiusDeg = 0.35,
+  minProm = 0.8,
+  cap = 24,
+): { lon: number; lat: number; value: number }[] {
+  const { nlon, nlat } = g;
+  const R = Math.max(4, Math.round(radiusDeg / Math.abs(g.dlat)));
+  const out: { lon: number; lat: number; value: number; prom: number }[] = [];
+  for (let y = R; y < nlat - R; y++) {
+    for (let x = R; x < nlon - R; x++) {
+      const c = vals[y * nlon + x];
+      if (!Number.isFinite(c)) continue;
+      let isMax = true, isMin = true, wMin = c, wMax = c, bad = false;
+      for (let dy = -R; dy <= R && (isMax || isMin) && !bad; dy++) {
+        const base = (y + dy) * nlon + x;
+        for (let dx = -R; dx <= R; dx++) {
+          if (dx === 0 && dy === 0) continue;
+          const v = vals[base + dx];
+          if (!Number.isFinite(v)) { bad = true; break; }
+          if (v > c) isMax = false;
+          if (v < c) isMin = false;
+          if (v < wMin) wMin = v;
+          if (v > wMax) wMax = v;
+          if (!isMax && !isMin) break;
+        }
+      }
+      if (bad || (!isMax && !isMin)) continue;
+      const prom = isMax ? c - wMin : wMax - c;
+      if (prom < minProm) continue;
+      out.push({ lon: g.lon0 + x * g.dlon, lat: g.lat0 + y * g.dlat, value: c, prom });
+    }
+  }
+  out.sort((a, b) => b.prom - a.prom);
+  return out.slice(0, cap).map(({ lon, lat, value }) => ({ lon, lat, value }));
+}
+
 const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 const invMercY = (y: number) => (360 / Math.PI) * Math.atan(Math.exp(y)) - 90;
 
