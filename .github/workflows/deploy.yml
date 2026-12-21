@@ -68,14 +68,16 @@ jobs:
           if [ -n "$IMS_USER" ]; then timeout 1500 python scripts/ims_fetch.py --model both; \
           else echo "IMS_USER/IMS_PASS not set — skipping IMS grids"; echo "changed=false" >> "$GITHUB_OUTPUT"; fi
 
-      # The ECMWF 0.1° run is large (85 steps out to +360h); the open-data server can be slow, so
-      # fetch with more parallelism and a wider budget. Still bounded with `timeout` so a genuine
-      # stall can't eat the whole job and discard a fresh IMS run: on timeout the step just fails
-      # (continue-on-error) and the build proceeds with the last-good ECMWF data from cache.
+      # The ECMWF 0.1° run is large (85 steps out to +360h) and the open-data server can be slow,
+      # so the fetch is incremental: each poll downloads what it can within a ~12 min soft budget,
+      # stages finished steps under public/data/ecmwf/.wip (persisted via the cache below), and only
+      # flips the manifest once every step is in — so a big run completes across a few polls instead
+      # of needing one long window. `timeout` is a hard backstop; `changed` is emitted only on a
+      # completed run, `progressed` whenever new steps were staged.
       - name: ECMWF IFS 0.1° (GRIB2 -> cropped binary grids)
         id: ecmwf
         continue-on-error: true
-        run: timeout 1200 python scripts/ecmwf_fetch.py --workers 20
+        run: timeout 1080 python scripts/ecmwf_fetch.py --workers 20 --budget 720
 
       # Build + deploy only when there is something new, or on a manual run / code push.
       - name: Decide whether to build and deploy
@@ -101,12 +103,20 @@ jobs:
             public/data/ims-cosmo
           key: ims-${{ github.run_id }}
 
+      # Save ECMWF even when we're not deploying, so incrementally-staged steps (.wip) carry over
+      # to the next poll and the big run can finish across several polls.
       - name: Save ECMWF data
-        if: steps.decide.outputs.proceed == 'true'
+        if: steps.decide.outputs.proceed == 'true' || steps.ecmwf.outputs.progressed == 'true'
         uses: actions/cache/save@v4
         with:
           path: public/data/ecmwf
           key: ecmwf-${{ github.run_id }}
+
+      # Keep in-progress ECMWF staging out of the published site (it's already saved to the cache
+      # above). Harmless no-op when the run completed, since assemble() already cleared it.
+      - name: Drop ECMWF staging from the published output
+        if: steps.decide.outputs.proceed == 'true'
+        run: rm -rf public/data/ecmwf/.wip
 
       - uses: actions/setup-node@v4
         if: steps.decide.outputs.proceed == 'true'
