@@ -24,6 +24,7 @@ import json
 import math
 import os
 import pickle
+import random
 import shutil
 import sys
 import time
@@ -67,22 +68,24 @@ def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
-def http_get(url: str, rng: tuple[int, int] | None = None, tries: int = 5) -> bytes:
+def http_get(url: str, rng: tuple[int, int] | None = None, tries: int = 6) -> bytes:
     headers = {"User-Agent": UA}
     if rng:
         headers["Range"] = f"bytes={rng[0]}-{rng[1]}"
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 raise
             err = e
-        except Exception as e:  # network hiccup
+        except Exception as e:  # network hiccup / the server dropping the connection under load
             err = e
-        time.sleep(2 ** i)
+        # Short, bounded backoff with jitter: the open-data server drops connections intermittently,
+        # so a quick retry usually succeeds — don't let one flaky request burn the step budget.
+        time.sleep(min(2 ** i, 6) + random.random())
     raise RuntimeError(f"GET failed {url}: {err}")
 
 
