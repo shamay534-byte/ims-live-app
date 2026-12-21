@@ -24,7 +24,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     outputs:
       proceed: ${{ steps.decide.outputs.proceed }}
     steps:
@@ -65,13 +65,16 @@ jobs:
           IMS_USER: ${{ secrets.IMS_USER }}
           IMS_PASS: ${{ secrets.IMS_PASS }}
         run: |
-          if [ -n "$IMS_USER" ]; then python scripts/ims_fetch.py --model both; \
+          if [ -n "$IMS_USER" ]; then timeout 1500 python scripts/ims_fetch.py --model both; \
           else echo "IMS_USER/IMS_PASS not set — skipping IMS grids"; echo "changed=false" >> "$GITHUB_OUTPUT"; fi
 
+      # Bounded so a slow/stalled ECMWF open-data endpoint can't eat the whole job timeout and
+      # discard a fresh IMS run: on timeout the step just fails (continue-on-error) and the build
+      # proceeds with the last-good ECMWF data from cache.
       - name: ECMWF IFS 0.1° (GRIB2 -> cropped binary grids)
         id: ecmwf
         continue-on-error: true
-        run: python scripts/ecmwf_fetch.py --workers 12
+        run: timeout 720 python scripts/ecmwf_fetch.py --workers 12
 
       # Build + deploy only when there is something new, or on a manual run / code push.
       - name: Decide whether to build and deploy
