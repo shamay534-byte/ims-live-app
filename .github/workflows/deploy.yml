@@ -68,13 +68,14 @@ jobs:
           if [ -n "$IMS_USER" ]; then timeout 1500 python scripts/ims_fetch.py --model both; \
           else echo "IMS_USER/IMS_PASS not set — skipping IMS grids"; echo "changed=false" >> "$GITHUB_OUTPUT"; fi
 
-      # Bounded so a slow/stalled ECMWF open-data endpoint can't eat the whole job timeout and
-      # discard a fresh IMS run: on timeout the step just fails (continue-on-error) and the build
-      # proceeds with the last-good ECMWF data from cache.
+      # The ECMWF 0.1° run is large (85 steps out to +360h); the open-data server can be slow, so
+      # fetch with more parallelism and a wider budget. Still bounded with `timeout` so a genuine
+      # stall can't eat the whole job and discard a fresh IMS run: on timeout the step just fails
+      # (continue-on-error) and the build proceeds with the last-good ECMWF data from cache.
       - name: ECMWF IFS 0.1° (GRIB2 -> cropped binary grids)
         id: ecmwf
         continue-on-error: true
-        run: timeout 720 python scripts/ecmwf_fetch.py --workers 12
+        run: timeout 1200 python scripts/ecmwf_fetch.py --workers 20
 
       # Build + deploy only when there is something new, or on a manual run / code push.
       - name: Decide whether to build and deploy
