@@ -77,7 +77,7 @@ jobs:
       - name: ECMWF IFS 0.1° (GRIB2 -> cropped binary grids)
         id: ecmwf
         continue-on-error: true
-        run: timeout 1080 python scripts/ecmwf_fetch.py --workers 20 --budget 720
+        run: timeout 1080 python scripts/ecmwf_fetch.py --workers 20 --budget 600
 
       # Build + deploy only when there is something new, or on a manual run / code push.
       - name: Decide whether to build and deploy
