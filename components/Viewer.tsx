@@ -97,6 +97,46 @@ export default function Viewer() {
       .catch((e) => setErrs((s) => ({ ...s, [model]: String(e.message || e) })));
   }, [model, selRun, mans]);
 
+  // Stay live without a manual reload: re-check each model's latest manifest + run list on a
+  // timer and whenever the tab regains focus, and commit to state only when something actually
+  // changed. This picks up a brand-new run, and an existing run that grew (ECMWF extending its
+  // range, ICON/COSMO gaining fields), for anyone with the page already open. The many polls
+  // that find nothing new are no-ops, so the map never redraws needlessly.
+  useEffect(() => {
+    let stop = false;
+    const unchanged = (a: Manifest | undefined, b: Manifest) =>
+      !!a && a.runId === b.runId && a.generated === b.generated &&
+      a.steps.length === b.steps.length &&
+      Object.keys(a.fields).length === Object.keys(b.fields).length;
+    const refresh = () => {
+      APP_MODELS.forEach((m) => {
+        loadManifest(m)
+          .then((mf) => !stop && setMans((s) => (unchanged(s[manKey(m)], mf) ? s : { ...s, [manKey(m)]: mf })))
+          .catch(() => {/* transient; next tick retries */});
+        loadRuns(m)
+          .then((r) => {
+            if (stop || !r) return;
+            setRuns((s) => {
+              const cur = s[m];
+              if (cur && cur.length === r.length && cur[0]?.runId === r[0]?.runId) return s;
+              return { ...s, [m]: r };
+            });
+          })
+          .catch(() => {});
+      });
+    };
+    const id = window.setInterval(refresh, 120_000);
+    const onVis = () => document.visibilityState === 'visible' && refresh();
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', refresh);
+    return () => {
+      stop = true;
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
   // Active manifest: the selected run if loaded, otherwise the model's latest.
   const man = mans[manKey(model, selRun)] ?? mans[manKey(model)] ?? null;
   const p = paramById(param);
