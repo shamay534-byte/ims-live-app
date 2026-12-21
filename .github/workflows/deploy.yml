@@ -4,8 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # every 3 hours; new IMS maps and ECMWF 0.1° runs appear a few hours after 00Z/12Z
-    - cron: '20 */3 * * *'
+    # hourly, so new IMS ICON-IL / COSMO-IL and ECMWF 0.1° runs are picked up soon after they
+    # publish (the fetch always takes the newest complete run; most hours re-use the current one)
+    - cron: '20 * * * *'
   workflow_dispatch:
 
 permissions:
