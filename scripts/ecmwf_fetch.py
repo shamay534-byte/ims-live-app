@@ -19,9 +19,11 @@ from __future__ import annotations
 import argparse
 import concurrent.futures as cf
 import datetime as dt
+import gzip
 import json
 import math
 import os
+import pickle
 import shutil
 import sys
 import time
@@ -208,63 +210,74 @@ def quant_key(field: str) -> str:
     return field.split("_")[0]
 
 
-def _emit_changed(changed: bool):
-    """Tell the workflow whether a new run was written, so a scheduled poll that found
-    nothing new can skip the (re)build + deploy. Push/dispatch rebuilds regardless."""
+def _emit(changed: bool, progressed: bool):
+    """Report to the workflow: `changed` = a run was completed and the manifest flipped (gates
+    build+deploy); `progressed` = at least one new step was staged this run (gates saving the
+    ECMWF cache so partial progress survives to the next poll)."""
     gh_out = os.environ.get("GITHUB_OUTPUT")
     if gh_out:
         with open(gh_out, "a") as fh:
             fh.write(f"changed={'true' if changed else 'false'}\n")
+            fh.write(f"progressed={'true' if progressed else 'false'}\n")
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="public/data/ecmwf")
-    ap.add_argument("--max-step", type=int, default=int(os.environ.get("ECMWF_MAX_STEP", 360)))
-    ap.add_argument("--run", help="YYYYMMDD_HH; default: latest complete run")
-    ap.add_argument("--workers", type=int, default=8)
-    args = ap.parse_args()
+# ---- incremental staging --------------------------------------------------------------------
+# The ECMWF 0.1° run is large (85 steps, ~39 fields each ≈ thousands of small range requests) and
+# the open-data server can be slow, so one CI run often can't fetch it whole. We stage each step as
+# it arrives under .wip/<run_id>/ (persisted via the Actions cache), fetch only what's missing each
+# poll within a soft time budget, and assemble the per-field .bin + manifest once every step is in.
 
-    if args.run:
-        run = dt.datetime.strptime(args.run, "%Y%m%d_%H").replace(tzinfo=dt.timezone.utc)
-    else:
-        run = find_latest_run(args.max_step)
-    run_id = run.strftime("%Y%m%d_%H")
-    steps = steps_for(run.hour, args.max_step)
-    log(f"run {run_id}: {len(steps)} steps up to +{steps[-1]}h")
+def _wip_dir(out: str, run_id: str) -> str:
+    return os.path.join(out, ".wip", run_id)
 
-    man_path = os.path.join(args.out, "manifest.json")
-    if os.path.exists(man_path):
-        try:
-            old = json.load(open(man_path))
-            if old.get("runId") == run_id and old.get("steps") == steps:
-                log("already up to date")
-                _emit_changed(False)
-                return
-        except Exception:
-            pass
 
+def _step_path(wip: str, step: int) -> str:
+    return os.path.join(wip, f"s{step:04d}.pkl.gz")
+
+
+def save_step(wip: str, step: int, raw: dict[str, np.ndarray]) -> None:
+    """Persist one step's raw fields atomically (temp file + rename) so a mid-write kill can't
+    leave a half-written step that later fails to load."""
+    os.makedirs(wip, exist_ok=True)
+    tmp = _step_path(wip, step) + ".tmp"
+    with gzip.open(tmp, "wb") as fh:
+        pickle.dump(raw, fh, protocol=4)
+    os.replace(tmp, _step_path(wip, step))
+
+
+def load_step(wip: str, step: int) -> dict[str, np.ndarray]:
+    with gzip.open(_step_path(wip, step), "rb") as fh:
+        return pickle.load(fh)
+
+
+def staged_steps(wip: str, steps: list[int]) -> set[int]:
+    return {s for s in steps if os.path.isfile(_step_path(wip, s))}
+
+
+def prune_wip(out: str, keep_run_id: str) -> None:
+    root = os.path.join(out, ".wip")
+    if not os.path.isdir(root):
+        return
+    for d in os.listdir(root):
+        if d != keep_run_id:
+            shutil.rmtree(os.path.join(root, d), ignore_errors=True)
+
+
+def assemble(out: str, run: dt.datetime, run_id: str, steps: list[int], wip: str) -> int:
+    """All steps are staged: convert in step order (precip de-accumulated against the previous
+    step) and write the per-field .bin files + manifest, then drop the staging + older runs."""
     nlat = int(round((LAT_N - LAT_S) / 0.1)) + 1
     nlon = len(lon_axis())
-    raws: dict[int, dict[str, np.ndarray]] = {}
-    with cf.ThreadPoolExecutor(args.workers) as ex:
-        futs = {ex.submit(fetch_step, run, s): s for s in steps}
-        for i, fu in enumerate(cf.as_completed(futs), 1):
-            s = futs[fu]
-            raws[s] = fu.result()
-            log(f"  step +{s}h done ({i}/{len(steps)}, {len(raws[s])} fields)")
-
-    # Convert in step order (precipitation is de-accumulated against the previous step)
     fields: dict[str, np.ndarray] = {}
     prev_tp = None
     for si, s in enumerate(steps):
-        conv, prev_tp = convert(raws.pop(s), prev_tp)
+        conv, prev_tp = convert(load_step(wip, s), prev_tp)
         for k, arr in conv.items():
             if k not in fields:
                 fields[k] = np.full((len(steps), nlat, nlon), np.nan, np.float32)
             fields[k][si] = arr
 
-    out_dir = os.path.join(args.out, run_id)
+    out_dir = os.path.join(out, run_id)
     tmp_dir = out_dir + ".tmp"
     shutil.rmtree(tmp_dir, ignore_errors=True)
     os.makedirs(tmp_dir)
@@ -285,11 +298,12 @@ def main():
         }
     shutil.rmtree(out_dir, ignore_errors=True)
     os.rename(tmp_dir, out_dir)
-    # Remove older runs
-    for d in os.listdir(args.out):
-        p = os.path.join(args.out, d)
-        if os.path.isdir(p) and d != run_id:
+    # Remove older run dirs and all staging (this run's included — we have the final files now).
+    for d in os.listdir(out):
+        p = os.path.join(out, d)
+        if os.path.isdir(p) and d != run_id and d != ".wip":
             shutil.rmtree(p, ignore_errors=True)
+    shutil.rmtree(os.path.join(out, ".wip"), ignore_errors=True)
 
     manifest = {
         "model": "ECMWF IFS HRES",
@@ -303,10 +317,75 @@ def main():
         "levels": LEVELS,
         "fields": entries,
     }
-    with open(man_path, "w") as fh:
+    with open(os.path.join(out, "manifest.json"), "w") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=1)
-    log(f"wrote {len(entries)} fields to {out_dir}")
-    _emit_changed(True)
+    return len(entries)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="public/data/ecmwf")
+    ap.add_argument("--max-step", type=int, default=int(os.environ.get("ECMWF_MAX_STEP", 360)))
+    ap.add_argument("--run", help="YYYYMMDD_HH; default: latest complete run")
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--budget", type=int, default=int(os.environ.get("ECMWF_BUDGET_SECONDS", 600)),
+                    help="soft seconds to spend fetching steps before stopping and saving progress")
+    args = ap.parse_args()
+
+    if args.run:
+        run = dt.datetime.strptime(args.run, "%Y%m%d_%H").replace(tzinfo=dt.timezone.utc)
+    else:
+        run = find_latest_run(args.max_step)
+    run_id = run.strftime("%Y%m%d_%H")
+    steps = steps_for(run.hour, args.max_step)
+    log(f"run {run_id}: {len(steps)} steps up to +{steps[-1]}h")
+
+    man_path = os.path.join(args.out, "manifest.json")
+    if os.path.exists(man_path):
+        try:
+            old = json.load(open(man_path))
+            if old.get("runId") == run_id and old.get("steps") == steps:
+                log("already up to date")
+                _emit(False, False)
+                return
+        except Exception:
+            pass
+
+    # Drop staging for any other run, then see what of this run is already on disk (from cache).
+    prune_wip(args.out, run_id)
+    wip = _wip_dir(args.out, run_id)
+    done = staged_steps(wip, steps)
+    todo = [s for s in steps if s not in done]
+    log(f"staged {len(done)}/{len(steps)} steps already; {len(todo)} to fetch")
+
+    # Fetch missing steps in parallel, saving each as it lands, until done or the budget runs out.
+    deadline = time.monotonic() + args.budget
+    newly = 0
+    with cf.ThreadPoolExecutor(args.workers) as ex:
+        i = 0
+        while i < len(todo) and time.monotonic() < deadline:
+            batch = todo[i:i + args.workers]
+            futs = {ex.submit(fetch_step, run, s): s for s in batch}
+            for fu in cf.as_completed(futs):
+                s = futs[fu]
+                try:
+                    save_step(wip, s, fu.result())
+                    newly += 1
+                except Exception as e:  # noqa: BLE001 - one bad step shouldn't abort the poll
+                    log(f"  step +{s}h failed: {e}")
+            i += args.workers
+            log(f"  fetched {len(done) + newly}/{len(steps)} steps "
+                f"({int(time.monotonic() - (deadline - args.budget))}s elapsed)")
+
+    have = staged_steps(wip, steps)
+    if len(have) >= len(steps):
+        n = assemble(args.out, run, run_id, steps, wip)
+        log(f"run {run_id} complete — wrote {n} fields")
+        _emit(True, True)
+    else:
+        log(f"run {run_id} partial: {len(have)}/{len(steps)} steps staged; "
+            f"will continue next poll (staged {newly} this run)")
+        _emit(False, newly > 0)
 
 
 if __name__ == "__main__":
