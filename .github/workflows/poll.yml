@@ -1,0 +1,73 @@
+name: Realtime poll loop
+
+# A long-running "heartbeat" that keeps the data truly live.
+#
+# Why this exists: GitHub throttles/drops scheduled (cron) runs on free repos, so
+# the `*/15` cron in deploy.yml is unreliable (sometimes only a couple of fires a
+# day). This loop runs continuously and dispatches deploy.yml every few minutes,
+# so a new IMS ICON-IL / COSMO-IL or ECMWF run goes live within minutes of the
+# service publishing it — like the big weather-map sites.
+#
+# Requires a repo secret LOOP_PAT (a fine-grained Personal Access Token with
+# Actions: read & write on this repo). GITHUB_TOKEN cannot do this: GitHub blocks
+# workflows from triggering other workflows to avoid infinite loops, so a PAT is
+# needed to dispatch deploy.yml (and to relaunch this loop).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/poll.yml']   # restart the loop when the loop itself changes
+  schedule:
+    # Hourly backstop: if the loop ever dies (crash, cancelled run, expired/missing
+    # PAT), this revives it. Subject to GitHub's cron throttling, but it only needs
+    # to fire occasionally — the loop otherwise relaunches itself (see below).
+    - cron: '23 * * * *'
+
+concurrency:
+  group: realtime-poll
+  cancel-in-progress: true   # only ever one loop alive; a fresh loop supersedes the old one
+
+permissions:
+  contents: read
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350   # ~5h50m, just under GitHub's 6h job cap; hands off before then
+    steps:
+      - name: Poll and dispatch deploy every few minutes
+        env:
+          GH_TOKEN: ${{ secrets.LOOP_PAT }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::warning::LOOP_PAT secret is not set — the real-time loop cannot run."
+            echo "Add a fine-grained PAT with 'Actions: read and write' on this repo as a"
+            echo "repository secret named LOOP_PAT (Settings -> Secrets and variables ->"
+            echo "Actions -> New repository secret), then re-run this workflow."
+            exit 1
+          fi
+
+          interval=300                       # dispatch deploy.yml every 5 minutes
+          run_for=$(( 330 * 60 ))            # loop ~5.5h, then relaunch a fresh run
+          end=$(( $(date +%s) + run_for ))
+          n=0
+
+          while [ "$(date +%s)" -lt "$end" ]; do
+            n=$(( n + 1 ))
+            if gh workflow run deploy.yml -R "$REPO" --ref main >/dev/null 2>&1; then
+              echo "tick $n @ $(date -u +%H:%M:%SZ): dispatched deploy.yml"
+            else
+              echo "tick $n @ $(date -u +%H:%M:%SZ): dispatch failed (transient; retrying next tick)"
+            fi
+            sleep "$interval"
+          done
+
+          echo "Handing off to a fresh loop run before timeout..."
+          if gh workflow run poll.yml -R "$REPO" --ref main >/dev/null 2>&1; then
+            echo "Relaunched poll.yml; this run will now exit."
+          else
+            echo "::warning::Self-relaunch failed; the hourly schedule backstop will revive the loop."
+          fi
