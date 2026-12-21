@@ -109,6 +109,13 @@ async function addCoastline(map: MlMap) {
   }
 }
 
+// Contour line/label colours. White reads over dark fills (pressure/height); black is cleaner
+// over the bright temperature and wind fills, with a light halo so labels stay legible anywhere.
+const ISO_STYLE = {
+  white: { line: 'rgba(255,255,255,0.85)', text: '#ffffff', halo: 'rgba(5,10,20,0.9)' },
+  black: { line: 'rgba(0,0,0,0.9)', text: '#0a0a0a', halo: 'rgba(255,255,255,0.9)' },
+} as const;
+
 export default function EcmwfMap(props: Props) {
   const { manifest, model, param, level, step, scale, particles, isolines, pick, onPick, onLoading, onError } = props;
   const box = useRef<HTMLDivElement>(null);
@@ -116,7 +123,7 @@ export default function EcmwfMap(props: Props) {
   const mapRef = useRef<MlMap | null>(null);
   const windRef = useRef<WindParticles | null>(null);
   const fieldCanvas = useRef<HTMLCanvasElement | null>(null); // offscreen source, in merc-row space
-  const linesRef = useRef<{ lines: ContourLine[]; unit: string } | null>(null);
+  const linesRef = useRef<{ lines: ContourLine[]; unit: string; color: 'white' | 'black' } | null>(null);
   const [ready, setReady] = useState(false);
   const [fields, setFields] = useState<Record<string, Field> | null>(null);
   const [bubble, setBubble] = useState<{ x: number; y: number } | null>(null);
@@ -276,7 +283,9 @@ export default function EcmwfMap(props: Props) {
         const c = param.contours?.(level);
         const cv = isolines && c ? valuesFor(c.source, fields, step) : null;
         if (c && cv) {
-          linesRef.current = { lines: contours(grid, cv, c.step), unit: c.unit };
+          let lines = contours(grid, cv, c.step);
+          if (c.min != null) lines = lines.filter((l) => l.level >= c.min!);
+          linesRef.current = { lines, unit: c.unit, color: c.color ?? 'white' };
         } else linesRef.current = null;
         updateIsoLayer(map);
 
@@ -388,9 +397,19 @@ export default function EcmwfMap(props: Props) {
       }
     }
     const fc = { type: 'FeatureCollection', features } as GeoJSON.FeatureCollection;
+    // Colour the lines/labels for the current parameter (black for temp/wind/gust, white otherwise).
+    const applyColor = () => {
+      const st = ISO_STYLE[data?.color ?? 'white'];
+      if (map.getLayer('iso-line')) map.setPaintProperty('iso-line', 'line-color', st.line);
+      if (map.getLayer('iso-label')) {
+        map.setPaintProperty('iso-label', 'text-color', st.text);
+        map.setPaintProperty('iso-label', 'text-halo-color', st.halo);
+      }
+    };
     const src = map.getSource('iso') as maplibregl.GeoJSONSource | undefined;
     if (src) {
       src.setData(features.length ? fc : (EMPTY_FC as unknown as GeoJSON.FeatureCollection));
+      applyColor();
       return;
     }
     // Reuse a font the loaded style already ships glyphs for, so labels always render.
@@ -415,6 +434,7 @@ export default function EcmwfMap(props: Props) {
       },
       paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(5,10,20,0.9)', 'text-halo-width': 1.6 },
     });
+    applyColor();
   };
 
   // ---- position the fallback city labels (our overlay, above the field) ----------------
