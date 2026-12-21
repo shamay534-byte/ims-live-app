@@ -29,8 +29,10 @@ export interface ParamDef {
   decimals: number;
   source: (lvl: LevelId) => Source;
   scale: (lvl: LevelId, range?: [number, number]) => Scale;
-  /** optional contour overlay: a scalar field or a wind-speed source, plus the interval */
-  contours?: (lvl: LevelId) => { source: Source; step: number; unit: string } | null;
+  /** optional contour overlay: a scalar field or a wind-speed source, plus the interval.
+   *  color: line/label colour ('white' default, 'black' for a cleaner look over bright fills).
+   *  min:   only draw contours at or above this value (e.g. isotachs ≥ 20 km/h). */
+  contours?: (lvl: LevelId) => { source: Source; step: number; unit: string; color?: 'white' | 'black'; min?: number } | null;
   opacity: number;
   levelTitle: (lvl: LevelId) => string;
 }
@@ -43,8 +45,8 @@ export const PARAMS: ParamDef[] = [
     id: 'temp', label: 'טמפרטורה', short: 'טמפ׳', icon: 'temp', levels: ALL, unit: '°C', decimals: 0,
     source: (l) => ({ kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }),
     scale: () => SCALES.temp,
-    // Isotherms every 2°C (the temperature field itself).
-    contours: (l) => ({ source: { kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }, step: 2, unit: '°C' }),
+    // Isotherms every 5°C (the temperature field itself), drawn in black.
+    contours: (l) => ({ source: { kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }, step: 5, unit: '°C', color: 'black' }),
     opacity: 0.78,
     levelTitle: (l) => (l === 'sfc' ? '2 מ׳' : PL(l)),
   },
@@ -53,10 +55,10 @@ export const PARAMS: ParamDef[] = [
     source: (l) =>
       l === 'sfc' ? { kind: 'speed', u: 'u10', v: 'v10', factor: 3.6 } : { kind: 'speed', u: `u_${l}`, v: `v_${l}`, factor: 3.6 },
     scale: () => SCALES.wind,
-    // Isotachs (equal wind-speed lines) every 10 km/h.
+    // Isotachs (equal wind-speed lines) every 10 km/h, only ≥ 20 km/h, in black.
     contours: (l) => ({
       source: l === 'sfc' ? { kind: 'speed', u: 'u10', v: 'v10', factor: 3.6 } : { kind: 'speed', u: `u_${l}`, v: `v_${l}`, factor: 3.6 },
-      step: 10, unit: 'קמ״ש',
+      step: 10, unit: 'קמ״ש', color: 'black', min: 20,
     }),
     opacity: 0.78,
     levelTitle: (l) => (l === 'sfc' ? '10 מ׳' : PL(l)),
@@ -65,8 +67,8 @@ export const PARAMS: ParamDef[] = [
     id: 'gust', label: 'משבי רוח', short: 'משבים', icon: 'gust', levels: ['sfc'], unit: 'קמ״ש', decimals: 0,
     source: () => ({ kind: 'scalar', field: 'gust', factor: 3.6 }),
     scale: () => SCALES.wind,
-    // Isotachs of gust speed every 10 km/h (same interval as wind).
-    contours: () => ({ source: { kind: 'scalar', field: 'gust', factor: 3.6 }, step: 10, unit: 'קמ״ש' }),
+    // Isotachs of gust speed every 10 km/h, only ≥ 20 km/h, in black.
+    contours: () => ({ source: { kind: 'scalar', field: 'gust', factor: 3.6 }, step: 10, unit: 'קמ״ש', color: 'black', min: 20 }),
     opacity: 0.78,
     levelTitle: () => '10 מ׳',
   },
