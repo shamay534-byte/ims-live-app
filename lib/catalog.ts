@@ -45,8 +45,8 @@ export const PARAMS: ParamDef[] = [
     id: 'temp', label: 'טמפרטורה', short: 'טמפ׳', icon: 'temp', levels: ALL, unit: '°C', decimals: 0,
     source: (l) => ({ kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }),
     scale: () => SCALES.temp,
-    // Isotherms every 5°C (the temperature field itself), drawn in black.
-    contours: (l) => ({ source: { kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }, step: 5, unit: '°C', color: 'black' }),
+    // Isotherms every 2°C (the temperature field itself), drawn in black.
+    contours: (l) => ({ source: { kind: 'scalar', field: l === 'sfc' ? 't2m' : `t_${l}` }, step: 2, unit: '°C', color: 'black' }),
     opacity: 0.78,
     levelTitle: (l) => (l === 'sfc' ? '2 מ׳' : PL(l)),
   },
