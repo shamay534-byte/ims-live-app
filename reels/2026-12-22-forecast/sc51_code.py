@@ -3,8 +3,8 @@ import tmap50 as TM
 SC_X0, SC_Y0, SC_W, SC_H = 70, 278, 940, 580
 SC_T0, SC_T1 = 4.25, 39.85
 GROUPS = [  # t0, t1, city names
-    (4.6, 9.9, ["צאלים", "החרמון"]),
-    (9.95, 12.0, ["צאלים", "רביבים", "אופקים", "באר שבע"]),
+    (4.25, 9.75, []),
+    (9.75, 12.0, ["צאלים", "רביבים", "אופקים", "באר שבע"]),
     (12.0, 14.3, ["ניר עוז", "כיסופים", "בארי", "שדרות"]),
     (14.3, 16.5, ["אשקלון", "נתיבות", "רהט", "אופקים"]),
     (16.5, 19.3, ["צאלים", "רביבים"]),
@@ -36,24 +36,33 @@ def _fit(names, overview=False):
     myt = TM.my(TM.LAT1) - (cy - spanpx / 2) / TM.H * (TM.my(TM.LAT1) - TM.my(TM.LAT0)); lat_t = math.degrees(2 * math.atan(math.exp(myt)) - math.pi / 2)
     myb = TM.my(TM.LAT1) - (cy + spanpx / 2) / TM.H * (TM.my(TM.LAT1) - TM.my(TM.LAT0)); lat_b = math.degrees(2 * math.atan(math.exp(myb)) - math.pi / 2)
     return (lat, lon, lat_t - lat_b, (FIT[2] + FIT[3]) / 2)
-CAM = []
+TR = 1.25                       # transition duration
+KEYS = []                       # per group: (t_start_transition, t_settle, t_end, cam)
 for gi, (g0, g1, names) in enumerate(GROUPS):
-    ov = gi == 0 or gi == len(GROUPS) - 1
-    k = _fit(names, ov)
-    t_in = g0 if gi == 0 else g0 + 0.0
-    CAM.append((t_in + (0 if gi == 0 else 0.9), ) + k)
-    CAM.append((g1 - 0.05, ) + k)
-CAM[0] = (SC_T0, ) + CAM[0][1:]
+    if gi == 0: k = (31.25, 34.95, 3.3, 300)
+    else: k = _fit(names, gi == len(GROUPS) - 1)
+    ts = SC_T0 if gi == 0 else g0 - 0.15
+    KEYS.append((ts, ts if gi == 0 else ts + TR, g1 - 0.15 if gi < len(GROUPS) - 1 else SC_T1, k))
+def _drift(k, u):                # slow push-in while holding
+    return (k[0], k[1], k[2] * (1 - 0.07 * u), k[3])
+def smoother(x): x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10)
 def tm_cam(t):
-    if t <= CAM[0][0]: return CAM[0][1:]
-    for (a, b) in zip(CAM, CAM[1:]):
-        if a[0] <= t <= b[0]:
-            u = ease_in_out((t - a[0]) / max(1e-6, b[0] - a[0]))
-            span = math.exp(math.log(a[3]) + (math.log(b[3]) - math.log(a[3])) * u)
-            return (a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, span, a[4] + (b[4] - a[4]) * u)
-    if t < CAM[0][0]: return CAM[0][1:]
-    # between a group end and next group's settle: handled above since list is monotonic
-    return CAM[-1][1:]
+    for i, (ts, tset, te, k) in enumerate(KEYS):
+        nxt = KEYS[i + 1][0] if i + 1 < len(KEYS) else 1e9
+        if t < nxt or i == len(KEYS) - 1:
+            if i > 0 and t < tset:
+                pts, ptset, pte, pk = KEYS[i - 1]
+                a = _drift(pk, clamp((ts - ptset) / max(1e-6, ts - ptset)))
+                b = _drift(k, 0.0)
+                u = smoother((t - ts) / (tset - ts))
+                # arc: zoom out a bit mid-flight relative to travel distance
+                dist = math.hypot(b[0] - a[0], (b[1] - a[1]) * 0.85) / max(a[2], b[2])
+                arc = min(0.55, 0.6 * dist) * math.sin(math.pi * u)
+                ls = math.log(a[2]) + (math.log(b[2]) - math.log(a[2])) * u + arc
+                return (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, math.exp(ls), a[3] + (b[3] - a[3]) * u)
+            hold_end = nxt if i + 1 < len(KEYS) else SC_T1
+            return _drift(k, clamp((t - tset) / max(1e-6, hold_end - tset)))
+    return KEYS[-1][3]
 def tstr(a, b):
     lo, hi = min(a, b), max(a, b)
     return ("%d-%d°" % (lo, hi)) if lo != hi else ("%d°" % lo)
@@ -141,16 +150,63 @@ def tm_glow(col):
     a = np.exp(-(d / 11) ** 2) * 0.9; core = np.clip(1 - (d - 5) / 1.5, 0, 1)
     rgb = np.array(col, np.float32)[None, None] * (1 - core[..., None]) + 255 * core[..., None]
     return np.concatenate([rgb, (np.maximum(a, core) * 255)[..., None]], 2).astype(np.float32)
+def cam_toP(t):
+    la, lo, span, fy = tm_cam(t)
+    px, py = TM.proj(lo, la)
+    _, y0 = TM.proj(lo, la + span / 2); _, y1 = TM.proj(lo, la - span / 2)
+    s = SC_H / (y1 - y0)
+    def toP(lon, lat):
+        x, y = TM.proj(lon, lat); return hs_pt(SC_W / 2 + s * (x - px), fy + s * (y - py))
+    return toP
+@functools.lru_cache(None)
+def tm_place(gi):
+    g0, g1, names = GROUPS[gi]; ts, tset, te, _k = KEYS[gi]
+    toP = cam_toP(tset + 0.3)
+    placed = [(0, 0, SC_W, 104), (300, 340, 640, SC_H), (SC_W - 270, SC_H - 84, SC_W, SC_H)]
+    big = len(names) <= 2; offs = {}
+    for n in names:
+        _, cla, clo, a, b = CBY[n]; x, y = toP(clo, cla)
+        spr = tm_label(n, big); hh, ww = spr.shape[0] - 28, spr.shape[1] - 28
+        for (dx, dy) in ((0, -hh / 2 - 30), (ww / 2 + 22, -12), (-ww / 2 - 22, -12), (ww / 2 + 14, -hh / 2 - 18), (-ww / 2 - 14, -hh / 2 - 18), (0, hh / 2 + 22), (ww / 2 + 14, hh / 2 + 10), (-ww / 2 - 14, hh / 2 + 10), (ww * 1.1 + 24, 0), (-ww * 1.1 - 24, 0)):
+            r = (x + dx - ww / 2, y + dy - hh / 2, x + dx + ww / 2, y + dy + hh / 2)
+            if r[0] < 6 or r[2] > SC_W - 6 or r[1] < 6 or r[3] > SC_H - 6: continue
+            if any(not (r[2] + 4 < q[0] or r[0] - 4 > q[2] or r[3] + 4 < q[1] or r[1] - 4 > q[3]) for q in placed): continue
+            placed.append(r); offs[n] = (dx, dy); break
+    return offs
+@functools.lru_cache(None)
+def tm_intro():
+    W_, H_ = 760, 250
+    can = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+    tag = text_layer("חמישי, 24.12", 40, 800, fill=(255, 255, 255), pad=0)
+    tw, th = tag.size[0] + 56, 58; tx0 = (W_ - tw) // 2; ty0 = 0
+    T = Image.new("RGBA", (W_, H_), (0, 0, 0, 0)); dt = ImageDraw.Draw(T)
+    dt.polygon([(tx0 + 16, ty0), (tx0 + tw, ty0), (tx0 + tw - 16, ty0 + th), (tx0, ty0 + th)], fill=(222, 30, 38, 255))
+    dt.polygon([(tx0 + 16, ty0), (tx0 + tw, ty0), (tx0 + tw - 3, ty0 + 9), (tx0 + 13, ty0 + 9)], fill=(255, 92, 84, 255))
+    can.alpha_composite(T); can.alpha_composite(tag, (tx0 + (tw - tag.size[0]) // 2, ty0 + (th - tag.size[1]) // 2 - 1))
+    big = text_layer("שרב קל", 150, 800, fill=(255, 230, 120), gradient=((255, 240, 150), (255, 90, 30)), pad=0)
+    bx = (W_ - big.size[0]) // 2; by = th + 4
+    gl = Image.new("L", (W_, H_), 0); gl.paste(big.getchannel("A"), (bx, by)); gl = gl.filter(ImageFilter.GaussianBlur(18)).point(lambda v: v * 0.8)
+    can.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", (W_, H_), (255, 90, 20)).split(), gl)))
+    st = Image.new("L", (W_, H_), 0); st.paste(big.getchannel("A"), (bx, by)); st = st.filter(ImageFilter.MaxFilter(9))
+    can.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", (W_, H_), (70, 10, 0)).split(), st)))
+    can.alpha_composite(big, (bx, by))
+    return np.asarray(can).astype(np.float32)
+@functools.lru_cache(None)
+def tm_intro_sub():
+    return np.asarray(text_layer("עד 31 מעלות במערב הנגב", 46, 800, fill=(255, 255, 255), stroke=5, stroke_fill=(20, 8, 4), pad=0)).astype(np.float32)
 def sc_panel(t):
     la, lo, span, fy = tm_cam(t)
     px, py = TM.proj(lo, la)
     _, y0 = TM.proj(lo, la + span / 2); _, y1 = TM.proj(lo, la - span / 2)
     s = SC_H / (y1 - y0)
-    lv = 0
-    while lv < 4 and s * (2 ** lv) < 0.7: lv += 1
-    src = tm_pyr()[lv]; k = 2 ** lv; sl = s * k
-    A = np.array([[sl, 0, SC_W / 2 - s * px], [0, sl, fy - s * py], [0, 0, 1]], np.float64)
-    img = cv2.warpPerspective(src, HS @ A, (SC_W, SC_H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(6, 18, 40)).astype(np.float32)
+    lvf = min(3.999, max(0.0, math.log2(0.75 / s))) if s < 0.75 else 0.0
+    l0 = int(lvf); fr = lvf - l0
+    def wl(lv):
+        k = 2 ** lv; sl = s * k
+        A = np.array([[sl, 0, SC_W / 2 - s * px], [0, sl, fy - s * py], [0, 0, 1]], np.float64)
+        return cv2.warpPerspective(tm_pyr()[lv], HS @ A, (SC_W, SC_H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(6, 18, 40)).astype(np.float32)
+    img = wl(l0)
+    if fr > 0.02 and l0 < 4: img = img * (1 - fr) + wl(l0 + 1) * fr
     haze, vig = tm_fx()
     img = img * (1 - haze[..., None]) + np.array((40, 70, 110), np.float32) * haze[..., None]
     img *= (1 - vig * 0.55)[..., None]
@@ -163,26 +219,23 @@ def sc_panel(t):
             col = TM.tcol((a + b) / 2)
             cv2.circle(img, (int(x), int(y)), 6, (255, 255, 255), -1, cv2.LINE_AA)
             cv2.circle(img, (int(x), int(y)), 4, col, -1, cv2.LINE_AA)
-    placed = [(0, 0, SC_W, 104), (300, 340, 640, SC_H), (SC_W - 270, SC_H - 84, SC_W, SC_H)]; pins = []
-    for (g0, g1, names) in GROUPS:
-        if not (g0 - 0.01 <= t < g1 + 0.3): continue
-        out = 1 - clamp((t - g1) / 0.3)
+    pins = []
+    for gi, (g0, g1, names) in enumerate(GROUPS):
+        ts, tset, te, _k = KEYS[gi]
+        if not names or not (tset - 0.3 <= t < te + 0.35): continue
+        out = 1 - clamp((t - te) / 0.35)
         big = len(names) <= 2
+        offs = tm_place(gi)
         for j, n in enumerate(names):
-            pin = clamp((t - g0 - 0.5 - 0.14 * j) / 0.4)
+            if n not in offs: continue
+            pin = clamp((t - tset + 0.25 - 0.13 * j) / 0.45)
+            if pin <= 0: continue
             _, cla, clo, a, b = CBY[n]
             x, y = toP(clo, cla)
-            spr = tm_label(n, big); h, w = spr.shape[:2]; hh, ww = h - 28, w - 28
-            best = None
-            for (dx, dy) in ((0, -hh / 2 - 30), (ww / 2 + 22, -12), (-ww / 2 - 22, -12), (ww / 2 + 14, -hh / 2 - 18), (-ww / 2 - 14, -hh / 2 - 18), (0, hh / 2 + 22), (ww / 2 + 14, hh / 2 + 10), (-ww / 2 - 14, hh / 2 + 10), (ww * 1.1 + 24, 0), (-ww * 1.1 - 24, 0)):
-                r = (x + dx - ww / 2, y + dy - hh / 2, x + dx + ww / 2, y + dy + hh / 2)
-                if r[0] < 6 or r[2] > SC_W - 6 or r[1] < 6 or r[3] > SC_H - 6: continue
-                if any(not (r[2] + 4 < q[0] or r[0] - 4 > q[2] or r[3] + 4 < q[1] or r[1] - 4 > q[3]) for q in placed): continue
-                best = (x + dx, y + dy, r); break
-            if best is None: continue
-            placed.append(best[2])
-            if pin <= 0: continue
-            pins.append((x, y, best, spr, TM.tcol((a + b) / 2), ease_out_cubic(pin) * out, (t - g0) * 0.9 + j * 0.27))
+            spr = tm_label(n, big); hh, ww = spr.shape[0] - 28, spr.shape[1] - 28
+            dx, dy = offs[n]
+            best = (x + dx, y + dy, (x + dx - ww / 2, y + dy - hh / 2, x + dx + ww / 2, y + dy + hh / 2))
+            pins.append((x, y, best, spr, TM.tcol((a + b) / 2), ease_out_cubic(pin) * out, (t - tset) * 0.9 + j * 0.27))
     for (x, y, best, spr, col, al, ph) in pins:
         bx, by, r = best
         # leader line from dot to nearest point of card
@@ -195,10 +248,25 @@ def sc_panel(t):
         paste(img, spr, best[0], best[1] - (1 - al) * 14, al)
     m, rim, band = sc_frame()
     img = img * (1 - band[..., None] * 0.92) + np.array([3, 6, 16], np.float32) * band[..., None] * 0.92
-    hp = ease_out_cubic(clamp((t - SC_T0 - 0.15) / 0.5))
+    IE = KEYS[1][0]
+    if t < IE + 0.4:
+        ia = ease_out_cubic(clamp((t - SC_T0 - 0.1) / 0.6)) * (1 - clamp((t - IE + 0.1) / 0.5))
+        dim = 0.45 * ia
+        img = img * (1 - dim) + np.array((20, 6, 2), np.float32) * dim
+        # warm heat glow behind the title
+        yy, xx = np.mgrid[0:SC_H, 0:SC_W].astype(np.float32)
+        gw = np.exp(-(((xx - SC_W / 2) / 360) ** 2 + ((yy - 185) / 130) ** 2)) * ia * 0.55
+        img = img + gw[..., None] * np.array((255, 110, 30), np.float32) * 0.6
+        sc_ = 0.86 + 0.14 * ease_out_back(clamp((t - SC_T0 - 0.1) / 0.7), 1.4) + 0.025 * clamp((t - SC_T0) / 5.5)
+        spr = tm_intro()
+        if abs(sc_ - 1) > 0.002: spr = cv2.resize(spr, (int(spr.shape[1] * sc_), int(spr.shape[0] * sc_)), interpolation=cv2.INTER_LINEAR)
+        paste(img, spr, SC_W / 2, 168, ia)
+        sa = ease_out_cubic(clamp((t - SC_T0 - 0.7) / 0.5)) * (1 - clamp((t - IE + 0.1) / 0.5))
+        paste(img, tm_intro_sub(), SC_W / 2, 296 + (1 - sa) * 14, sa)
+    hp = ease_out_cubic(clamp((t - KEYS[1][0] - 0.1) / 0.5))
     paste(img, tm_header(), SC_W / 2 + (1 - hp) * 60, 56, hp)
-    # one light sweep across the header at intro
-    sw = (t - SC_T0 - 0.6) / 0.9
+    # one light sweep across the header when it lands
+    sw = (t - KEYS[1][0] - 0.5) / 0.9
     if 0 < sw < 1:
         xx = np.arange(SC_W, dtype=np.float32); cxs = -200 + sw * (SC_W + 400)
         band_ = np.exp(-((xx - cxs) / 60) ** 2)[None, :, None] * 0.35

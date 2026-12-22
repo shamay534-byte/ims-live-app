@@ -45,9 +45,10 @@ def build():
     for rg in rings(os.path.join(RD, "ne_c/ne_10m_admin_0_countries.shp"), {10, 11}): dm.polygon(rg, fill=255)
     for rg in rings(os.path.join(RD, "ne_c/ne_10m_admin_0_countries.shp"), {19}): dm.polygon(rg, fill=128)
     m = np.asarray(m).copy()
-    gx0, gy1 = proj(35.6, 32.62); gx1, gy0 = proj(35.92, 33.36)
-    sy = (m == 128); box = np.zeros_like(sy); box[int(gy0):int(gy1), int(gx0):int(gx1)] = True
-    isr = ((m == 255) | (sy & box)).astype(np.float32) * lm
+    GOLAN = [(35.60, 32.66), (35.70, 32.68), (35.78, 32.72), (35.84, 32.80), (35.87, 32.88), (35.89, 32.96), (35.87, 33.04),
+             (35.86, 33.12), (35.88, 33.19), (35.85, 33.27), (35.81, 33.33), (35.74, 33.35), (35.62, 33.27), (35.55, 33.0), (35.56, 32.70)]
+    gm = Image.new("L", (W, H), 0); ImageDraw.Draw(gm).polygon([proj(x, y) for x, y in GOLAN], fill=255)
+    isr = ((m == 255) | ((np.asarray(gm) > 0) & (m != 0) | (np.asarray(gm) > 0))).astype(np.float32) * lm
     isr = cv2.GaussianBlur(isr, (0, 0), 3)
     # hillshade (multi-directional) — ~111 m per px, exaggerate
     Ez = cv2.GaussianBlur(np.maximum(E, -50), (0, 0), 1.0)
