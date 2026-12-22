@@ -2,9 +2,9 @@
 import numpy as np, shapefile, math, cv2, os
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__)); RD = os.path.join(HERE, "radar")
-LAT0, LAT1, LON0, LON1 = 29.35, 33.55, 33.9, 36.25
+LAT0, LAT1, LON0, LON1 = 28.6, 34.6, 30.8, 39.2
 def my(lat): return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
-H = 4200; W = int(round(H * math.radians(LON1 - LON0) / (my(LAT1) - my(LAT0))))
+H = 5600; W = int(round(H * math.radians(LON1 - LON0) / (my(LAT1) - my(LAT0))))
 def proj(lon, lat):
     return (lon - LON0) / (LON1 - LON0) * W, (my(LAT1) - my(lat)) / (my(LAT1) - my(LAT0)) * H
 CITIES = [("צאלים", 31.208, 34.531, 30, 31), ("רביבים", 31.045, 34.722, 29, 28), ("אופקים", 31.314, 34.620, 28, 28),
