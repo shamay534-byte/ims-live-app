@@ -479,20 +479,49 @@ def cam_toP(t):
     def toP(lon, lat):
         x, y = TM.proj(lon, lat); return hs_pt(SC_W / 2 + s * (x - px), fy + s * (y - py))
     return toP
+HEADB = (300, 335, 640, SC_H)
 @functools.lru_cache(None)
 def tm_place(gi):
     g0, g1, names = GROUPS[gi]; ts, tset, te, _k = KEYS[gi]
     toP = cam_toP(tset + 0.3)
-    placed = [(0, 0, SC_W, 104), (300, 340, 640, SC_H), (SC_W - 270, SC_H - 84, SC_W, SC_H)]
     big = len(names) <= 2; offs = {}
+    P = {}
     for n in names:
         _, cla, clo, a, b = CBY[n]; x, y = toP(clo, cla)
-        spr = tm_label(n, big); hh, ww = spr.shape[0] - 28, spr.shape[1] - 28
-        for (dx, dy) in ((0, -hh / 2 - 30), (ww / 2 + 22, -12), (-ww / 2 - 22, -12), (ww / 2 + 14, -hh / 2 - 18), (-ww / 2 - 14, -hh / 2 - 18), (0, hh / 2 + 22), (ww / 2 + 14, hh / 2 + 10), (-ww / 2 - 14, hh / 2 + 10), (ww * 1.1 + 24, 0), (-ww * 1.1 - 24, 0)):
-            r = (x + dx - ww / 2, y + dy - hh / 2, x + dx + ww / 2, y + dy + hh / 2)
-            if r[0] < 6 or r[2] > SC_W - 6 or r[1] < 6 or r[3] > SC_H - 6: continue
-            if any(not (r[2] + 4 < q[0] or r[0] - 4 > q[2] or r[3] + 4 < q[1] or r[1] - 4 > q[3]) for q in placed): continue
-            placed.append(r); offs[n] = (dx, dy); break
+        spr = tm_label(n, big); P[n] = (x, y, spr.shape[1] - 28, spr.shape[0] - 28, clo)
+    if not P: return offs
+    lons = sorted(v[4] for v in P.values()); mid = lons[len(lons) // 2]
+    def rect(n, side, cy):
+        x, y, ww, hh, _ = P[n]; cx = x - ww / 2 - 24 if side < 0 else x + ww / 2 + 24
+        if cy + hh / 2 > HEADB[1]:
+            if side < 0: cx = min(cx, HEADB[0] - ww / 2 - 8)
+            else: cx = max(cx, HEADB[2] + ww / 2 + 8)
+        cx = min(max(cx, ww / 2 + 8), SC_W - ww / 2 - 8)
+        return (cx - ww / 2, cy - hh / 2, cx + ww / 2, cy + hh / 2), cx
+    def bad(r):
+        if r[0] < 6 or r[2] > SC_W - 6: return True
+        return not (r[2] < HEADB[0] or r[0] > HEADB[2] or r[3] < HEADB[1])
+    side = {}
+    for n, (x, y, ww, hh, lo) in P.items():
+        s0 = -1 if (lo < mid or (lo == mid and x < SC_W / 2)) else 1
+        if bad(rect(n, s0, y)[0]) and not bad(rect(n, -s0, y)[0]): s0 = -s0
+        side[n] = s0
+    for s0 in (-1, 1):
+        L = sorted([n for n in P if side[n] == s0], key=lambda n: P[n][1])
+        ys = [P[n][1] for n in L]; hs = [P[n][3] for n in L]
+        for _ in range(60):
+            moved = False
+            for i in range(len(L) - 1):
+                need = (hs[i] + hs[i + 1]) / 2 + 8
+                if ys[i + 1] - ys[i] < need:
+                    d = (need - (ys[i + 1] - ys[i])) / 2; ys[i] -= d; ys[i + 1] += d; moved = True
+            for i in range(len(L)):
+                lo_, hi_ = 104 + hs[i] / 2 + 4, SC_H - hs[i] / 2 - 6
+                ys[i] = min(max(ys[i], lo_), hi_)
+            if not moved: break
+        for i, n in enumerate(L):
+            r, cx = rect(n, s0, ys[i])
+            offs[n] = (cx - P[n][0], ys[i] - P[n][1])
     return offs
 @functools.lru_cache(None)
 def tm_intro():
