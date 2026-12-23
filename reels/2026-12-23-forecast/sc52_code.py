@@ -17,7 +17,7 @@ GROUPS = [  # t0, t1, city names
 GDAY = ["thu", "thu", "thu", "thu", "thu", "thu", "fri", "fri"]
 GCUT = {6}
 GWIND = {5}
-BANNER = {0: ("חמישי ושישי", "שרב קל", "עד 31 מעלות בצפון הנגב"),
+BANNER = {0: ("חמישי, 24.12", "שרב קל מחר", "עד 31 מעלות בצפון הנגב"),
           4: ("מחר בלילה", "לילה חמים", "עד 20 מעלות בשפלה")}
 GCAM = {0: (31.25, 34.95, 3.3, 300), 4: (31.85, 34.85, 1.1, 300)}
 DAYHDR = {"thu": "חמישי 24.12", "fri": "שישי 25.12"}
@@ -224,6 +224,8 @@ def tm_intro(gi):
     dt.polygon([(tx0 + 16, ty0), (tx0 + tw, ty0), (tx0 + tw - 3, ty0 + 9), (tx0 + 13, ty0 + 9)], fill=(255, 92, 84, 255))
     can.alpha_composite(T); can.alpha_composite(tag, (tx0 + (tw - tag.size[0]) // 2, ty0 + (th - tag.size[1]) // 2 - 1))
     big = text_layer(BIG, 150, 800, fill=(255, 230, 120), gradient=((255, 240, 150), (255, 90, 30)), pad=0)
+    if big.size[0] > W_ - 20:
+        k_ = (W_ - 20) / big.size[0]; big = big.resize((int(big.size[0] * k_), int(big.size[1] * k_)), Image.LANCZOS)
     bx = (W_ - big.size[0]) // 2; by = th + 4
     gl = Image.new("L", (W_, H_), 0); gl.paste(big.getchannel("A"), (bx, by)); gl = gl.filter(ImageFilter.GaussianBlur(18)).point(lambda v: v * 0.8)
     can.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", (W_, H_), (255, 90, 20)).split(), gl)))
