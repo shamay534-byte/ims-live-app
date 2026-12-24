@@ -825,7 +825,7 @@ def title_img():
     l1 = fit(l1, 1000)
     l2 = fit(TS3.styled("מתי חוזר הגשם?!", 72, fill=(150, 222, 255), stroke=8), 920)
     a = TS3.stack([l0, l1, l2], [-26, -44])
-    sc = min(1.0, 1000 / a.shape[1], 246 / a.shape[0])
+    sc = min(1.0, 1000 / a.shape[1], 240 / a.shape[0])
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
     return a, 260 + a.shape[0] / 2, 0, 0
 
