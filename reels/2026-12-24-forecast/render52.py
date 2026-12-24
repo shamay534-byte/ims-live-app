@@ -808,26 +808,34 @@ def title_img():
     import title_sketches3 as TS3
     def fit(x, w):
         k = min(1.0, w / x.shape[1]); return cv2.resize(x, (int(x.shape[1] * k), int(x.shape[0] * k)), interpolation=cv2.INTER_AREA)
-    l0 = TS3.styled("חמישי, 24.12", 54, stroke=6)
-    def _hcat(parts, gap):
-        H = max(p.shape[0] for p in parts); Wt = sum(p.shape[1] for p in parts) + gap * (len(parts) - 1)
-        can = np.zeros((H, Wt, 4), np.float32); x = 0
-        for p in parts:
-            dy = H - p.shape[0] - int((H - p.shape[0]) * 0.2)
-            sub = can[dy:dy + p.shape[0], x:x + p.shape[1]]
-            al = p[..., 3:4] / 255.0
-            sub[..., :3] = p[..., :3] * al + sub[..., :3] * (1 - al)
-            sub[..., 3:4] = np.maximum(sub[..., 3:4], p[..., 3:4])
-            x += p.shape[1] + gap
+    l0 = TS3.styled("חמישי, 24.12", 62, stroke=6)
+    def _bb(x):
+        ys, xs = np.where(x[..., 3] > 150); return xs.min(), ys.min(), xs.max(), ys.max()
+    def _compose(items):
+        x0 = min(o[1] for o in items); y0 = min(o[2] for o in items)
+        x1 = max(o[1] + o[0].shape[1] for o in items); y1 = max(o[2] + o[0].shape[0] for o in items)
+        can = np.zeros((int(y1 - y0) + 1, int(x1 - x0) + 1, 4), np.float32)
+        for (p, ox, oy) in items:
+            X, Y = int(ox - x0), int(oy - y0); sub = can[Y:Y + p.shape[0], X:X + p.shape[1]]; al = p[..., 3:4] / 255.0
+            sub[..., :3] = p[..., :3] * al + sub[..., :3] * (1 - al); sub[..., 3:4] = sub[..., 3:4] + (255 - sub[..., 3:4]) * al
         return can
+    def _hcat(parts, gap):
+        items = []; xr = 0
+        for p in parts:
+            bx0, by0, bx1, by1 = _bb(p); items.append((p, xr - bx0, -by1)); xr += (bx1 - bx0) + gap
+        return _compose(items)
+    def _vstack(rows, gaps):
+        items = []; y = 0; W_ = max(_bb(r)[2] - _bb(r)[0] for r in rows)
+        for r, g in zip(rows, list(gaps) + [0]):
+            bx0, by0, bx1, by1 = _bb(r); items.append((r, (W_ - (bx1 - bx0)) / 2 - bx0, y - by0)); y += (by1 - by0) + g
+        return _compose(items)
     O_ = (255, 190, 40)
-    l1 = _hcat([TS3.styled("מעלות", 160, fill=O_, stroke=15), TS3.styled("30", 230, fill=O_, stroke=19), TS3.styled("כמעט", 160, fill=O_, stroke=15)], -10)
-    l1 = fit(l1, 1000)
-    l2 = fit(TS3.styled("מתי חוזר הגשם?!", 72, fill=(150, 222, 255), stroke=8), 920)
-    a = TS3.stack([l0, l1, l2], [-26, -44])
-    sc = min(1.0, 1000 / a.shape[1], 240 / a.shape[0])
+    l1 = _hcat([TS3.styled("מעלות", 160, fill=O_, stroke=15), TS3.styled("30", 230, fill=O_, stroke=19), TS3.styled("כמעט", 160, fill=O_, stroke=15)], 22)
+    l2 = TS3.styled("מתי חוזר הגשם?!", 104, fill=(150, 222, 255), stroke=11)
+    a = _vstack([l0, l1, l2], [20, 30])
+    sc = min(1.0, 884 / a.shape[1], 256 / a.shape[0])
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
-    return a, 260 + a.shape[0] / 2, 0, 0
+    return a, 250 + a.shape[0] / 2, 0, 0
 
 @functools.lru_cache(None)
 def title_icon(name, size):
