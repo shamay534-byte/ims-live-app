@@ -47,7 +47,7 @@ jobs:
           mkdir live
           cp public/tal/radar.json public/tal/data.json live/
           if git fetch -q --depth 1 origin site-data; then
-            for f in radar.json data.json obs.json tal.json; do git show "FETCH_HEAD:$f" > "live/$f.new" && mv "live/$f.new" "live/$f"; done
+            for f in radar.json data.json obs.json obs-h.json tal.json; do git show "FETCH_HEAD:$f" > "live/$f.new" && mv "live/$f.new" "live/$f"; done
             rm -f live/*.new
           fi
           cd live

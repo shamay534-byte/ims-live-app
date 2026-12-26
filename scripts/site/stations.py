@@ -1,4 +1,5 @@
-"""All the weather stations of the Israel Meteorological Service, one record each: stations.py OUT_DIR -> obs.json
+"""All the weather stations of the Israel Meteorological Service, one record each: stations.py OUT_DIR -> obs.json,
+and obs-h.json with the last 24 hours
 
 Two public files are joined: the last hour in steps of 10 minutes (imslasthour.xml, about 80 stations), and the hourly
 file (observ.xml, about 100 stations: airports and rain gauges too, dew point, sea-level pressure, rain over 6, 12 and 24 hours).
@@ -50,6 +51,39 @@ def ten(x):
             if len(last)==6 and all('r10' in d for d in rain):v['r1']=round(sum(d['r10'] for d in rain),1)
             out[n]=(t,v);break
     return out
+def past(hx,mx,S,now,f):
+    """the last 24 hours -> obs-h.json {t: [times], n: [stations], v: {variable: ["value,,value" for every time]}}. Hours come from the hourly file; the
+    steps of 10 minutes are collected from refresh to refresh"""
+    T={};lim=(now-timedelta(hours=24)).isoformat()[:16]
+    try:
+        o=json.load(open(f))
+        for k,R in o['v'].items():
+            for t,r in zip(o['t'],R):
+                for n,v in zip(o['n'],r.split(',')) if r else ():
+                    if v:T.setdefault(t,{}).setdefault(n,{})[k]=float(v)
+    except Exception as e:print('no earlier stations file,',type(e).__name__)
+    for o in blocks(hx) if hx else ():
+        n=tag(o,'StationName').upper()
+        if n not in S:continue
+        t=datetime.strptime(tag(o,'DateTime'),'%Y-%m-%d %H:%M').replace(tzinfo=timezone.utc).astimezone(IL).strftime('%Y-%m-%dT%H:%M');v={}
+        for k,q in re.findall(r'<ParameterShortName>(\w+)</ParameterShortName>\s*<ParameterValue>([^<]+)</ParameterValue>',o):
+            if k in HOUR:put(v,HOUR[k][0],q,HOUR[k][1])
+        d=T.setdefault(t,{}).setdefault(S[n]['n'],{})
+        for k,x in v.items():d.setdefault(k,x)
+    for o in blocks(mx):
+        n=tag(o,'stn_name');n=SAME.get(n,n);t=tag(o,'time_obs')[:16]
+        if n not in S or t[-1]!='0':continue
+        v={}
+        for k,(x,g) in TEN.items():put(v,x,tag(o,k),g)
+        T.setdefault(t,{}).setdefault(S[n]['n'],{}).update(v)
+    for t in list(T): # rain of an hour, wherever all its six steps are known
+        B=[T.get((datetime.fromisoformat(t)-timedelta(minutes=10*i)).isoformat()[:16],{}) for i in range(6)]
+        for n,d in T[t].items():
+            r=[b.get(n,{}).get('r10') for b in B]
+            if None not in r:d['r1']=round(sum(r),1)
+    top=now.isoformat()[:16];ts=sorted(t for t in T if lim<=t<=top);ns=[s['n'] for s in S.values()];ks=sorted({k for t in ts for d in T[t].values() for k in d})
+    w=lambda v:'' if v is None else str(int(v)) if v==int(v) else str(v);row=lambda t,k:','.join(w(T[t].get(n,{}).get(k)) for n in ns)
+    json.dump({'t':ts,'n':ns,'v':{k:[r if r.strip(',') else '' for r in(row(t,k) for t in ts)] for k in ks}},open(f,'w'),ensure_ascii=False,separators=(',',':'));return len(ts)
 def join(H,M,now):
     """hourly records H, with the 10-minute values on top"""
     out=[]
@@ -66,15 +100,17 @@ def join(H,M,now):
         if datetime.fromisoformat(t)>now-timedelta(hours=3):out.append({'n':s['n'],'c':s['c'],'h':s['h'],'t':t,'v':v})
     return out
 def main(out):
-    f=f'{out}/obs.json';old={};cache=f'{out}/../obs-hour.json';now=datetime.now(IL).replace(tzinfo=None);H=None
+    f=f'{out}/obs.json';old={};cache=f'{out}/../obs-hour.json';now=datetime.now(IL).replace(tzinfo=None);H=None;hx=''
     try:H=json.load(open(cache))
     except Exception:pass
     # the hourly file is big (3 MB) and comes out about 25 minutes after the hour: ask for it only when a new one is due
     if not H or now-datetime.fromisoformat(max(s['t'] for s in H.values()))>timedelta(minutes=84):
-        try:H=hourly(get('observ.xml'));json.dump(H,open(cache,'w'),ensure_ascii=False)
+        try:hx=get('observ.xml');H=hourly(hx);json.dump(H,open(cache,'w'),ensure_ascii=False)
         except Exception as e:
             print('hourly stations not refreshed,',type(e).__name__)
             if not H:raise
-    S=join(H,ten(get('imslasthour.xml')),now);assert len(S)>40
+    mx=get('imslasthour.xml');S=join(H,ten(mx),now);assert len(S)>40
     json.dump({'t':max(s['t'] for s in S),'h':max(s['t'] for s in H.values()),'s':S},open(f,'w'),ensure_ascii=False,separators=(',',':'));print(len(S),'stations',max(s['t'] for s in S))
+    try:print(past(hx,mx,H,now,f'{out}/obs-h.json'),'times back')
+    except Exception as e:print('past stations not refreshed,',type(e).__name__)
 if __name__=='__main__':main(sys.argv[1])
