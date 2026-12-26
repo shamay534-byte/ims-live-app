@@ -47,7 +47,7 @@ jobs:
           mkdir live
           cp public/tal/radar.json public/tal/data.json live/
           if git fetch -q --depth 1 origin site-data; then
-            for f in radar.json data.json; do git show "FETCH_HEAD:$f" > "live/$f.new" && mv "live/$f.new" "live/$f"; done
+            for f in radar.json data.json obs.json tal.json; do git show "FETCH_HEAD:$f" > "live/$f.new" && mv "live/$f.new" "live/$f"; done
             rm -f live/*.new
           fi
           cd live
@@ -60,6 +60,8 @@ jobs:
           end=$(( $(date +%s) + 330 * 60 )); last=''
           while [ "$(date +%s)" -lt "$end" ]; do
             if timeout 300 python scripts/site/live.py live; then
+              timeout 100 python scripts/site/stations.py live || echo "::warning::stations not refreshed"
+              timeout 60 python scripts/site/my_forecast.py live || true
               if timeout 120 python scripts/site/mail_alerts.py live "$RUNNER_TEMP/alerts.state" $TEST; then TEST=''; fi
               now=$(cat live/*.json | sha256sum)
               if [ "$now" != "$last" ]; then
