@@ -8,19 +8,49 @@ from zoneinfo import ZoneInfo
 from mkmaps import MAN,raw,OUT
 IL=ZoneInfo('Asia/Jerusalem')
 P={'חרמון':(35.78,33.31),'טבריה':(35.54,32.79),'חיפה':(34.99,32.79),'תל אביב':(34.78,32.08),'ירושלים':(35.21,31.78),'אשדוד':(34.65,31.80),'ים המלח':(35.36,31.20),'באר שבע':(34.79,31.25),'מצפה רמון':(34.80,30.61),'אילת':(34.95,29.55),'צפת':(35.50,32.96)}
+def layers(k):
+    """clouds low, middle and high (0..1) at every step, from the humidity at the pressure levels; None where the run has no levels"""
+    F=MAN[k]['fields'];o=[]
+    if any(f'r_{l}' not in F for l in(925,850,700,500,300,250)):return None
+    for A,t0,w in(((925,850),82,16),((700,500),70,25),((300,250),78,20)):
+        B=[]
+        for l in A:
+            r=raw(k,f'r_{l}')
+            if k=='c' and f't_{l}' in F: # COSMO counts humidity over water; in cold air clouds are ice, as ECMWF counts it
+                t=raw(k,f't_{l}');ew=np.exp(17.67*t/(t+243.5));ei=np.exp(22.46*t/(t+272.62));a=np.clip((t+23)/23,0,1)**2;r=r*ew/(a*ew+(1-a)*ei)
+            B.append(np.nan_to_num(r))
+        o.append(np.clip((np.maximum(*B)-t0)/w,0,1))
+    return o
+def split(c,L):
+    """the cloud cover c (%) shared between the three layers as the humidity shows, so that together they cover just that much"""
+    c=min(1,max(0,c/100));t=1-np.prod([1-x for x in L])
+    return [round(100*min(1,x*c/t)) for x in L] if t>.03 else [round(100*c),0,0]
 def series(k):
-    """-> {hour since 1970: [[temperature], [cloud %], [rain mm in the hour], [gust km/h]]}, places in the order of P"""
-    m=MAN[k];g=m['grid'];A=[raw(k,n) for n in('t2m','tcc','tp','gust')];r0=int(datetime.strptime(m['run'],'%Y-%m-%dT%H:%MZ').replace(tzinfo=timezone.utc).timestamp())//3600;o={}
+    """-> {hour since 1970: [[temperature], [cloud %], [rain mm in the hour], [gust km/h], and where the run has them [low], [middle], [high cloud %]]}, places in the order of P"""
+    m=MAN[k];g=m['grid'];A=[raw(k,n) for n in('t2m','tcc','tp','gust')];r0=int(datetime.strptime(m['run'],'%Y-%m-%dT%H:%MZ').replace(tzinfo=timezone.utc).timestamp())//3600;o={};Y=layers(k)
     for i,h in enumerate(m['steps']):
         v=[[],[],[],[]]
         for lo,la in P.values():
             x=round((lo-g['lon0'])/g['dlon']);y=round((la-g['lat0'])/g['dlat']);a=np.s_[i,max(0,y-3):y+4,max(0,x-3):x+4] # about 15 km across
             v[0].append(round(float(A[0][i,y,x]),1));v[1].append(round(float(A[1][a].mean())));v[2].append(round(float(A[2][a].mean()),2) if h else 0);v[3].append(round(float(A[3][i,y,x])*3.6) if math.isfinite(A[3][i,y,x]) else 0)
+            if Y:
+                if len(v)<5:v+=[[],[],[]]
+                for q,x1 in enumerate(split(v[1][-1],[float(f[a].mean()) for f in Y])):v[4+q].append(x1)
         if all(math.isfinite(q) for w in v for q in w):o[str(r0+h)]=v
     return o
 def sun(d,lo,la):
     """sunrise and sunset, UTC hours of the day"""
     n=d.timetuple().tm_yday;s=-23.44*math.cos(math.radians(360/365*(n+10)));w=math.degrees(math.acos(-math.tan(math.radians(la))*math.tan(math.radians(s))));b=math.radians(360/365*(n-81));e=9.87*math.sin(2*b)-7.53*math.cos(b)-1.5*math.sin(b);noon=12-lo/15-e/60;return noon-w/15,noon+w/15
+def sky(S,E,d):
+    """low, middle and high cloud (%) in daylight of day d for every place: the mean of COSMO and ECMWF (ICON comes without levels)"""
+    o={}
+    for j,(n,(lo,la)) in enumerate(P.items()):
+        a,b=sun(d,lo,la);z=int(datetime(d.year,d.month,d.day,tzinfo=timezone.utc).timestamp())//3600;v=[]
+        for Q in(S.get('c',{}),E):
+            H=[Q[str(z+h)] for h in range(24) if a<=h<=b and len(Q.get(str(z+h),[]))>6]
+            if len(H)>4:v.append([np.mean([q[4+i][j] for q in H]) for i in range(3)])
+        if v:o[n]=[round(float(x)) for x in np.mean(v,0)]
+    return o
 def days(S):
     out={};t=lambda h:datetime.fromtimestamp(int(h)*3600,IL);D=sorted({t(h).date() for k in'ic' for h in S[k]})
     for d in D:
@@ -36,13 +66,14 @@ def days(S):
     return out
 def late():
     """ECMWF hour by hour: [[temperature], [cloud], [rain], [gust]] as in series; between its steps the values run in a straight line and the rain is shared out"""
-    m=MAN['e'];g=m['grid'];st=m['steps'];r0=int(datetime.strptime(m['run'],'%Y-%m-%dT%H:%MZ').replace(tzinfo=timezone.utc).timestamp())//3600;n=[i for i,h in enumerate(st) if h<=216];A=[raw('e',k) for k in('t2m','tcc','tp','gust')];o={};V=[]
+    m=MAN['e'];g=m['grid'];st=m['steps'];r0=int(datetime.strptime(m['run'],'%Y-%m-%dT%H:%MZ').replace(tzinfo=timezone.utc).timestamp())//3600;n=[i for i,h in enumerate(st) if h<=216];A=[raw('e',k) for k in('t2m','tcc','tp','gust')]+(layers('e') or []);o={};V=[]
     for q,(lo,la) in enumerate(P.values()):
-        x=round((lo-g['lon0'])/g['dlon']);y=round((la-g['lat0'])/g['dlat']);V.append([[float(np.nan_to_num(f[i,y-1:y+2,x-1:x+2].mean() if j in(1,2) else f[i,y,x])) for i in n] for j,f in enumerate(A)])
+        x=round((lo-g['lon0'])/g['dlon']);y=round((la-g['lat0'])/g['dlat']);V.append([[float(np.nan_to_num(f[i,y-1:y+2,x-1:x+2].mean() if j not in(0,3) else f[i,y,x])) for i in n] for j,f in enumerate(A)])
     for i in range(1,len(n)):
         a,b=st[n[i-1]],st[n[i]]
         for h in range(a+(i>1),b+1):
             f=(h-a)/(b-a);mix=lambda j,k=1:[round((v[j][i-1]*(1-f)+v[j][i]*f)*k,1) for v in V];o[str(r0+h)]=[mix(0),mix(1),[round(max(0,v[2][i])/(b-a),2) for v in V],mix(3,3.6)]
+            if len(A)>4:q=list(zip(*[split(c,[v[j][i-1]*(1-f)+v[j][i]*f for j in(4,5,6)]) for c,v in zip(o[str(r0+h)][1],V)]));o[str(r0+h)]+=[list(x) for x in q]
     return o
 def hours(S,E):
     """-> {date: {place: [[temperature], [cloud], [rain mm], [gust]] of the 24 hours}}: the mean of ICON and COSMO, else ECMWF"""
@@ -68,5 +99,7 @@ if __name__=='__main__':
     for d,c in H.items(): # the later days: rain, clouds, gusts and snow of ECMWF; the page keeps the service's temperatures there
         if d in o:continue
         far.append(d);o[d]={n:[max(t),min(t),round(sum(cl[7:17])/10),round(sum(mm[6:23]),1),max(gu[6:19]),round(sum(m for m,q in zip(mm[6:23],t[6:23]) if q<=1),1)] for n,(t,cl,mm,gu) in c.items()}
+    for d,c in o.items(): # how high the clouds are: a seventh value, [low, middle, high]
+        for n,l in sky(S,E,datetime.strptime(d,'%Y-%m-%d').date()).items():c[n].append(l)
     json.dump(S,open(f'{OUT}/fc-h.json','w'),separators=(',',':'));json.dump({'run':{k:MAN[k]['run'] for k in'ic'},'d':o,'e':far,'h':H},open(f'{OUT}/fc.json','w'),ensure_ascii=False,separators=(',',':'))
     print('forecast from the models:',*o,'| ECMWF:',*far,'|',os.path.getsize(f'{OUT}/fc.json')//1024,'KB |',os.path.getsize(f'{OUT}/fc-h.json')//1024,'KB')
