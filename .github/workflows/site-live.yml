@@ -1,0 +1,63 @@
+name: Personal site live data
+
+# Refreshes the forecast, station readings, rain radar and rain outlook of public/tal every 3 minutes
+# and keeps them as the single commit of the site-data branch, which the page reads directly.
+# Each run lasts about 5.5 h and then starts the next one; the hourly schedule revives it if it dies.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/site-live.yml', 'scripts/site/**', 'scripts/site_live.py']
+  schedule:
+    - cron: '41 * * * *'
+
+concurrency:
+  group: site-live
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/site/requirements.txt
+      - name: Refresh and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -u
+          mkdir live
+          if git fetch -q --depth 1 origin site-data; then
+            git show FETCH_HEAD:radar.json > live/radar.json || cp public/tal/radar.json live/radar.json
+          else
+            cp public/tal/radar.json live/radar.json
+          fi
+          cd live
+          git init -q -b site-data
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/$REPO.git"
+          cd ..
+          end=$(( $(date +%s) + 330 * 60 )); last=''
+          while [ "$(date +%s)" -lt "$end" ]; do
+            if timeout 170 python scripts/site/live.py live; then
+              now=$(cat live/*.json | sha256sum)
+              if [ "$now" != "$last" ]; then
+                ( cd live && git add -A && { git commit -q --amend -m "Live data" 2>/dev/null || git commit -q -m "Live data"; } && git push -q -f origin site-data ) && last=$now
+              fi
+            else
+              echo "::warning::refresh failed, trying again"
+            fi
+            sleep 150
+          done
+          gh workflow run site-live.yml -R "$REPO" --ref main || echo "::warning::relaunch failed; the hourly schedule will start it"

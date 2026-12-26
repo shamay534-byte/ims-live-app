@@ -118,6 +118,14 @@ jobs:
         if: steps.decide.outputs.proceed == 'true'
         run: rm -rf public/data/ecmwf/.wip
 
+      # Personal site (public/tal): pack the model runs into its map files. Never blocks the app.
+      - name: Maps for the personal site
+        if: steps.decide.outputs.proceed == 'true'
+        continue-on-error: true
+        run: |
+          pip install -r scripts/site/requirements.txt
+          timeout 600 python scripts/site/mkmaps.py
+
       - uses: actions/setup-node@v4
         if: steps.decide.outputs.proceed == 'true'
         with:

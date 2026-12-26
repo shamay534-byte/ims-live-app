@@ -4,6 +4,8 @@ out/
 next-env.d.ts
 *.tsbuildinfo
 public/data/
+public/tal/m-*.webp
+public/tal/maps.json
 __pycache__/
 
 .env
