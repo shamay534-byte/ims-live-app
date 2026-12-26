@@ -9,3 +9,5 @@ public/tal/maps.json
 __pycache__/
 
 .env
+public/tal/f/
+public/tal/spots-h.npz
