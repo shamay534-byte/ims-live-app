@@ -915,14 +915,14 @@ $('#sbx').addEventListener('click',e=>{if(e.target.closest('button,#sd,.panel')|
 obsView(false);
 
 /* ---------- a map as a picture: 2160 x 2700, with the credit ---------- */
-const logo=new Image,face=new Image;logo.src='ims.webp?v=c4015329';face.src='face.webp?v=1f4f5a72';
+const logo=new Image,skyP=new Image,meP=new Image;logo.src='ims.webp?v=c4015329'; // the two pictures of the credit are fetched with the first picture made
 function shot(f){ // draws one of the maps at the picture's own size, and puts the screen back as it was
   const K=4.5,w=438,h=396,D0=D,p0=phone,out=document.createElement('canvas');out.width=w*K;out.height=h*K;const x=out.getContext('2d');EX={w,h};D=K;phone=true;
   try{for(const c of f(out.width,out.height))x.drawImage(c,0,0)}finally{EX=null;D=D0;phone=p0}return out}
 const fit=(L,W,H)=>L.forEach(c=>{c.width=W;c.height=H});
 const PICS={
   m(){const pin=M.pin,L=[mg,mp.canvas,mt.canvas],A=M.ax;M.pin=null;M.view=M.g.slice();M.pos=Math.round(M.pos);let im;try{im=shot((W,H)=>{fit(L,W,H);M.key=M.vk='';M.near.a=M.near.n?1:0;maps(0);return L})}finally{M.pin=pin;sizeM()}
-    const t=isrAt(A.t[M.pos]),d=new Date(t.slice(0,10)+'T12:00').getDay(),r=M.meta[M.mo].run;return{im,t:LAY[M.k].n,h:t.slice(11,16),d:[d==6?'שבת':'יום '+DAY[d],`${+t.slice(8,10)}.${+t.slice(5,7)}`],sub:`${MOD[M.mo]} · הרצת ${r.slice(11,13)}Z, ${+r.slice(8,10)}.${+r.slice(5,7)}`,lg:M.lg,src:M.mo=='e'?'ECMWF':'',f:[M.k,MOD[M.mo],t.slice(0,13)]}},
+    const t=isrAt(A.t[M.pos]),d=new Date(t.slice(0,10)+'T12:00').getDay(),r=M.meta[M.mo].run;return{im,t:LAY[M.k].n,h:t.slice(11,16),d:[d==6?'שבת':'יום '+DAY[d],`${+t.slice(8,10)}.${+t.slice(5,7)}`],sub:`${MOD[M.mo]} · הרצת ${r.slice(11,13)}Z\u200f · \u200f${+r.slice(8,10)}.${+r.slice(5,7)}`,lg:M.lg,src:M.mo=='e'?'ECMWF':'',f:[M.k,MOD[M.mo],t.slice(0,13)]}},
   r(){const L=[cg,$('#gt')],pl=R.play;R.play=false;R.pos=Math.round(R.pos);zoom=R.goal.slice();let im;try{im=shot((W,H)=>{fit(L,W,H);lab='';radar(1);return L})}finally{R.play=pl;sizeR()}
     const t=R.t[R.pos];return{im,t:'מכ״ם גשם',h:hm(t),d:[wd(t)=='שבת'?'שבת':'יום '+wd(t),`${+t.slice(6,8)}.${+t.slice(4,6)}`],sub:'עוצמת הגשם',lg:{lab:'מ״מ לשעה',col:BAND.map(b=>b[0]),step:1,tick:BAND.map((b,i)=>[(i+.5)/BAND.length,b[1].split(' ')[0]])},src:'',f:['radar',t]}},
   s(){const L=[sgc.canvas,sx2.canvas],sel=O.sel;O.sel=null;O.view=O.g.slice();let im;try{im=shot((W,H)=>{fit(L,W,H);O.key='';obs(0);return L})}finally{O.sel=sel;sizeS()}
@@ -936,16 +936,17 @@ function poster(o){const K=4.5,W=480,H=600,cv=document.createElement('canvas');c
     let e=-99;for(const[p,t]of o.lg.tick){c.font=R7(10.5);const m=c.measureText(t).width;if(x+w*p-m/2<e+5||p*w<m/2+2||w-p*w<m/2+2)continue;say(String(t),x+w*p,98.8,R7(10.5),'#fff','center',2.4,'ltr');e=x+w*p+m/2}}
   const mx=21,my0=117,mw=438,mh=396;c.beginPath();c.roundRect(mx-7,my0-7,mw+14,mh+14,29);c.fillStyle='#14141E';c.fill();c.beginPath();c.roundRect(mx-5,my0-5,mw+10,mh+10,27);c.fillStyle='#fff';c.fill();c.save();c.beginPath();c.roundRect(mx,my0,mw,mh,22);c.clip();c.drawImage(o.im,mx,my0,mw,mh);c.restore();
   // the credit: the portrait steps out of a sun, the name beside it. And where the data comes from
-  {const R0=25,cx=W-16-R0,cy=561;c.font=K7(38);const nw=c.measureText('טל שמאי').width,x0=cx-R0-nw-20,g=c.createLinearGradient(x0,0,cx,0);g.addColorStop(0,'#0B2A6B');g.addColorStop(1,'#1577FF');
-    c.beginPath();c.roundRect(x0,cy-17,cx-x0+10,36,18);c.fillStyle=g;c.fill();c.strokeStyle='#fff';c.lineWidth=2.4;c.stroke();
-    c.fillStyle='#FFC91F';c.beginPath();for(let i=0;i<32;i++){const a=i*Math.PI/16,q=i%2?R0+.5:R0+5.5;c[i?'lineTo':'moveTo'](cx+Math.cos(a)*q,cy+Math.sin(a)*q)}c.closePath();c.fill();
-    c.beginPath();c.arc(cx,cy,R0,0,TAU);const s=c.createRadialGradient(cx,cy-6,2,cx,cy,R0);s.addColorStop(0,'#FFF1B0');s.addColorStop(1,'#FFB800');c.fillStyle=s;c.fill();c.strokeStyle='#fff';c.lineWidth=2.4;c.stroke();
-    if(face.naturalWidth){const h=70,w=h*face.naturalWidth/face.naturalHeight;c.save();c.beginPath();c.rect(cx-60,cy-60,120,60);c.arc(cx,cy,R0-1.2,0,Math.PI);c.clip();c.drawImage(face,cx-w/2,cy-38,w,h);c.restore()}
-    say('טל שמאי',cx-R0-9,cy+13,K7(38),'#fff','right',0)}
+  {const x=278,y=533,w=186,h=50,r=h/2,pw=70,px=386,py=y+h-pw*877/884+1,bub=()=>{c.beginPath();c.roundRect(x,y,w,h,r)},me=()=>c.drawImage(meP,px,py,pw,pw*877/884);
+    c.save();c.shadowColor='#06103ac0';c.shadowBlur=5*K;c.shadowOffsetY=1.6*K;bub();c.fillStyle='#3a2f7a';c.fill();c.restore();
+    c.save();bub();c.clip();if(skyP.naturalWidth){const q=w/skyP.naturalWidth*1.04;c.drawImage(skyP,x-4,y-56,skyP.naturalWidth*q,skyP.naturalHeight*q)}
+    for(const[a,b,z]of[[292,546,2.6],[297,569,3.4],[310,539,1.8],[324,578,2.2],[341,538.5,2.2],[362,578,1.8],[377,541,2.6],[383,573,1.7],[286,559,1.5],[455,549,2.6],[459,561,1.6],[331,545,1.1],[451,541,1.3]]){const g=c.createRadialGradient(a,b+z,0,a,b+z,z*2.1);g.addColorStop(0,'#ffffffe6');g.addColorStop(.5,'#9fdcff70');g.addColorStop(1,'#0b2a6b99');c.beginPath();c.ellipse(a,b,z,z*1.08,0,0,TAU);c.fillStyle=g;c.fill();c.beginPath();c.ellipse(a-z*.3,b-z*.42,z*.28,z*.17,0,0,TAU);c.fillStyle='#fff';c.fill()}
+    if(meP.naturalWidth)me();c.restore();bub();c.strokeStyle='#fff';c.lineWidth=2.4;c.stroke();
+    if(meP.naturalWidth){c.save();c.beginPath();c.rect(px,py-4,pw,y+7-py);c.clip();me();c.restore()} // only the head rises over the rim; the suit stays inside the bubble
+    c.save();c.shadowColor='#1c0838';c.shadowBlur=3*K;c.shadowOffsetY=1.2*K;say('טל שמאי',px-1,y+h/2+12,K7(37),'#fff','right',0);c.restore()}
   const sT=o.src?['נתוני המודל:',o.src]:['הנתונים:','השירות המטאורולוגי'];c.font=R7(10);const lw=Math.max(...sT.map(t=>c.measureText(t).width)),ic=o.src?0:30,pw=lw+ic+(ic?18:24);c.beginPath();c.roundRect(16,543,pw,37,12);c.fillStyle='#ffffffea';c.fill();if(ic&&logo.naturalWidth)c.drawImage(logo,16+pw-ic-5,546.5,30,30*logo.naturalHeight/logo.naturalWidth);const tx=16+pw-ic-(ic?9:12);say(sT[0],tx,558.5,`500 10px Rubik,Arial`,'#14141E','right',0);say(sT[1],tx,572,R7(10),'#14141E','right',0);
   return cv}
 let pfile=null,purl='';
-async function export1(k,b){if(b.disabled)return;b.disabled=true;await new Promise(r=>setTimeout(r,30));try{await document.fonts.load('700 50px Karantina','טל שמאי');await Promise.all([logo,face].map(i=>i.complete?0:i.decode().catch(()=>0)));const o=PICS[k](),cv=poster(o),bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));o.im.width=cv.width=0;if(!bl)throw Error('no picture');pfile=new File([bl],`tal-shamay-${o.f.join('-').replace(/[^\w-]/g,'')}.jpg`,{type:'image/jpeg'});URL.revokeObjectURL(purl);purl=URL.createObjectURL(bl);
+async function export1(k,b){if(b.disabled)return;b.disabled=true;await new Promise(r=>setTimeout(r,30));try{await document.fonts.load('700 50px Karantina','טל שמאי');if(!meP.src){meP.src='tal7.webp?v=e67b42bd';skyP.src='sky-l.webp?v=4e2ad874'}await Promise.all([logo,skyP,meP].map(i=>i.decode().catch(()=>0)));const o=PICS[k](),cv=poster(o),bl=await new Promise(r=>cv.toBlob(r,'image/jpeg',.95));o.im.width=cv.width=0;if(!bl)throw Error('no picture');pfile=new File([bl],`tal-shamay-${o.f.join('-').replace(/[^\w-]/g,'')}.jpg`,{type:'image/jpeg'});URL.revokeObjectURL(purl);purl=URL.createObjectURL(bl);
     const d=$('#xd');$('#xd img').src=purl;d.hidden=false;const can=!!navigator.canShare?.({files:[pfile]})&&matchMedia('(pointer:coarse)').matches;$('#xs').textContent=can?'שמירה או שיתוף':'הורדה';$('#xs').onclick=()=>{if(can)navigator.share({files:[pfile]}).catch(e=>{if(e.name!='AbortError')dl()});else dl()};$('#xs').focus({preventScroll:true})}catch(e){console.warn('picture',e.message)}b.disabled=false}
 const dl=()=>{const a=document.createElement('a');a.href=purl;a.download=pfile.name;a.click()};
 const xshut=()=>{for(const q of['#xd','#wd'])$(q).hidden=true};for(const q of['#xd','#wd'])$(q).addEventListener('click',e=>{if(e.target==e.currentTarget||e.target.closest('.no'))xshut()});addEventListener('keydown',e=>{if(e.key=='Escape')xshut()});
