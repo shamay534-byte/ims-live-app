@@ -34,6 +34,28 @@ def days(S):
             else:q=np.mean(v,0);c[n]=[round(float(q[0])),round(float(q[1])),round(float(q[2])),round(float(q[3]),1),round(float(q[4])),round(float(q[5]),1)] # high, low, cloud %, mm, gust km/h, mm of snow
         if len(c)==len(P):out[str(d)]=c
     return out
+def late():
+    """ECMWF hour by hour: [[temperature], [cloud], [rain], [gust]] as in series; between its steps the values run in a straight line and the rain is shared out"""
+    m=MAN['e'];g=m['grid'];st=m['steps'];r0=int(datetime.strptime(m['run'],'%Y-%m-%dT%H:%MZ').replace(tzinfo=timezone.utc).timestamp())//3600;n=[i for i,h in enumerate(st) if h<=216];A=[raw('e',k) for k in('t2m','tcc','tp','gust')];o={};V=[]
+    for q,(lo,la) in enumerate(P.values()):
+        x=round((lo-g['lon0'])/g['dlon']);y=round((la-g['lat0'])/g['dlat']);V.append([[float(np.nan_to_num(f[i,y-1:y+2,x-1:x+2].mean() if j in(1,2) else f[i,y,x])) for i in n] for j,f in enumerate(A)])
+    for i in range(1,len(n)):
+        a,b=st[n[i-1]],st[n[i]]
+        for h in range(a+(i>1),b+1):
+            f=(h-a)/(b-a);mix=lambda j,k=1:[round((v[j][i-1]*(1-f)+v[j][i]*f)*k,1) for v in V];o[str(r0+h)]=[mix(0),mix(1),[round(max(0,v[2][i])/(b-a),2) for v in V],mix(3,3.6)]
+    return o
+def hours(S,E):
+    """-> {date: {place: [[temperature], [cloud], [rain mm], [gust]] of the 24 hours}}: the mean of ICON and COSMO, else ECMWF"""
+    out={};d0=datetime.now(IL).date()
+    for i in range(8):
+        d=d0+timedelta(i);R=[]
+        for h in range(24):
+            k=str(int(datetime(d.year,d.month,d.day,h,tzinfo=IL).timestamp())//3600);L=[S[m][k] for m in'ic' if k in S[m]] or([E[k]] if k in E else []);R.append(np.mean(np.array([(v+[[0]*len(P)])[:4] for v in L],float),0) if L else None)
+        ok=[h for h in range(24) if R[h] is not None]
+        if len(ok)<18:continue
+        R=[R[min(ok,key=lambda q:abs(q-h))] for h in range(24)] # an hour that no run holds takes its neighbour
+        out[str(d)]={n:[[round(float(R[h][0][j])) if q==0 else round(float(R[h][q][j]),1) if q==2 else round(float(R[h][q][j])) for h in range(24)] for q in range(4)] for j,n in enumerate(P)}
+    return out
 if __name__=='__main__':
     old={}
     for f in[lambda:json.load(open(f'{OUT}/fc-h.json')),lambda:json.load(urllib.request.urlopen(sys.argv[1],timeout=30))]:
@@ -42,5 +64,9 @@ if __name__=='__main__':
         except Exception as e:print('no earlier hours:',type(e).__name__)
     m0=int(datetime.now(IL).replace(hour=0,minute=0,second=0,microsecond=0).timestamp())//3600;S={}
     for k in'ic':new=series(k);S[k]={h:v for h,v in sorted({**old.get(k,{}),**new}.items()) if int(h)>=m0}
-    o=days(S);json.dump(S,open(f'{OUT}/fc-h.json','w'),separators=(',',':'));json.dump({'run':{k:MAN[k]['run'] for k in'ic'},'d':o},open(f'{OUT}/fc.json','w'),ensure_ascii=False,separators=(',',':'))
-    print('forecast from the models:',*o,os.path.getsize(f'{OUT}/fc-h.json')//1024,'KB')
+    o=days(S);E=late();H=hours(S,E);far=[]
+    for d,c in H.items(): # the later days: rain, clouds, gusts and snow of ECMWF; the page keeps the service's temperatures there
+        if d in o:continue
+        far.append(d);o[d]={n:[max(t),min(t),round(sum(cl[7:17])/10),round(sum(mm[6:23]),1),max(gu[6:19]),round(sum(m for m,q in zip(mm[6:23],t[6:23]) if q<=1),1)] for n,(t,cl,mm,gu) in c.items()}
+    json.dump(S,open(f'{OUT}/fc-h.json','w'),separators=(',',':'));json.dump({'run':{k:MAN[k]['run'] for k in'ic'},'d':o,'e':far,'h':H},open(f'{OUT}/fc.json','w'),ensure_ascii=False,separators=(',',':'))
+    print('forecast from the models:',*o,'| ECMWF:',*far,'|',os.path.getsize(f'{OUT}/fc.json')//1024,'KB |',os.path.getsize(f'{OUT}/fc-h.json')//1024,'KB')
