@@ -627,7 +627,7 @@ const LAY={t:{n:'טמפרטורה',s:'t2m',u:'t_',m:0,ramp:'t',f:v=>Math.round(v
   p:{n:'לחץ וגובה',s:'msl',u:'gh_',m:0,ramp:'p',f:v=>Math.round(v)+'',tick:[],un:'לחץ בפני הים, hPa',iso:[2,1]},
   x:{n:'אי יציבות',s:'cape',m:1,ramp:'x',f:v=>v<50?'':Math.round(v/10)*10+'',tick:[400,800,1500,2500],un:'CAPE, J/kg'}};
 const MV=[[34.95,31.5,4.35],[35.2,32.78,1.6],[34.95,31.95,1.5],[34.95,30.45,2.2],[34.5,32.4,9.6]];
-const M={k:'t',mo:'i',lv:'s',pos:0,play:true,hold:0,goal:0,g:MV[0].slice(),mark:0,view:MV[0].slice(),near:{a:0},img:{},cpu:{},meta:null,pin:null,ld:0,key:'',tm:-1};
+const M={k:'t',mo:'i',lv:'s',pos:0,play:false,hold:0,goal:0,g:MV[0].slice(),mark:0,view:MV[0].slice(),near:{a:0},img:{},cpu:{},meta:null,pin:null,ld:0,key:'',tm:-1};
 const mg=$('#mg'),ml=mg.getContext('webgl2',{antialias:false,alpha:false}),mp=$('#mp').getContext('2d'),mt=$('#mt').getContext('2d'),tb=$('#tb1'),tc2=tb.getContext('2d'),mr=$('#mr');
 let MU={},mtex={},mbox=BOX;
 const ivm=y=>Math.atan(Math.sinh(y))/RAD,vx=lo=>(lo-mbox.w)/(mbox.e-mbox.w),vy=la=>(my(mbox.n)-my(la))/(my(mbox.n)-my(mbox.s)),vasp=()=>(mbox.e-mbox.w)*RAD/(my(mbox.n)-my(mbox.s));
@@ -747,7 +747,7 @@ function tbar(){const c=tc2,w=tb.width/2,h=tb.height/2,A=M.ax;if(!w||!A)return;c
     const big=W>=46;c.font=`700 ${big?13:12}px Rubik,Arial`;c.fillText(big?DAY[d]:'אבגדהוש'[d],m,h/2-7);c.font=`500 ${big?12:W<13?9:10}px Rubik,Arial`;c.fillText(big?`${dd}.${+s.d.slice(5,7)}`:dd,m,h/2+9)}
   const x=X(A.t[Math.max(A.n0,Math.round(M.pos))]);c.fillStyle='#FFC91F';c.strokeStyle='#14141E';c.lineWidth=2.5;c.beginPath();c.roundRect(x-4,h/2-H/2-3,8,H+6,4);c.fill();c.stroke()}
 $('#mbx').addEventListener('click',e=>{if(e.target.closest('button,a,#pc')||!M.ready||MZ.moved())return;const b=$('#mbx').getBoundingClientRect(),v=mv0;const lo=mbox.w+(v.ox+(e.clientX-b.left-5)/(b.width-10)*v.sx)*(mbox.e-mbox.w),la=ivm(my(mbox.n)-(v.oy+(e.clientY-b.top-5)/(b.height-10)*v.sy)*(my(mbox.n)-my(mbox.s)));M.pin=M.pin&&Math.hypot(M.pin[0]-lo,M.pin[1]-la)<v.sx*.25?null:[lo,la]});
-mrun(!calm);
+mrun(false);
 
 /* ---------- rain alerts: what the radar says about one town, and a replay of a real storm ---------- */
 const LEADS=[20,30,45,60,90],keep=(k,v)=>{try{return v==null?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}},X={city:keep('city')||'תל אביב-יפו',lead:+(keep('lead')??1),now:null,st:null,pos:0,hold:0,ld:0,noise:true,view:[34.8,32.1,1.5],key:'',ev:null,on:false};
