@@ -13,28 +13,6 @@ def get(p,tries=3):
         except Exception as e:
             if getattr(e,'code',0)==404 or i==tries-1:return None
 CITY={717:'חרמון',40:'טבריה',3:'חיפה',2:'תל אביב',1:'ירושלים',6:'אשדוד',80:'ים המלח',8:'באר שבע',76:'מצפה רמון',31:'אילת',50:'צפת'}
-with ThreadPoolExecutor(8) as ex:
-    raw=dict(zip(CITY,ex.map(lambda l:get(f'/he/city_portal/{l}'),CITY)))
-P={l:json.loads(b)['data'] for l,b in raw.items() if b}
-days=[]
-for d,v in P[2]['forecast_data'].items():
-    if not v.get('daily'):continue
-    H=list((v.get('hourly') or {}).values());f=lambda k:[float(x.get(k) or 0) for x in H] or [0]
-    c={}
-    for l,n in CITY.items():
-        q=(P.get(l,{}).get('forecast_data',{}).get(d) or {}).get('daily')
-        if q:c[n]=[int(q['weather_code']),int(q['minimum_temperature']),int(q['maximum_temperature'])]
-    days.append({'date':d,'text':((v.get('country') or {}).get('description') or '').strip(),'c':c,'mm':round(sum(f('rain')),1),'chance':int(max(f('rain_chance'))),'gust':int(max(f('gust_speed')))})
-ST={'MEROM GOLAN PICMAN':'מרום גולן','KEFAR BLUM':'כפר בלום','ZEFAT HAR KENAAN':'צפת','HAIFA TECHNION':'חיפה','TEL AVIV COAST':'תל אביב','JERUSALEM CENTRE':'ירושלים','BEER SHEVA BGU':'באר שבע','SEDOM':'סדום','YOTVATA':'יטבתה'}
-x=get('/sites/default/files/ims_data/xml_files/imslasthour.xml').decode();S={}
-for o in re.findall(r'<Observation>(.*?)</Observation>',x,re.S):
-    g=lambda t:(re.search(f'<{t}>(.*?)</{t}>',o) or [0,''])[1]
-    n=g('stn_name')
-    if n in ST and g('TD') and (n not in S or g('time_obs')>S[n]['t']):S[n]={'n':ST[n],'t':g('time_obs')[:16],'td':float(g('TD')),'ws':round(float(g('WS') or 0)*3.6),'rh':int(float(g('RH') or 0))}
-W=[]
-for w in (P[2].get('all_warnings') or {}).values():
-    W.append({'text':re.sub(r'\s+',' ',w['text']).strip(),'sev':int(w['severity_id']),'from':w['valid_from'],'to':w['valid_to']})
-json.dump({'days':days,'st':[S[k] for k in ST if k in S],'warn':W},open(f'{OUT}/data.json','w'),ensure_ascii=False,separators=(',',':'))
 # --- radar: colours back to rain rate, as a level 0..255 (16 colour-bar steps x 15), 470 px, one grey image a frame
 rs=json.loads(get('/he/radar_satellite'))['data'];bar=[(float(i['mark']),[int(i['color'][k:k+2],16) for k in(1,3,5)]) for i in rs['radar_colorbar']['items'].values()][::-1]
 cs=np.array([c for _,c in bar],'f4');seg=np.concatenate([np.linspace(cs[i],cs[i+1],16,endpoint=False) for i in range(len(cs)-1)]+[cs[-1:]])
@@ -58,4 +36,32 @@ with ThreadPoolExecutor(8) as ex:fr=list(ex.map(frame,want))
 k=[(t,f) for t,f in zip(want,fr) if f]
 tot=[int((np.array(Image.open(io.BytesIO(base64.b64decode(f))).convert('L'))>30).sum()) for _,f in k]
 json.dump({'s':tot,'t':[t for t,_ in k],'f':[f for _,f in k],'marks':[m for m,_ in bar]},open(f'{OUT}/radar.json','w'),separators=(',',':'))
-print(len(days),'days',len(S),'stations',len(W),'warnings',len(k),'radar frames',k[0][0],k[-1][0],os.path.getsize(f'{OUT}/radar.json')//1024,'KB')
+# --- forecast, stations, warnings. If their pages fail, the radar above is already saved and the last data.json stays
+def forecast():
+    with ThreadPoolExecutor(8) as ex:
+        raw=dict(zip(CITY,ex.map(lambda l:get(f'/he/city_portal/{l}',2),CITY)))
+    P={l:json.loads(b)['data'] for l,b in raw.items() if b}
+    days=[]
+    for d,v in P[2]['forecast_data'].items():
+        if not v.get('daily'):continue
+        H=list((v.get('hourly') or {}).values());f=lambda k:[float(x.get(k) or 0) for x in H] or [0]
+        c={}
+        for l,n in CITY.items():
+            q=(P.get(l,{}).get('forecast_data',{}).get(d) or {}).get('daily')
+            if q:c[n]=[int(q['weather_code']),int(q['minimum_temperature']),int(q['maximum_temperature'])]
+        days.append({'date':d,'text':((v.get('country') or {}).get('description') or '').strip(),'c':c,'mm':round(sum(f('rain')),1),'chance':int(max(f('rain_chance'))),'gust':int(max(f('gust_speed')))})
+    ST={'MEROM GOLAN PICMAN':'מרום גולן','KEFAR BLUM':'כפר בלום','ZEFAT HAR KENAAN':'צפת','HAIFA TECHNION':'חיפה','TEL AVIV COAST':'תל אביב','JERUSALEM CENTRE':'ירושלים','BEER SHEVA BGU':'באר שבע','SEDOM':'סדום','YOTVATA':'יטבתה'}
+    x=get('/sites/default/files/ims_data/xml_files/imslasthour.xml').decode();S={}
+    for o in re.findall(r'<Observation>(.*?)</Observation>',x,re.S):
+        g=lambda t:(re.search(f'<{t}>(.*?)</{t}>',o) or [0,''])[1]
+        n=g('stn_name')
+        if n in ST and g('TD') and (n not in S or g('time_obs')>S[n]['t']):S[n]={'n':ST[n],'t':g('time_obs')[:16],'td':float(g('TD')),'ws':round(float(g('WS') or 0)*3.6),'rh':int(float(g('RH') or 0))}
+    W=[]
+    for w in (P[2].get('all_warnings') or {}).values():
+        W.append({'text':re.sub(r'\s+',' ',w['text']).strip(),'sev':int(w['severity_id']),'from':w['valid_from'],'to':w['valid_to']})
+    json.dump({'days':days,'st':[S[k] for k in ST if k in S],'warn':W},open(f'{OUT}/data.json','w'),ensure_ascii=False,separators=(',',':'))
+    return f'{len(days)} days {len(S)} stations {len(W)} warnings'
+try:said=forecast()
+except Exception as e:said=f'::warning::forecast not refreshed ({type(e).__name__})'
+print(said,flush=True)
+print(len(k),'radar frames',k[0][0],k[-1][0],os.path.getsize(f'{OUT}/radar.json')//1024,'KB')
