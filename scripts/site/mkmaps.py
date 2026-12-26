@@ -1,4 +1,4 @@
-"""Every model map of the site, packed small: ICON-IL, COSMO-IL (3-hourly, 90 h) and ECMWF (3-hourly for 3 days, then 6-hourly to day 15)."""
+"""Every model map of the site, packed small: ICON-IL, COSMO-IL (every hour, 90 h) and ECMWF (3-hourly for 3 days, then 6-hourly to day 15)."""
 import json,numpy as np,os,sys
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
@@ -14,16 +14,16 @@ def man(k):
         if q.get('complete',True):return q
     return m
 MAN={k:man(k) for k in DIR}
-ims=list(range(0,91,3));HRS={'i':ims,'c':ims,'e':list(range(0,73,3))+list(range(78,361,6))};HRS={k:[h for h in v if h in MAN[k]['steps']] for k,v in HRS.items()}
+ims=list(range(91));HRS={'i':ims,'c':ims,'e':list(range(0,73,3))+list(range(78,361,6))};HRS={k:[h for h in v if h in MAN[k]['steps']] for k,v in HRS.items()}
 def raw(p,n):
     m=MAN[p];g=m['grid'];f=m['fields'][n];q=np.fromfile(f"{SRC}/{DIR[p]}/{f['file']}",'<i2').reshape(-1,g['nlat'],g['nlon']);return np.where(q==-32768,np.nan,q.astype('f4')*f['scale']+f['offset'])
 def take(p,n):
     if n=='acc': # all the rain since the run began, mm
         a=np.cumsum(raw(p,'tp'),0);a=a[[MAN[p]['steps'].index(h) for h in HRS[p]]];return a[:,58:263] if p=='i' else a
     a=raw(p,n);st=MAN[p]['steps'];ix=[st.index(h) for h in HRS[p]]
-    if n=='tp': # each step holds the rain since the step before it -> mm per 3 hours at every time shown
+    if n=='tp': # each step holds the rain since the step before it -> mm per hour (ICON, COSMO) or per 3 hours (ECMWF) at every time shown
         c=np.cumsum(a,0);o=[c[0]*0]
-        for k in range(1,len(ix)):o.append((c[ix[k]]-c[ix[k-1]])*3/(HRS[p][k]-HRS[p][k-1]))
+        for k in range(1,len(ix)):o.append((c[ix[k]]-c[ix[k-1]])*(3 if p=='e' else 1)/(HRS[p][k]-HRS[p][k-1]))
         a=np.stack(o)
     else:a=a[ix]
     return a[:,58:263] if p=='i' else a # ICON-IL: only the latitudes the maps show
@@ -35,7 +35,9 @@ def pack(j):
         a=take(p,n);na=[int(i) for i in np.nonzero(np.isnan(a).any((1,2)))[0]];lo,hi=(0,60) if n=='tp' else (0,max(20,float(np.nanmax(a)))) if n=='acc' else (0,100) if n in('tcc','rh2m') or n[:2]=='r_' else (0,4000) if n=='cape' else (float(np.nanmin(a)),float(np.nanmax(a)))
     q=np.nan_to_num(np.clip((a-lo)/(hi-lo),0,1))
     if n in('tp','cape','acc'):q=np.sqrt(q)
-    b=np.round(q*255).astype('u1');k,h,w=b.shape;cols=max(1,min(k,int(np.sqrt(k*h/w))+1));R=-(-k//cols);o=np.zeros((R*h,cols*w),'u1')
+    b=np.round(q*255).astype('u1')
+    if p!='e' and(n in('tcc','rh2m') or n[:2]=='r_'):u=5 if n=='tcc' else 3;b=(np.round(b/u)*u).astype('u1') # steps of 1-2 %, so that the hourly files stay light
+    k,h,w=b.shape;cols=max(1,min(k,int(np.sqrt(k*h/w))+1));R=-(-k//cols);o=np.zeros((R*h,cols*w),'u1')
     for i in range(k):o[i//cols*h:(i//cols+1)*h,i%cols*w:(i%cols+1)*w]=b[i]
     f=f'{OUT}/m-{p}-{n}.webp';Image.fromarray(o).convert('RGB').save(f,lossless=True,method=4)
     c=None
