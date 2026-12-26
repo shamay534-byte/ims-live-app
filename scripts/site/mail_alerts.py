@@ -3,15 +3,19 @@
   python3 mail_alerts.py OUT_DIR STATE_FILE [--test] [--dry]
 
 Settings come from the environment only, because this repository and its logs are public:
-  ALERT_PLACES        name:lon:lat:minutes, several separated by ;
   GMAIL_USER          the address that sends and receives
   GMAIL_APP_PASSWORD  a Google app password
+The place and the notice time are chosen on the site, which opens a mail from the owner to the owner with
+the subject "התראות גשם: <town>, <minutes> דקות" (or "התראות גשם: כבוי"). The newest one in the Sent folder counts:
+only the owner can put a mail there. No other mail is read.
 Nothing about the places or the address is ever printed.
 
 The state of each place is worked out again from the last hours of radar, so a restart neither forgets
 an alert nor repeats it. STATE_FILE only saves work between refreshes and remembers the last scan handled."""
-import base64,hashlib,io,json,os,pickle,smtplib,sys
+import base64,hashlib,imaplib,io,json,os,pickle,re,smtplib,sys,time
 from datetime import datetime,timedelta
+from email import message_from_bytes
+from email.header import decode_header,make_header
 from email.message import EmailMessage
 from zoneinfo import ZoneInfo
 import numpy as np
@@ -21,14 +25,27 @@ from rain_alert import Tracker,clean,mmh,motion,outlook,px
 HOURS=3;AGAIN=45;AHEAD=30;OLD=25 # minutes: dry gap before a new alert, extra look-ahead (median real warning 18 min for 20 asked, on 8 archive storms), too old to be worth sending
 ts=lambda s:datetime.strptime(s,'%Y%m%d%H%M')
 how=lambda m:'גשם קל' if m<1.5 else 'גשם בינוני' if m<6 else 'גשם חזק'
-def places():
-    o=[]
-    for q in os.environ.get('ALERT_PLACES','').replace('\n',';').split(';'):
-        if q.strip():
-            n,lo,la,m=q.strip().rsplit(':',3);lo,la,m=float(lo),float(la),int(m)
-            if not(31.8<lo<37.8 and 29.5<la<34.5 and 5<=m<=60):raise ValueError('place')
-            o.append((n.strip(),lo,la,m))
-    return o
+KEY='התראות גשם'
+def read(subject):
+    """subject -> (town, minutes), 'off', or None if it is not a choice"""
+    q=re.fullmatch(KEY+r':\s*(.+?)(?:,\s*(\d+) דקות)?\s*',' '.join(subject.split()))
+    if not q:return None
+    if q[1]=='כבוי':return 'off'
+    return (q[1],int(q[2])) if q[2] and 5<=int(q[2])<=90 else None
+def choice():
+    """-> (mail id, choice, age in seconds) of the newest choice, or None"""
+    M=imaplib.IMAP4_SSL(os.environ.get('IMAP_HOST','imap.gmail.com'),timeout=30)
+    try:
+        M.login(os.environ['GMAIL_USER'].strip(),os.environ['GMAIL_APP_PASSWORD'].replace(' ',''))
+        box=next(l.decode() for l in M.list()[1] if b'\\Sent' in l);M.select(re.search(r'("[^"]*"|\S+)$',box)[1],readonly=True)
+        M.literal=f'subject:"{KEY}"'.encode();ids=M.uid('SEARCH','CHARSET','UTF-8','X-GM-RAW')[1][0].split()
+        for u in ids[::-1][:20]:
+            d=M.uid('FETCH',u,'(INTERNALDATE BODY.PEEK[HEADER.FIELDS (SUBJECT)])')[1][0]
+            c=read(str(make_header(decode_header(message_from_bytes(d[1])['Subject'] or ''))))
+            if c:return u.decode(),c,time.time()-time.mktime(imaplib.Internaldate2tuple(d[0]))
+    finally:
+        try:M.logout()
+        except Exception:pass
 def mail(subject,body):
     u=os.environ['GMAIL_USER'].strip();m=EmailMessage();m['From']=m['To']=u;m['Subject']=subject;m.set_content(body)
     with smtplib.SMTP_SSL(os.environ.get('SMTP_HOST','smtp.gmail.com'),465,timeout=30) as s:s.login(u,os.environ['GMAIL_APP_PASSWORD'].replace(' ',''));s.send_message(m)
@@ -61,20 +78,28 @@ def due(radar,PL,state,now):
                 at=ts(t)+timedelta(minutes=a['eta']);out.append((n,t,max(0,round((at-now).total_seconds()/300)*5),f'{at:%H:%M}',a['mmh']))
     return out,state
 def main():
-    out,sf=sys.argv[1:3];dry='--dry' in sys.argv
-    if not dry and not all(os.environ.get(k) for k in('ALERT_PLACES','GMAIL_USER','GMAIL_APP_PASSWORD')):print('mail alerts: not set up');return
-    PL=places()
-    if '--test' in sys.argv:mail('בדיקה: התראות הגשם פועלות','זו בדיקה בלבד, לא מתקרב גשם.\n\nהמערכת עוקבת אחרי: '+', '.join(f'{n} ({m} דקות מראש)' for n,_,_,m in PL));print('mail alerts: test sent')
-    now=datetime.now(ZoneInfo('Asia/Jerusalem')).replace(tzinfo=None);radar=json.load(open(out+'/radar.json'))
-    try:state=pickle.load(open(sf,'rb'))
-    except Exception:state={}
-    todo,state=due(radar,PL,state,now);sent=0
+    out,sf=sys.argv[1:3]
+    if not all(os.environ.get(k) for k in('GMAIL_USER','GMAIL_APP_PASSWORD')):print('mail alerts: not set up');return
+    try:S=pickle.load(open(sf,'rb'))
+    except Exception:S={}
+    save=lambda:pickle.dump(S,open(sf,'wb'))
+    try:got=choice()
+    except Exception as e:
+        if 'choice' not in S:raise
+        print('mail alerts: choice not read,',type(e).__name__);got=S['choice']
+    TOWN=json.load(open(H+'/places.json'));c=got and got[1];PL=[(c[0],*TOWN[c[0]],c[1])] if c and c!='off' and c[0] in TOWN else []
+    word=f'{c[0]}, {c[1]} דקות מראש' if PL else 'ההתראות כבויות' if c=='off' else 'היישוב לא נמצא ברשימה' if c else 'עוד לא נבחר יישוב'
+    if '--test' in sys.argv:mail('בדיקה: התראות הגשם פועלות','זו בדיקה בלבד, לא מתקרב גשם.\n\nהבחירה כרגע: '+word+'.');print('mail alerts: test sent')
+    if got and got[0]!=(S.get('choice') or [''])[0]:
+        if S.get('choice') or got[2]<900:mail('ההגדרה נשמרה: '+word,'מעכשיו: '+word+'.') # after a restart an old choice is not confirmed again
+    S['choice']=got;save()
+    if not PL:print('mail alerts: nothing to watch');return
+    now=datetime.now(ZoneInfo('Asia/Jerusalem')).replace(tzinfo=None);radar=json.load(open(out+'/radar.json'));todo,S['due']=due(radar,PL,S.get('due',{}),now);sent=0
     for n,t,eta,at,mm in todo:
         if (now-ts(t)).total_seconds()/60>OLD:continue
         s='ממש עכשיו' if not eta else f'בעוד כ־{eta} דקות'
-        if not dry:mail(f'גשם מתקרב ל{PL[n][0]}',f'גשם מתקרב ל{PL[n][0]}: {s} (סביב {at}), {how(mm)}.')
-        sent+=1
-    state['last']=radar['t'][-1];pickle.dump(state,open(sf,'wb'));print('mail alerts:',len(PL),'places,',sent,'sent') # not reached if a mail failed: tried again next time
+        mail(f'גשם מתקרב ל{PL[n][0]}',f'גשם מתקרב ל{PL[n][0]}: {s} (סביב {at}), {how(mm)}.');sent+=1
+    S['due']['last']=radar['t'][-1];save();print('mail alerts: watching,',sent,'sent') # not reached if a mail failed: tried again next time
 if __name__=='__main__':
     try:main()
     except Exception as e:sys.exit(f'mail alerts failed: {type(e).__name__}') # no details: they could hold private settings

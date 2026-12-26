@@ -3,7 +3,7 @@ name: Personal site live data
 # Refreshes the forecast, station readings, rain radar and rain outlook of public/tal every 3 minutes
 # and keeps them as the single commit of the site-data branch, which the page reads directly.
 # Each run lasts about 5.5 h; the hourly schedule keeps the next one waiting, so it takes over at once.
-# With the secrets ALERT_PLACES, GMAIL_USER and GMAIL_APP_PASSWORD it also emails before rain arrives.
+# With the secrets GMAIL_USER and GMAIL_APP_PASSWORD it also emails before rain arrives.
 on:
   workflow_dispatch:
     inputs:
@@ -39,7 +39,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          ALERT_PLACES: ${{ secrets.ALERT_PLACES }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           TEST: ${{ inputs.test_mail && '--test' || '' }}
