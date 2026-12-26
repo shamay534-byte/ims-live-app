@@ -954,7 +954,7 @@ function edges(c,B,ox,oy,sx,sy,cw,ch,light){askLines();if(!LN.g.length)return;co
 /* ---------- all the stations: list and map, any variable ---------- */
 const O={d:null,now:null,H:null,at:-1,q:'',ord:0,k:'t',map:false,g:ZONE[0].slice(),view:ZONE[0].slice(),key:'',sel:null,im:{},put:[]};
 const HOURLY=['dew','msl','r6','r12','r24','vis','snow','sea'],SUN=[[0,'#5B4BE8'],[200,'#1577FF'],[400,'#12B5A6'],[600,'#FFC91F'],[800,'#FF8A2A'],[1100,'#E0342E']],VIS=[[0,'#B0108C'],[2000,'#FF5C39'],[5000,'#FFC91F'],[10000,'#5FD36A'],[25000,'#36B9FF']],dg=v=>v.toFixed(1)+'°',mm=v=>v?v.toFixed(1):'0',kh=v=>Math.round(v)+'';
-const RN=[[0,'#FFFFFF'],[.05,'#FFFFFF'],[.1,'#BFF1FF'],[2,'#5CC4FF'],[8,'#1577FF'],[20,'#0B2FC8'],[40,'#FFC91F'],[80,'#FF5C39'],[150,'#D9148C']];
+const RN=[[0,'#FFFFFF'],[.05,'#FFFFFF'],[.1,'#1E9BFF'],[2,'#1577FF'],[8,'#0B4BE6'],[20,'#0A2BB8'],[50,'#3A1FB0'],[100,'#5B1BB5'],[150,'#7A1AB8']];
 const TR=[[-8,'#B9A5FF'],[-3,'#6A4BE8'],[2,'#2F6BFF'],[8,'#1FA0FF'],[12,'#10C8D8'],[15,'#1FCB7E'],[17,'#8BDC3A'],[19,'#FFD21F'],[21.5,'#FF9A1F'],[25,'#FF5530'],[31,'#D9148C'],[40,'#7A0A4A']];
 const VAR={t:['טמפרטורה','מעלות',TR,dg],r1:['גשם בשעה','מ״מ בשעה האחרונה',RN,mm],r24:['גשם ביממה','מ״מ ב־24 שעות',RN,mm],ws:['רוח','קמ״ש, והחץ לכיוון שאליו היא נושבת',RAMP.g,kh],gust:['משבי רוח','קמ״ש',RAMP.g,kh],rh:['לחות','לחות יחסית, %',RAMP.h,v=>Math.round(v)+'%'],dew:['נקודת טל','מעלות',TR,dg],tg:['ליד הקרקע','מעלות, סמוך לקרקע',TR,dg],msl:['לחץ אוויר','לחץ בפני הים, hPa',RAMP.p,v=>v.toFixed(1)],sun:['קרינת שמש','ואט למ״ר',SUN,kh],r10:['גשם ב־10 דקות','מ״מ ב־10 הדקות האחרונות',RN,mm],r6:['גשם ב־6 שעות','מ״מ ב־6 שעות',RN,mm],r12:['גשם ב־12 שעות','מ״מ ב־12 שעות',RN,mm],vis:['ראות','קילומטרים',VIS,v=>(v/1000).toFixed(v<9950?1:0)],snow:['שלג','עומק בס״מ',RN,kh],sea:['ים','טמפרטורת הים, מעלות',TR,dg]};
 const MAIN=['מרום גולן','כפר בלום','צפת','חיפה, הטכניון','תל אביב, החוף','ירושלים','באר שבע','סדום','אילת','יטבתה','נתב״ג','טבריה','אשדוד, הנמל','מצפה רמון','ערד','בית דגן','חדרה, הנמל','עפולה, ניר העמק','אילון','אריאל'];
@@ -1000,51 +1000,59 @@ function drop7(c,x,y,r,i,tint,al,bx,by,k){const p=path7(x,y,r,i);let g=c.createR
   if(tint){g=c.createLinearGradient(0,y-r,0,y+r);g.addColorStop(0,mix7(tint,-.22)+` / ${al})`);g.addColorStop(.55,mix7(tint,0)+` / ${al*.93})`);g.addColorStop(1,mix7(tint,.45)+` / ${al})`);c.fillStyle=g;c.fillRect(x-r*1.2,y-r*1.2,r*2.4,r*2.4)}
   g=c.createRadialGradient(x,y-r*.1,r*.55,x,y,r*1.08);g.addColorStop(0,'#04103a00');g.addColorStop(1,'#04103a88');c.fillStyle=g;c.fillRect(x-r*1.2,y-r*1.2,r*2.4,r*2.4);g=c.createRadialGradient(x+r*.25,y+r*.75,0,x+r*.25,y+r*.75,r*.7);g.addColorStop(0,'#ffffffb0');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(x-r*1.2,y-r*1.2,r*2.4,r*2.4);c.restore();
   c.save();c.translate(x-r*.42,y-r*.57);c.rotate(-.6);c.fillStyle='#fffffff0';c.beginPath();c.ellipse(0,0,r*.26,r*.115,0,0,TAU);c.fill();c.restore()}
-const DR7={L:[],born:0,sig:'',cw:0,ch:0,run:[]};
+const DR7={L:[],dot:[],used:[],t0:0,mv:0,born:0,sig:'',cw:0,ch:0,run:[]};
 let fn7=null;function fine7(){if(fn7)return fn7;const i=obsPic('base-near-day');if(!i)return null;const c=document.createElement('canvas'),w=c.width=i.width,h=c.height=i.height,g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='destination-out';const e=w*.09;for(const[x,y,X,Y,a]of[[0,0,e,0,[0,0,e,h]],[w,0,w-e,0,[w-e,0,e,h]],[0,0,0,e,[0,0,w,e]]]){const l=g.createLinearGradient(x,y,X,Y);l.addColorStop(0,'#000');l.addColorStop(1,'#0000');g.fillStyle=l;g.fillRect(...a)}return fn7=c}
 function run7(q,first){q.x=Math.random()*DR7.cw;q.y=first?Math.random()*DR7.ch:-20;q.r=2.6+Math.random()*3;q.v=0;q.w=Math.random()*3;q.t=[];return q}
-function lay7(cw,ch,ox,oy,sx,sy){
-  const W=sgc.canvas.width,H=sgc.canvas.height,g=sgc,far=obsPic('base-day'),near=sy<.42&&obsPic('base-near-day'),zf=clamp((O.view[2]-.6)/3.4),k=1/(2+2.6*zf); // k = how much smaller, and so blurrier, the ground behind the drop7 is drawn
-  const w=Math.max(8,Math.round(cw*k)),h=Math.max(8,Math.round(ch*k));if(GL7.width!=w||GL7.height!=h){GL7.width=w;GL7.height=h}gg7.imageSmoothingQuality='high';gg7.fillStyle='#2FA8EE';gg7.fillRect(0,0,w,h);
-  if(far)gg7.drawImage(far,ox*far.width,oy*far.height,sx*far.width,sy*far.height,0,0,w,h);if(near){const x=ux(34.1),y=uy(33.45),x2=ux(35.95),y2=uy(29.5);gg7.drawImage(near,(x-ox)/sx*w,(y-oy)/sy*h,(x2-x)/sx*w,(y2-y)/sy*h)}
-  // the map itself is sharp: the wide picture, and over Israel the fine one, whose edges fade into it
-  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=1;g.fillStyle='#2FA8EE';g.fillRect(0,0,W,H);if(far)g.drawImage(far,ox*far.width,oy*far.height,sx*far.width,sy*far.height,0,0,W,H);
-  const fine=fine7();if(fine){const x=ux(34.1),y=uy(33.45),x2=ux(35.95),y2=uy(29.5);g.drawImage(fine,(x-ox)/sx*W,(y-oy)/sy*H,(x2-x)/sx*W,(y2-y)/sy*H)}
-  g.setTransform(D7(),0,0,D7(),0,0);const v=g.createLinearGradient(0,0,0,ch);v.addColorStop(0,'#0a1f5a40');v.addColorStop(.5,'#0a1f5a1a');v.addColorStop(1,'#0a1f5a33');g.fillStyle=v;g.fillRect(0,0,cw,ch);g.globalAlpha=.6;edges(g,BOX,ox,oy,sx,sy,cw,ch,true);g.globalAlpha=1;
-  // drops of rain that belong to no station: small and clear
-  const q=GL7.width/cw;for(let i=0,n=Math.min(260,cw*ch/1500);i<n;i++){const r=.9+rnd(i,3)**3*3.8,x=rnd(i,1)*cw,y=rnd(i,2)*ch;drop7(g,x,y,r,i,null,0,x,y,r>2?q:0)}
-  const key=O.k,V=VAR[key],rn=V[2]==RN,c=gx7;TX7.width=W;TX7.height=H;c.setTransform(D7(),0,0,D7(),0,0);c.textBaseline='middle';c.lineJoin='round';
-  const used=EX?[]:covered('#s .zb button','#su','#s .cr'),R0=(phone?20:25)*clamp(ch/400,.76,1),L=SI();if(rn)L.sort((a,b)=>b.v[key]-a.v[key]||(MAIN.indexOf(a.n)+99)%99-(MAIN.indexOf(b.n)+99)%99);const top=rn?Math.max(1,...L.map(s=>s.v[key])):1,P=[],S=[];O.put=[];
+const BE7=document.createElement('canvas'),DT7=document.createElement('canvas'),seed7=n=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))%9973;return h/9973*6.28};
+// the small clear drops of the rain, which belong to no station: once for a size of the window
+function beads7(cw,ch,W,H){const k=W+'x'+H;if(BE7.k==k)return;BE7.k=k;BE7.width=W;BE7.height=H;const c=BE7.getContext('2d');c.setTransform(D7(),0,0,D7(),0,0);for(let i=0,n=Math.min(260,cw*ch/1500);i<n;i++)drop7(c,rnd(i,1)*cw,rnd(i,2)*ch,.9+rnd(i,3)**3*3.8,i,null,0,0,0,0)}
+// which stations get a large drop, how large, and on what side the name stands: only while the map rests, so that nothing jumps in a zoom
+function pick7(cw,ch,at7,q){
+  const key=O.k,V=VAR[key],rn=V[2]==RN,used=DR7.used=EX?[]:covered('#s .zb button','#su','#s .cr'),R0=(phone?20:25)*clamp(ch/400,.76,1),L=SI(),old=new Map(DR7.L.map(p=>[p.s.n,p]));if(rn)L.sort((a,b)=>b.v[key]-a.v[key]||(MAIN.indexOf(a.n)+99)%99-(MAIN.indexOf(b.n)+99)%99);const top=rn?Math.max(1,...L.map(s=>s.v[key])):1,P=[];
   L.sort((a,b)=>(b.n==O.sel)-(a.n==O.sel));
-  for(const s of L){const x=(ux(s.c[0])-ox)/sx*cw,y0=(uy(s.c[1])-oy)/sy*ch;if(x<4||y0<4||x>cw-4||y0>ch-1)continue;const v=s.v[key],m=MAIN.indexOf(s.n),sel=s.n==O.sel;let r=(rn?R0*(v>0?.92+.38*Math.sqrt(v/top):.72):R0*(m>=0&&m<7?1.13:m>=0?1:.9))*(sel?1.15:1),arrow=(key=='ws')&&s.v.wd!=null&&v>1,big=()=>{const e=arrow?r+8:r+2;y=Math.min(y0,ch-e*1.09);return!(x<e||x>cw-e||y<e||P.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+r+(arrow?9:3))||used.some(b=>x+e>b[0]&&x-e<b[2]&&y+e>b[1]&&y-e<b[3]))};let y=y0,ok=big();if(!ok&&m>=0&&!rn){r*=.8;ok=big()}
-    O.put.push([x,ok||sel?y:y0,s.n]);if(sel||ok)P.push({s,x,y,r,v,sel,arrow,i:P.length+rnd(x|0,y|0)*6});else S.push([x,y0,v])}
-  for(const[x,y,v]of S){if(P.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+3))continue;const a=colAt(V[2],v);drop7(g,x,y,phone?4.6:5.6,x,a,rn&&!v?.2:.92,x,y,0)}
-  // every drop once on a sheet of its own; the frame only moves the ready pictures
-  const z=Math.ceil(R0*1.6*3.1),N=Math.ceil(Math.sqrt(P.length))||1;if(AT7.width!=N*z*D7()||AT7.height!=Math.ceil(P.length/N)*z*D7()){AT7.width=N*z*D7();AT7.height=(Math.ceil(P.length/N)||1)*z*D7()}ga7.setTransform(D7(),0,0,D7(),0,0);ga7.clearRect(0,0,N*z,N*z);
-  P.forEach((p,i)=>{p.cx=(i%N)*z;p.cy=Math.floor(i/N)*z;ga7.save();ga7.beginPath();ga7.rect(p.cx,p.cy,z,z);ga7.clip();const X=p.cx+z/2,Y=p.cy+z/2,n0=rn&&!p.v;if(p.sel){ga7.fillStyle='#FFC91F';ga7.fill(path7(X,Y,p.r+4,p.i))}drop7(ga7,X,Y,p.r,p.i,colAt(V[2],p.v),n0?.22:.9,p.x,p.y,q);
-    let t=V[3](p.v);if(['t','dew','tg','sea'].includes(key)&&O.view[2]>1.5)t=Math.round(p.v)+'°';if(key=='msl')t=Math.round(p.v)+'';ga7.direction='ltr';ga7.textAlign='center';ga7.textBaseline='middle';ga7.lineJoin='round';let f=p.r*1.5;ga7.font=`700 ${f}px Karantina,Impact`;const w=ga7.measureText(t).width,mx=p.r*(t.length>3?1.72:1.5);if(w>mx)f*=mx/w;ga7.font=`700 ${f}px Karantina,Impact`;ga7.lineWidth=phone?3.6:4.4;ga7.strokeStyle='#0b1030d9';ga7.strokeText(t,X,Y+p.r*.07);ga7.fillStyle='#fff';ga7.fillText(t,X,Y+p.r*.07);ga7.restore()});
-  DR7.z=z;DR7.L=P;
+  for(const s of L){const[x,y0]=at7(s);if(x<4||y0<4||x>cw-4||y0>ch-1)continue;const v=s.v[key],m=MAIN.indexOf(s.n),sel=s.n==O.sel,arrow=key=='ws'&&s.v.wd!=null&&v>1;let r=(rn?R0*(v>0?1+.34*Math.sqrt(v/top):.68):R0*(m>=0&&m<7?1.13:m>=0?1:.9))*(sel?1.15:1);
+    const big=()=>{const e=arrow?r+8:r+2;y=Math.min(y0,ch-e*1.09);return!(x<e||x>cw-e||y<e||P.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+r+(arrow?9:3))||used.some(b=>x+e>b[0]&&x-e<b[2]&&y+e>b[1]&&y-e<b[3]))};let y=y0,ok=big();if(!ok&&m>=0&&!rn){r*=.8;ok=big()}
+    if(sel||ok){const o=old.get(s.n);P.push({s,x,y,r,v,sel,arrow,i:seed7(s.n),side:o?.side,from:o?o.r/r:0})}}
+  // every drop once on a sheet of its own; the frames only move the ready pictures
+  const d=D7(),z=Math.ceil(R0*1.6*3.1),N=Math.ceil(Math.sqrt(P.length))||1,M7=Math.ceil(P.length/N)||1;if(AT7.width!=N*z*d||AT7.height!=M7*z*d){AT7.width=N*z*d;AT7.height=M7*z*d}ga7.setTransform(d,0,0,d,0,0);ga7.clearRect(0,0,N*z,N*z);
+  P.forEach((p,i)=>{p.cx=(i%N)*z;p.cy=Math.floor(i/N)*z;const g=ga7;g.save();g.beginPath();g.rect(p.cx,p.cy,z,z);g.clip();const X=p.cx+z/2,Y=p.cy+z/2,n0=rn&&!p.v;if(p.sel){g.fillStyle='#FFC91F';g.fill(path7(X,Y,p.r+4,p.i))}else if(rn&&p.v>0){g.fillStyle='#ffffff';g.fill(path7(X,Y,p.r+2,p.i))}drop7(g,X,Y,p.r,p.i,n0?null:colAt(V[2],p.v),rn?1:.9,p.x,p.y,q);
+    let t=V[3](p.v);if(['t','dew','tg','sea'].includes(key)&&O.view[2]>1.5)t=Math.round(p.v)+'°';if(key=='msl')t=Math.round(p.v)+'';g.direction='ltr';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';let f=p.r*1.5;g.font=`700 ${f}px Karantina,Impact`;const w=g.measureText(t).width,mx=p.r*(t.length>3?1.72:1.5);if(w>mx)f*=mx/w;g.font=`700 ${f}px Karantina,Impact`;g.globalAlpha=n0?.75:1;g.lineWidth=phone?3.6:4.4;g.strokeStyle='#0b1030d9';g.strokeText(t,X,Y+p.r*.07);g.fillStyle='#fff';g.fillText(t,X,Y+p.r*.07);g.restore()});
+  // and a small one for every station
+  const c=20,K=12;DT7.width=K*c*d;DT7.height=Math.ceil(L.length/K)*c*d||1;const g=DT7.getContext('2d');g.setTransform(d,0,0,d,0,0);DR7.dot=L.map((s,i)=>{const v=s.v[key],X=i%K*c,Y=Math.floor(i/K)*c,b=phone?4.6:5.6;drop7(g,X+c/2,Y+c/2,rn?v>0?b*1.2:b*.7:b,seed7(s.n),rn&&!v?null:colAt(V[2],v),.95,0,0,0);return[s,X,Y,c]});
+  DR7.z=z;DR7.L=P;DR7.t0=performance.now()}
+function lay7(cw,ch,ox,oy,sx,sy,moving){
+  const W=sgc.canvas.width,H=sgc.canvas.height,d=D7(),g=sgc,far=obsPic('base-day'),fine=fine7(),at7=s=>[(ux(s.c[0])-ox)/sx*cw,(uy(s.c[1])-oy)/sy*ch];
+  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.globalAlpha=1;g.fillStyle='#2FA8EE';g.fillRect(0,0,W,H);if(far)g.drawImage(far,ox*far.width,oy*far.height,sx*far.width,sy*far.height,0,0,W,H);
+  if(fine){const x=ux(34.1),y=uy(33.45),x2=ux(35.95),y2=uy(29.5);g.drawImage(fine,(x-ox)/sx*W,(y-oy)/sy*H,(x2-x)/sx*W,(y2-y)/sy*H)}
+  if(!moving){const w=Math.max(8,Math.round(cw/3)),h=Math.max(8,Math.round(ch/3));if(GL7.width!=w||GL7.height!=h){GL7.width=w;GL7.height=h}gg7.imageSmoothingQuality='high';gg7.drawImage(g.canvas,0,0,w,h);pick7(cw,ch,at7,w/cw)}
+  g.setTransform(d,0,0,d,0,0);const v=g.createLinearGradient(0,0,0,ch);v.addColorStop(0,'#0a1f5a40');v.addColorStop(.5,'#0a1f5a1a');v.addColorStop(1,'#0a1f5a33');g.fillStyle=v;g.fillRect(0,0,cw,ch);g.globalAlpha=.6;edges(g,BOX,ox,oy,sx,sy,cw,ch,true);g.globalAlpha=1;
+  beads7(cw,ch,W,H);g.setTransform(1,0,0,1,0,0);g.drawImage(BE7,0,0);g.setTransform(d,0,0,d,0,0);
+  for(const p of DR7.L){const[x,y]=at7(p.s),e=p.arrow?p.r+8:p.r+2;p.x=x;p.y=y>ch-1?y:Math.min(y,ch-e*1.09)}
+  if(moving){const K=[];for(const p of DR7.L)if(!K.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<(q.r+p.r)*.72))K.push(p);DR7.L=K} // drops that would cover one another turn small, and stay so until the map rests
+  const P=DR7.L,big=new Map(P.map(p=>[p.s.n,p]));O.put=[];
+  for(const[s,X,Y,c]of DR7.dot){const p=big.get(s.n);if(p){O.put.push([p.x,p.y,s.n]);continue}const[x,y]=at7(s);if(x<-9||y<-9||x>cw+9||y>ch+9)continue;O.put.push([x,y,s.n]);if(P.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+3))continue;g.drawImage(DT7,X*d,Y*d,c*d,c*d,x-c/2,y-c/2,c,c)}
+  const c=gx7;if(TX7.width!=W||TX7.height!=H){TX7.width=W;TX7.height=H}c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.setTransform(d,0,0,d,0,0);c.textBaseline='middle';c.lineJoin='round';
   // where the wind blows to: a point on the rim
   for(const p of P)if(p.arrow){c.save();c.translate(p.x,p.y);c.rotate((p.s.v.wd+180)*RAD);c.beginPath();c.moveTo(0,-p.r-10);c.lineTo(7.5,-p.r+1);c.quadraticCurveTo(0,-p.r-3.5,-7.5,-p.r+1);c.closePath();c.fillStyle='#FFC91F';c.strokeStyle='#14141E';c.lineWidth=2.4;c.stroke();c.fill();c.restore()}
-  // names beside the drops, on the side that has room
-  const fs=phone?12:14.5,box=P.map(p=>[p.x-p.r*.86,p.y-p.r*.86,p.x+p.r*.86,p.y+p.r*.86]),all=[...used,...box],free=(b,me)=>b[0]>2&&b[2]<cw-2&&b[1]>2&&b[3]<ch-2&&!all.some(q=>q!=me&&b[0]<q[2]&&q[0]<b[2]&&b[1]<q[3]&&q[1]<b[3]);c.font=`700 ${fs}px Rubik,Arial`;c.direction='rtl';
-  P.forEach((p,i)=>{const t=p.s.n.replace(/, .*/,''),w=c.measureText(t).width,e=p.r+(p.arrow?15:4),west=p.s.c[0]<34.98,O4=[['right',p.x-e,p.y],['left',p.x+e,p.y]];if(!west)O4.reverse();O4.push(['center',p.x,p.y+e+fs*.62],['center',p.x,p.y-e-fs*.5]);
-    for(const[al,x,y]of O4){const x0=al=='left'?x:al=='right'?x-w:x-w/2,b=[x0-1,y-fs*.6,x0+w+1,y+fs*.6];if(!free(b,box[i]))continue;all.push(b);c.textAlign=al;c.lineWidth=3.6;c.strokeStyle='#0b1030';c.strokeText(t,x,y);c.fillStyle='#fff';c.fillText(t,x,y);break}});
-  if(!BD7.width||BD7.d!=D7()){BD7.d=D7();BD7.width=BD7.height=30*D7();gb7.setTransform(D7(),0,0,D7(),0,0);drop7(gb7,15,14,8,1,[150,205,245],.55,0,0,0)}
+  // names beside the drops, on the side that has room; while the map moves they keep their side
+  const fs=phone?12:14.5,box=P.map(p=>[p.x-p.r*.86,p.y-p.r*.86,p.x+p.r*.86,p.y+p.r*.86]),all=[...DR7.used,...box],free=(b,me)=>b[0]>2&&b[2]<cw-2&&b[1]>2&&b[3]<ch-2&&!all.some(q=>q!=me&&b[0]<q[2]&&q[0]<b[2]&&b[1]<q[3]&&q[1]<b[3]);c.font=`700 ${fs}px Rubik,Arial`;c.direction='rtl';
+  P.forEach((p,i)=>{if(moving&&p.side==null)return;const t=p.s.n.replace(/, .*/,''),w=c.measureText(t).width,e=p.r+(p.arrow?15:4),S4=[['right',p.x-e,p.y],['left',p.x+e,p.y],['center',p.x,p.y+e+fs*.62],['center',p.x,p.y-e-fs*.5]],ord=moving?[p.side]:[...new Set([...(p.side!=null?[p.side]:[]),...(p.s.c[0]<34.98?[0,1,2,3]:[1,0,2,3])])];let got=null;
+    for(const j of ord){const[al,x,y]=S4[j],x0=al=='left'?x:al=='right'?x-w:x-w/2,b=[x0-1,y-fs*.6,x0+w+1,y+fs*.6];if(!free(b,box[i])&&!(moving&&(b[0]<2||b[2]>cw-2||b[1]<2||b[3]>ch-2)))continue;got=j;all.push(b);c.textAlign=al;c.lineWidth=3.6;c.strokeStyle='#0b1030';c.strokeText(t,x,y);c.fillStyle='#fff';c.fillText(t,x,y);break}p.side=got});
+  if(!BD7.width||BD7.d!=d){BD7.d=d;BD7.width=BD7.height=30*d;gb7.setTransform(d,0,0,d,0,0);drop7(gb7,15,14,8,1,[150,205,245],.55,0,0,0)}
   DR7.cw=cw;DR7.ch=ch;if(!DR7.run.length)for(let i=0;i<(phone?9:16);i++)DR7.run.push(run7({},true))}
 function obs(dt){if(Math.abs(at-5)<1.7&&!O.ld){O.ld=1;askObs();setInterval(askObs,15e4)}if(Math.abs(at-5)>.9&&O.g[2]<ZONE[0][2]){O.g=ZONE[0].slice();O.view=O.g.slice();SZ.sync()}if(!secs[5].on||!O.d||!O.map)return;
-  const e=calm?1:1-Math.exp(-dt*5);for(let i=0;i<3;i++)O.view[i]+=(O.g[i]-O.view[i])*e;
+  const e=calm?1:1-Math.exp(-dt*7);for(let i=0;i<3;i++)O.view[i]+=(O.g[i]-O.view[i])*e;if(Math.max(...O.g.map((v,i)=>Math.abs(v-O.view[i])))<O.g[2]*.0012)O.view=O.g.slice(); // no long creeping end
   if(!EX){const b=$('#sbx');if(sgc.canvas.width!=Math.round(b.clientWidth*D7())||sgc.canvas.height!=Math.round(b.clientHeight*D7()))sizeS()} // the bar of the hours above it may come later
-  const W=sgc.canvas.width,H=sgc.canvas.height,cw=W/D7(),ch=H/D7(),[ox,oy,sx,sy]=frame4(O.view,$('#sg')),ky=[W,H,ox.toFixed(5),oy.toFixed(5),sx.toFixed(5),O.sel].join(),same=ky==O.key;
-  if(!same){O.key=ky;const s=O.k+O.d.t;if(s!=DR7.sig){if(DR7.sig.slice(0,-16)!=O.k)DR7.born=T;DR7.sig=s}lay7(cw,ch,ox,oy,sx,sy)}
-  const quiet=calm||still||!!EX;if(same&&quiet)return;DR7.dt=(DR7.dt||0)+dt;if(same&&DR7.dt<.03)return;const st=Math.min(.06,DR7.dt);DR7.dt=0;
+  const W=sgc.canvas.width,H=sgc.canvas.height,cw=W/D7(),ch=H/D7(),[ox,oy,sx,sy]=frame4(O.view,$('#sg')),now=performance.now(),size=W+'x'+H,vk=[ox.toFixed(6),oy.toFixed(6),sx.toFixed(6)].join(),quiet=calm||still||!!EX,data=O.key!='on'||size!=DR7.size,went=vk!=DR7.vk;
+  let same=false;if(data||went&&(quiet||!DR7.L.length)){lay7(cw,ch,ox,oy,sx,sy,false);DR7.mv=0}else if(went){DR7.mv=now;lay7(cw,ch,ox,oy,sx,sy,true)}else if(DR7.mv&&now-DR7.mv>140){DR7.mv=0;lay7(cw,ch,ox,oy,sx,sy,false)}else same=true;O.key='on';DR7.vk=vk;DR7.size=size;
+  if(same&&quiet)return;DR7.dt=(DR7.dt||0)+dt;if(same&&DR7.dt<.03&&now-DR7.t0>400)return;const st=Math.min(.06,DR7.dt);DR7.dt=0;
   const c=sx2;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H);c.setTransform(D7(),0,0,D7(),0,0);
   // drops that run down the drop7: they stop, gather and run on, and leave a wet streak
   if(!quiet)for(const q of DR7.run){q.w-=st;if(q.w<0){q.w=q.v>0?.3+Math.random()*2.2:.5+Math.random()*1.3;q.go=q.v>0?0:40+Math.random()*120}q.v+=((q.go||0)-q.v)*Math.min(1,st*5);if(q.v<1)q.v=0;q.y+=q.v*st;q.x+=q.v*st*.12*Math.sin(q.y*.05+q.r*9);q.t.push([q.x,q.y]);if(q.t.length>26)q.t.shift();
     if(q.y>ch+30)run7(q);const A=q.t;if(A.length>2&&q.y-A[0][1]>4){const l=c.createLinearGradient(0,A[0][1],0,q.y);l.addColorStop(0,'#ffffff00');l.addColorStop(1,'#eaf6ff66');c.strokeStyle=l;c.lineWidth=q.r*1.1;c.lineCap='round';c.lineJoin='round';c.beginPath();A.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0],p[1]));c.stroke()}
     const z=q.r/8*30,s=1+Math.min(.5,q.v/200);c.drawImage(BD7,q.x-z/2,q.y-z*s/2,z,z*s)}
-  // the drops of the stations stay still, on whole pixels; they only grow in when another map is chosen
-  const z=DR7.z,a=quiet?1:clamp((T-DR7.born)/.35),u=1-(1-a)**3;c.setTransform(1,0,0,1,0,0);for(const p of DR7.L){const Z=z*D7(),s=Z*u;if(s>1)c.drawImage(AT7,p.cx*D7(),p.cy*D7(),Z,Z,Math.round(p.x*D7()-s/2),Math.round(p.y*D7()-s/2),s,s)}
+  // the drops of the stations: still on whole pixels while the map rests, and smoothly with it when it moves; a new one grows in once
+  const z=DR7.z,Z=z*D7(),k=quiet||DR7.mv?1:1-(1-clamp((now-DR7.t0)/300))**3,f=DR7.mv?v=>v:Math.round;c.setTransform(1,0,0,1,0,0);for(const p of DR7.L){const s=Z*(p.from+(1-p.from)*k);if(k==1)p.from=1;if(s>1)c.drawImage(AT7,p.cx*D7(),p.cy*D7(),Z,Z,f(p.x*D7()-s/2),f(p.y*D7()-s/2),s,s)}
   c.setTransform(1,0,0,1,0,0);c.drawImage(TX7,0,0)}
 $('#sbx').addEventListener('click',e=>{if(e.target.closest('button,#sd,.panel')||!O.map||SZ.moved())return;const b=$('#sx').getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,q=O.put.reduce((a,p)=>{const d=Math.hypot((p[0]-x)*.8,p[1]-y);return d<a[1]?[p,d]:a},[null,30])[0];O.sel=q?q[2]:null;O.key='';card2()});
 obsView(false);
