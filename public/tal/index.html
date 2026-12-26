@@ -8,7 +8,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;font:18px/1.4 Rubik,Arial,sans-serif;color:var(--ink);overflow-x:clip}
-html{background:#2F8FEA url(first-l.webp?v=e4fe92fd) center/cover no-repeat fixed}@media(max-aspect-ratio:85/100){html{background-image:url(first-p.webp?v=fad44604)}}
+html{background:#2F8FEA url(sky-l.webp?v=4e2ad874) center/cover no-repeat fixed}@media(max-aspect-ratio:85/100){html{background-image:url(sky-p.webp?v=31684a21)}}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 h1,h2,.deg,.tk b,.cover b,.panel h3{font-family:Karantina,Impact,sans-serif;font-weight:700}
 h2{font-size:min(11vw,19svh);line-height:.76;color:#fff;text-shadow:2px 2px 0 var(--ink),4px 4px 0 var(--ink),6px 6px 0 var(--ink)}
@@ -227,13 +227,18 @@ li span{flex-basis:92px;font-size:17px}
 .wh,.wl button{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;align-items:center;gap:6px;padding:0 16px}.wh{position:sticky;top:0;z-index:1;background:var(--ink);color:#fff;border-radius:16px;font-weight:700;font-size:16px;text-align:center;height:30px;align-self:start}.wl{grid-template-rows:30px}
 .wl button{border:0;border-radius:16px;background:#fffffff0;color:var(--ink);font:inherit;text-align:center;cursor:pointer;touch-action:manipulation;min-width:0}.wl button:hover{background:#FFF3C4}.wl button b{font-size:18px;font-weight:700;text-align:right;white-space:nowrap}.wl button span{display:flex;align-items:center;justify-content:center;gap:9px}.wl .we{width:min(42px,6svh);filter:none;animation:none!important}.wl i:not(.we){font:700 32px/.8 Karantina,Impact,sans-serif;direction:ltr}
 @media(max-width:899px),(max-aspect-ratio:1/1){.wl{left:9px;right:9px;bottom:0;padding-bottom:9px;grid-auto-rows:46px;gap:4px;border-radius:16px}.wh,.wl button{padding:0 10px;gap:2px;grid-template-columns:1.2fr 1fr 1fr 1fr}.wh{font-size:14px;height:26px}.wl{grid-template-rows:26px}.wl button b{font-size:15.5px}.wl .we{width:38px}.wl button span{gap:5px}.wl i:not(.we){font-size:27px}.wm #wa{display:none}}
+#pane{position:fixed;inset:0;width:100%;height:100lvh;pointer-events:none;background:url(sky-l.webp?v=4e2ad874) center/cover}@media(max-aspect-ratio:85/100){#pane{background-image:url(sky-p.webp?v=31684a21)}}
+#top{touch-action:pan-y}#top .st{padding:0}#top h1{--f:min(25vw,43svh);inset:92px max(60px,calc(50% - 620px)) auto auto;font-size:var(--f);line-height:.76;text-align:right;color:#fff;text-shadow:0 0 .16em #2a0a4a80,0 .012em .05em #2a0a4a80}
+#top .tal{--w:min(47vw,80svh);right:auto;left:max(20px,calc(50% - 600px));bottom:-8px;width:var(--w);margin:0;filter:drop-shadow(0 0 34px #1c083899)}#top .tal img{animation:none}
+.inv{position:absolute;z-index:2;right:max(60px,calc(50% - 620px));bottom:5.5svh;display:flex;align-items:center;gap:.3em;font:700 min(4.4vw,7.6svh)/1 Karantina,Impact,sans-serif;color:#fff;text-decoration:none;white-space:nowrap;padding:.24em .55em .17em;border-radius:1em;background:#ffffff30;border:2px solid #ffffffa0;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:0 2px 10px #2a0a4a90;transition:background .2s}.inv:hover{background:#ffffff55}.inv svg{width:.62em;margin-top:-.1em;animation:nod 1.1s ease-in-out infinite alternate}
+@media(max-width:899px),(max-aspect-ratio:1/1){#top h1{--f:min(51vw,27svh);inset:82px 18px auto auto}#top .tal{--w:min(97vw,calc(100svh - 70px - var(--g)*1.44));--g:min(51vw,27svh);left:max(-14px,calc(50% - var(--w)/2 - 14px))}.inv{right:50%;translate:50% 0;bottom:18px;font-size:min(9.4vw,6.4svh);padding:.32em .6em .24em;background:#2a0a4ab8}}
 </style></head><body>
-<div id="turn">מסובבים את הטלפון לאורך<br>והעולם חוזר</div><canvas id="world" aria-hidden="true"></canvas><canvas id="front" aria-hidden="true"></canvas>
+<div id="turn">מסובבים את הטלפון לאורך<br>והעולם חוזר</div><canvas id="world" aria-hidden="true"></canvas><canvas id="pane" aria-hidden="true"></canvas><canvas id="front" aria-hidden="true"></canvas>
 <nav aria-label="אזורי האתר"><a id="hm" href="#home" aria-label="לעמוד הראשי"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 3l9 9M6 10v11h12V10M10 21v-6h4v6" fill="none" stroke="#14141E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a><div class="cl"><a href="#forecast">תשקיף</a><a href="#radar">מכ״ם</a><a href="#alerts">התראות</a><a href="#maps">מפות</a><a href="#stations">תצפיות</a><a href="#talks">הרצאות</a><a href="#videos">סרטונים</a><a href="#book">ספר</a><a href="#contact">קשר</a></div></nav>
 <button id="still" aria-label="עצירת התנועה"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="pa" d="M5 3h5v18H5zM14 3h5v18h-5z"/><path class="pl" d="M6 3l15 9-15 9z"/></svg></button>
 <main>
 <!-- data-i="screens after the section starts when it flies in, when it leaves" (third and fourth: phone) -->
-<section id="top"><i id="home"></i><div class="st"><h1 class="it" data-d="0">טל שמאי</h1><svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="tb"><rect x="23" y="9" width="18" height="130" rx="9"/></clipPath></svg><p class="role it" data-d="0.1"><span>החזאי של חדשות 13</span></p><div class="tal it" data-d="0.5"><img src="tal.webp?v=33052b9f" alt="טל שמאי בחליפה ובעניבה אדומה" width="1346" height="1323"></div><div class="ths it" data-d="0.15"><div class="th hot"><svg viewBox="0 0 64 176" aria-hidden="true"><path d="M18 20a14 14 0 0 1 28 0v98a27 27 0 1 1-28 0Z" fill="#fff" stroke="#14141E" stroke-width="6"/><g clip-path="url(#tb)"><rect class="hg" id="hgA" x="20" y="38" width="24" height="140" fill="#FF5C39"/></g><circle cx="32" cy="141" r="19" fill="#FF5C39"/><circle cx="25" cy="133" r="5" fill="#fff" opacity=".8"/><path d="M46 34h-9M46 54h-9M46 74h-9M46 94h-9" stroke="#14141E" stroke-width="4"/></svg><p id="thA"></p></div><div class="th cold"><svg viewBox="0 0 64 176" aria-hidden="true"><path d="M18 20a14 14 0 0 1 28 0v98a27 27 0 1 1-28 0Z" fill="#fff" stroke="#14141E" stroke-width="6"/><g clip-path="url(#tb)"><rect class="hg" id="hgB" x="20" y="94" width="24" height="140" fill="#1577FF"/></g><circle cx="32" cy="141" r="19" fill="#1577FF"/><circle cx="25" cy="133" r="5" fill="#fff" opacity=".8"/><path d="M46 34h-9M46 54h-9M46 74h-9M46 94h-9" stroke="#14141E" stroke-width="4"/></svg><p id="thB"></p></div></div><a class="go it" data-d="0" href="#forecast" aria-label="גוללים פנימה"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 14l18 16 18-16M12 32l18 16 18-16" fill="none" stroke="#14141E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
+<section id="top"><i id="home"></i><div class="st"><h1 class="it" data-d="0">טל<br>שמאי</h1><div class="tal it" data-d="0.4"><img src="tal7.webp?v=e67b42bd" alt="טל שמאי בחליפה ובעניבה אדומה" width="884" height="877"></div><a class="inv it" data-d="0.1" href="#forecast"><span>בואו לגלות את מזג האוויר</span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M12 20l18 18 18-18" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></section>
 <section id="f"><i id="forecast"></i><div class="st"><div class="tv it" data-d=".1"><div class="mp"><canvas id="fm" aria-hidden="true"></canvas></div><div class="sl" tabindex="0" role="region" aria-label="תשקיף לשבעה ימים, מחליקים בין הימים"></div><div id="more" role="dialog" aria-label="התשקיף המלא" hidden></div><div id="tw" role="group" aria-label="מה מציגים"><button aria-pressed="true">מזג אוויר</button><button aria-pressed="false">לבוש</button></div><button id="wa" hidden>לעדכן מהערוץ</button><button class="ar" id="pv" aria-label="ליום הקודם"><svg viewBox="0 0 20 20"><path d="M7 3l7 7-7 7" fill="none" stroke="#14141E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="ar" id="nx" aria-label="ליום הבא"><svg viewBox="0 0 20 20"><path d="M13 3l-7 7 7 7" fill="none" stroke="#14141E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="wk it" data-d=".6"></div></div></section>
 <section id="r"><i id="radar"></i><div class="st"><div class="rh"><h2 class="it" data-d="0">מכ״ם גשם</h2><p class="ck it" data-d=".2"><small></small><span></span></p></div><div class="rd it" data-d=".25"><canvas id="gl"></canvas><canvas id="gt" role="img" aria-label="מפת מכ״ם הגשם של ישראל"></canvas><div class="zn"><button data-z="0" aria-pressed="true">כל הארץ</button><button data-z="1" aria-pressed="false">צפון</button><button data-z="2" aria-pressed="false">מרכז</button><button data-z="3" aria-pressed="false">דרום</button></div><div class="zb"><button id="zi" aria-label="להתקרב">+</button><button id="zo" aria-label="להתרחק" disabled>−</button><button id="rx" class="xp" aria-label="שמירת המפה כתמונה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M6.5 10l5.5 5.5 5.5-5.5M4 16v4.5h16V16" fill="none" stroke="#14141E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="lg"></div></div>
 <div class="rc it" data-d=".6"><button id="pl" aria-label="ניגון"></button><button class="sp" id="bk" aria-label="חמש דקות אחורה"><svg viewBox="0 0 20 20"><path d="M4 3l9 7-9 7zM14 3h3v14h-3z"/></svg></button><div class="sc"><canvas></canvas><input type="range" min="0" value="0" step="1" aria-label="שעת המכ״ם"></div><button class="sp" id="fw" aria-label="חמש דקות קדימה"><svg viewBox="0 0 20 20"><path d="M16 3l-9 7 9 7zM3 3h3v14H3z"/></svg></button><button id="nw">עכשיו</button></div></div></section>
@@ -337,7 +342,7 @@ function size(){const cw=document.documentElement.clientWidth,f=$('#world');u=se
   W=cw;H=f.offsetHeight;phone=matchMedia('(max-width:899px),(max-aspect-ratio:1/1)').matches;D=Math.min(devicePixelRatio||1,2,Math.sqrt(2.4e6/(W*H)));
   for(const c of[wc,fc]){c.canvas.width=Math.round(W*D);c.canvas.height=Math.round(H*D)}
   for(const s of secs)for(const o of s.its){let x=o.e.offsetWidth/2,y=o.e.offsetHeight/2,e=o.e;while(e&&e!==s.st){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}o.x=x-W/2;o.y=y-u*.44;o.h=o.e.offsetHeight}
-  layTV();sizeR();sizeM();sizeA();sizeS();choose()}
+  layTV();sizeR();sizeM();sizeA();sizeS();choose();P0.size()}
 function fly(){ // true perspective: things grow from the horizon and pass the camera on the way out
   for(const s of secs){const x=at-s.i,on=Math.abs(x)<1&&(x>-.76)&&(x<.52);if(s.on!==on){s.on=on;s.st.style.visibility=on?'visible':'hidden'}if(!on)continue;
     for(const o of s.its){const p=x>=0?1:clamp((x+1-.25-.17*o.d)/.46),r=x<=0?0:clamp((x-.03-.08*o.d)/.4),y=o.e.style;
@@ -470,8 +475,7 @@ function draw(){const now=isr(),today=now.slice(0,10);data.days=data.days.filter
     <div class="hd"><h2>${D.getDay()==6?'שבת':'יום '+DAY[D.getDay()]}<small>${D.getDate()}.${D.getMonth()+1}</small></h2>${mine?`<p class="my">התחזית של טל${d.date==tal.t.slice(0,10)?', '+tal.t.slice(11):''}</p>`:''}<p class="my hn">לחצו על מקום ללבוש לפי שעות</p><p class="label tx w" data-t="${esc(tx)}"${mine?` data-o="${esc(mine.full)}"`:''}></p><p class="label tx c" data-t="${esc(wt)}"></p>${i?'':al}<div class="fc"><span>סיכוי לגשם בתל אביב: ${d.chance}%</span><span>משבי רוח: ${d.gust} קמ״ש</span></div></div></article>`}).join('');
   wk.innerHTML=data.days.map((d,i)=>{const D=new Date(d.date+'T12:00'),c=d.c['תל אביב']||Object.values(d.c)[0];return `<button aria-label="יום ${DAY[D.getDay()]}"><span>${i?DS[D.getDay()]:'היום'}</span>${icon(c[0],c[3],c[4])}${wr(c[6])}<b><i>${c[2]}</i><i>${c[1]}</i></b></button>`}).join('');
   [...wk.children].forEach((b,i)=>b.onclick=()=>pick(i));mark(Math.min(day,data.days.length-1));pick(day,false);
-  const st=data.st;
-  const o=[...st].sort((a,b)=>b.td-a.td);for(const[id,s]of[['A',o[0]],['B',o.at(-1)]]){$('#th'+id).innerHTML=`<b>${s.td.toFixed(1)}°</b>${s.n}`;$('#hg'+id).setAttribute('y',110-4.4*clamp(s.td,-3,24))}}
+  const st=data.st;}
 /* ---------- the forecast stage: a 3D model of the country with the day's weather happening on it ---------- */
 const DIO={"w": 768, "h": 1427, "p": {"חרמון": [0.7959, 0.0583], "טבריה": [0.7042, 0.1914], "חיפה": [0.4829, 0.1883], "תל אביב": [0.4013, 0.3398], "ירושלים": [0.5728, 0.3961], "אשדוד": [0.347, 0.4004], "ים המלח": [0.6566, 0.4852], "באר שבע": [0.4065, 0.5197], "מצפה רמון": [0.404, 0.6617], "אילת": [0.4674, 0.9267]}},dio=new Image;dio.src='dio.webp?v=673ce817';
 const LEFT=['חיפה','תל אביב','אשדוד','באר שבע','מצפה רמון'],SPOT=Object.entries(DIO.p).sort((a,b)=>a[1][1]-b[1][1]);
@@ -961,18 +965,72 @@ function paint(o,dt){if(!o.w||!o.h)return;o.c.setTransform(o.d,0,0,o.d,0,0);if(o
 const box=new ResizeObserver(es=>{for(const e of es){const o=items.find(i=>i.el===e.target);o.w=e.contentRect.width;o.h=e.contentRect.height;o.d=Math.min(devicePixelRatio||1,2);o.el.width=Math.round(o.w*o.d);o.el.height=Math.round(o.h*o.d);if(still)for(let i=0;i<(o.k=='wind'?50:1);i++)paint(o,o.k=='wind'?.03:0)}});items.forEach(o=>box.observe(o.el));
 
 addEventListener('pointermove',e=>{if(e.pointerType=='mouse')mx=e.clientX/innerWidth-.5});
+/* ---------- the home page: a window after the rain. Drops land, grow, run down and bend the sky behind them; a finger or the mouse wipes the glass ---------- */
+const pane=$('#pane'),P0={ok:false,k:'',v:-1,wipe:[],px:null};
+{const gl=pane.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')};
+let U,tx=[],q=1,w0=0,h0=0,drops=[],dots,wet,fog,SP=[],im=[],need=true,acc=0;
+// a drop as a picture: red and green say which way its surface leans, blue how thick it is
+function sprites(){const N=64;for(let s=0;s<10;s++){const c=cv(N,N),d=c.createImageData(N,N),a=rnd(s,1)*6,b=rnd(s,2)*6,e=s<5?.05:.13;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=(x+.5)/N*2-1,Y=(y+.5)/N*2-1,t=Math.atan2(Y,X),R=.93-e+e*(.6*Math.sin(2*t+a)+.4*Math.sin(3*t+b)),r=Math.hypot(X,Y)/R,i=(y*N+x)*4;
+  d.data[i]=128+clamp(X/R,-1,1)*127;d.data[i+1]=128+clamp(Y/R,-1,1)*127;d.data[i+2]=Math.sqrt(Math.max(0,1-r*r))*255;d.data[i+3]=clamp((1.04-r)*7)*255}c.putImageData(d,0,0);SP.push(c.canvas)}}
+const spr=(c,x,y,r,s,k=1)=>c.drawImage(SP[s],x-r,y-r*k,2*r,2*r*k);
+const hole=(c,x,y,r)=>{c.globalCompositeOperation='destination-out';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.globalCompositeOperation='source-over'};
+function speck(x,y,r){hole(dots,x,y,r*1.5);spr(dots,x,y,r,Math.random()*10|0,1+Math.random()*.25)}
+const tiny=()=>.7+Math.random()**4*4.4,big=(x,y,r)=>drops.push({x,y,r,v:0,go:0,s:Math.random()*10|0,t:0,w:Math.random()*9});
+function shader(){const V='attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}',Fs=`precision highp float;varying vec2 p;uniform sampler2D S,B,D,M;uniform vec2 z,o,R;uniform float t;
+vec2 sky(vec2 q){q+=.0035*vec2(sin(q.y*9.+t*.31)+sin(q.x*7.-t*.23),sin(q.x*8.+t*.27));return clamp((q-.5)*z+.5+o,.002,.998);}
+void main(){float cl=smoothstep(.12,.6,texture2D(M,p).a);vec3 far=texture2D(S,sky(p)).rgb,mist=texture2D(B,sky(p)).rgb;
+ vec3 c=mix(mist*.93+.055,far,.1+.9*cl);vec4 d=texture2D(D,p);float a=smoothstep(.3,.7,d.a);
+ float sh=smoothstep(.3,.7,texture2D(D,p-vec2(0.,3.2)/R).a);c*=1.-.32*sh*(1.-a);
+ if(a>0.){vec2 n=d.rg*2.-1.;float r=clamp(length(n),0.,1.);vec2 e=p-n*vec2(.2,.17)*(.5+.5*r);vec3 w=texture2D(S,sky(e)).rgb;w=w*(1.12-.62*smoothstep(.62,1.,r)*(.55-.45*n.y));
+  w+=.55*smoothstep(.5,.95,r)*max(0.,n.y)*smoothstep(1.,.9,r)*(texture2D(B,sky(p)).rgb+.25);
+  w+=smoothstep(.27,.12,length((n-vec2(-.36,-.44))*vec2(1.,1.35)))*.9;c=mix(c,w,a);}
+ gl_FragColor=vec4(c,1.);}`;
+  const pr=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,V],[gl.FRAGMENT_SHADER,Fs]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(h);gl.attachShader(pr,h)}
+  gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  U=Object.fromEntries(['S','B','D','M','z','o','R','t'].map(n=>[n,gl.getUniformLocation(pr,n)]));gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  tx=[0,1,2,3].map(i=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);return x});['S','B','D','M'].forEach((n,i)=>gl.uniform1i(U[n],i))}
+const put=(i,s)=>{gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s)};
+function start(){if(!gl)return;try{sprites();shader();P0.ok=true}catch(e){console.warn('glass',e)}}
+P0.size=()=>{if(!P0.ok)return;const k=W/H<.85?'p':'l';if(P0.k!=k){P0.k=k;P0.in=0;[`sky-${k}.webp`,`fog-${k}.webp`].forEach((u,i)=>{const g=im[i]=new Image;g.onload=()=>{if(im[i]!==g)return;put(i,g);P0.in++;need=true};g.src=u})}
+  if(w0==W&&h0==H)return;w0=W;h0=H;q=Math.min(devicePixelRatio||1,2,Math.sqrt(1.9e6/(W*H)));pane.width=Math.round(W*q);pane.height=Math.round(H*q);gl.viewport(0,0,pane.width,pane.height);
+  const Q=Math.min(q,Math.sqrt(1.2e6/(W*H))),dw=Math.round(W*Q),dh=Math.round(H*Q);dots=cv(dw,dh);wet=cv(dw,dh);fog=cv(Math.ceil(W/4),Math.ceil(H/4));for(const c of[dots,wet])c.setTransform(Q,0,0,Q,0,0);fog.setTransform(.25,0,0,.25,0,0);
+  const A=W*H/1e4;for(let i=0;i<A*44;i++)speck(Math.random()*W,Math.random()*H,tiny());drops=[];for(let i=0;i<A*2.7;i++)big(Math.random()*W,Math.random()*H,3.4+Math.random()**2.6*9);
+  for(let i=0;i<150;i++)step(1/30);need=true};
+function step(dt){const A=W*H/1e4;acc+=dt*A*.5;while(acc>1){acc--;speck(Math.random()*W,Math.random()*H,tiny())}
+  if(drops.length<A*3&&Math.random()<dt*A*.1)big(Math.random()*W,Math.random()*H,3+Math.random()**3*8);
+  for(const d of drops){if(d.dead)continue;if(!d.go){d.r+=dt*.13*Math.random();if(d.r>8.5&&Math.random()<dt*(d.r-8)*.055){d.go=1;hole(dots,d.x,d.y,d.r)}continue}
+    const vt=(d.r-4)*(26+22*Math.sin(d.y*.021+d.w));d.v+=(Math.max(6,vt)-d.v)*Math.min(1,dt*3);const y=d.y;d.y+=d.v*dt;d.x+=Math.sin(d.y*.035+d.w)*d.v*dt*.13;
+    dots.lineCap='round';dots.lineWidth=d.r*1.7;dots.globalCompositeOperation='destination-out';dots.beginPath();dots.moveTo(d.x,y-2);dots.lineTo(d.x,d.y);dots.stroke();dots.globalCompositeOperation='source-over';
+    fog.globalAlpha=.55;fog.fillStyle='#000';fog.beginPath();fog.arc(d.x,d.y,d.r*.95,0,TAU);fog.fill();fog.globalAlpha=1;
+    d.t-=d.y-y;if(d.t<0){d.t=5+Math.random()*26;const r=.8+Math.random()**2*d.r*.27;speck(d.x+(Math.random()-.5)*d.r*.7,d.y-d.r*1.5,r);d.r-=r*r*r/(d.r*d.r)*1.6+.03}
+    for(const e of drops)if(e!==d&&!e.dead&&Math.abs(e.x-d.x)<(e.r+d.r)*.8&&Math.abs(e.y-d.y)<(e.r+d.r)*.85&&(e.r<=d.r||!e.go)){e.dead=1;d.r=Math.min(15,Math.cbrt(d.r**3+e.r**3));d.x+=(e.x-d.x)*.25}
+    if(d.r<4.2){d.go=0;d.v=0}if(d.y>H+30)d.dead=1}
+  drops=drops.filter(d=>!d.dead)}
+P0.rub=(x,y)=>{if(!P0.ok||!dots)return;const a=P0.px||[x,y],R=phone?27:34,L=Math.hypot(x-a[0],y-a[1]);for(const[c,w]of[[dots,2*R],[fog,2.3*R]]){c.lineCap='round';c.lineWidth=w;c.strokeStyle='#000';c.globalCompositeOperation=c===dots?'destination-out':'source-over';c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(x,y+.01);c.stroke();c.globalCompositeOperation='source-over'}
+  const n=Math.max(1,Math.ceil(L/R));for(const d of drops)for(let i=0;i<=n;i++)if(Math.hypot(d.x-a[0]-(x-a[0])*i/n,d.y-a[1]-(y-a[1])*i/n)<R+d.r*.4){d.dead=1;break}drops=drops.filter(d=>!d.dead);
+  P0.run=(P0.run||0)+L;if(P0.run>90){P0.run=0;big(x+(Math.random()-.5)*R,Math.max(y,a[1])+R+4,7+Math.random()*4);drops.at(-1).go=1}P0.px=[x,y];need=true};
+let nf=0;
+P0.draw=dt=>{const v=1-clamp((at-.06)/.5);if(P0.v!==v){P0.v=v;pane.style.opacity=v;pane.style.visibility=v?'visible':'hidden';pane.style.transform=calm||v==1?'none':`scale(${(1+(1-v)**2*.7).toFixed(4)})`;need=true}
+  if(!v||!P0.ok||P0.in<2)return;if(!dt&&!need)return;need=false;if(dt){step(dt);if(++nf%9==0){hole(fog,W/2,H/2,0);fog.globalCompositeOperation='destination-out';fog.globalAlpha=.022;fog.fillRect(0,0,W,H);fog.globalAlpha=1;fog.globalCompositeOperation='source-over'}}
+  wet.save();wet.setTransform(1,0,0,1,0,0);wet.clearRect(0,0,wet.canvas.width,wet.canvas.height);wet.drawImage(dots.canvas,0,0);wet.restore();for(const d of drops){const k=1.08+clamp(d.v/420)*.7;spr(wet,d.x,d.y-(k-1)*d.r*.5,d.r,d.s,k)}
+  put(2,wet.canvas);put(3,fog.canvas);const g=im[0],s=Math.max(W/g.width,H/g.height)*1.05;gl.uniform2f(U.z,W/(g.width*s),H/(g.height*s));gl.uniform2f(U.o,sx*.03+Math.sin(T*.07)*.008,Math.sin(T*.09)*.008);gl.uniform2f(U.R,W,H);gl.uniform1f(U.t,T);gl.drawArrays(gl.TRIANGLES,0,3)};
+pane.addEventListener('webglcontextlost',e=>{e.preventDefault();P0.ok=false});pane.addEventListener('webglcontextrestored',()=>{SP=[];w0=0;P0.k='';start();P0.size()});
+start();
+addEventListener('pointermove',e=>{if(at>.3||e.target.closest?.('nav,button')){P0.px=null;return}for(const c of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])P0.rub(c.clientX,c.clientY)},{passive:true});
+for(const k of['pointerup','pointercancel','pointerleave'])addEventListener(k,()=>P0.px=null);addEventListener('pointerdown',e=>{P0.px=null;if(at<.3&&e.pointerType!='mouse')P0.rub(e.clientX,e.clientY)},{passive:true})}
 let n=0;
 function tick(ms){requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/1000);last=ms;const go=scrollY/u;
   S=calm||Math.abs(go-S)>12?go:S+(go-S)*(1-Math.exp(-dt*10));if(Math.abs(go-S)<.0004)S=go;if(!still){T+=dt;sx+=(mx-sx)*.05}
   at=clamp(S/G,0,9);w=place(at);const rest=clamp(1-Math.abs(at-Math.round(at))*5);
   if(calm)w=STOP[Math.round(at)];else w=clamp(w+Math.sin(T*.5)*.055*rest,0,7);
   wc.setTransform(D,0,0,D,0,0);fc.setTransform(D,0,0,D,0,0);fc.clearRect(0,0,W,H);
-  film(wc);if(!calm){puff(wc,false);
+  film(wc);P0.draw(still?0:dt);if(!calm&&P0.v<1){puff(wc,false);
     const r=near(2,.75),s=near(4,.7),v=near(3,.6),nt=near(7,.3),sn=near(6,.6);
     if(r>0){rain(wc,W,H,T,110*r);if(rest<.9)rain(fc,W,H,T+7,16*r*(1-rest))}
     if(s>0){if(s>.6)strike(wc,W,H,T,3.6);rain(wc,W,H,T,120*s,.4,1.3);rain(fc,W,H,T+7,18*s,.4,1.3)}
     if(v>0)gusts(wc,W,H,T,v);if(nt>.5)meteors(wc,W,H,T);if(sn>0){snow(wc,W,H,T,90*sn,4,14);snow(fc,W,H,T,12*sn,8,24)}const gl=Math.max(r,s*.8,near(5,.5)*.6);if(gl>.05)lens(wc,gl);
-    if(w<.6)motes(fc,W,H,T);puff(fc,true)}
+    puff(fc,true)}
   fly();stage(still?0:dt);radar(dt);maps(dt);alerts(dt);obs(dt);for(const o of items)if(!still&&o.s.on&&o.it.style.visibility!='hidden')paint(o,dt);
   if(n++%2==0)warm();if(n%8==0){load();nav()}}
 fresh();setInterval(fresh,15e4);setInterval(async()=>{if(!X.now)return;try{X.now=await(await live('alerts.json')).json();status()}catch{}},15e4);size();addEventListener('resize',()=>{if(document.documentElement.clientWidth!=W||Math.abs(innerHeight-H)>140)size()});document.fonts?.ready.then(size);addEventListener('load',size);
