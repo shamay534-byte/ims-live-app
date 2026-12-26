@@ -391,13 +391,16 @@ let data=null,day=0,raw='',tal={},EX=null; // EX = size of a picture being made,
 // the owner's own words, cut into days. The channel's style is a paragraph a day ("*בשני* בבוקר…"): the opening summary and the sign-off stay out.
 // A message without such paragraphs is cut by sentences instead
 const DN='ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת',DHEAD=new RegExp(`^(?:ה?תחזית\\s+)?(?:(היום|הלילה|הערב|מחרתיים|מחר)|(?:[לב]?יום\\s+|[לב])(${DN})|(שבת)|[לב]?(סוף השבוע))(?:\\s*(?:עד|ו|-|–)\\s*(?:יום\\s+)?(${DN}))?(?=[\\s:,.()\\-–]|$)(?!\\s+(?:שלום|טוב))`);
+// the day stands in the title, so its name goes from the opening: "בשני בבוקר…" -> "בבוקר…". A name that the sentence leans on ("שבת מעוננת") stays, and so do "הלילה" and "הערב"
+const bare=t=>{const i=t.search(/[א-ת]/);if(i<0)return t;const e=t.slice(0,i),r=t.slice(i),m=r.match(DHEAD);if(!m||/^(הלילה|הערב)$/.test(m[1]))return t;const q=r.slice(m[0].length),par=q.match(/^\s*\([^)]*\)/)?.[0]||'',z=q.slice(par.length);
+  if((m[3]||m[4]&&!/^[לב]/.test(m[0]))&&!par&&!/^\s*[:,\-–]/.test(z))return t;const w=z.replace(/^[\s:,.\-–]+/,'');return w?e+w:t};
 function talDays(o){const out={};if(!o?.text)return out;const d0=o.t.slice(0,10),day=n=>{const d=new Date(d0+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},w0=new Date(d0+'T12:00Z').getUTCDay(),to=n=>(DAY.indexOf(n)-w0+7)%7;
   const head=t=>{const m=t.replace(/^[^א-ת]+/,'').match(DHEAD);if(!m)return null;const a=m[1]?{'מחר':1,'מחרתיים':2}[m[1]]||0:m[4]?to('שישי'):to(m[2]||m[3]),b=m[5]?to(m[5]):a;return b>a&&b-a<6?Array.from({length:b-a+1},(_,i)=>a+i):[a]};
   const P=o.text.split(/\n\s*\n/).map(p=>p.split('\n').map(l=>l.trim()).filter(Boolean)).filter(p=>p.length),byLine=P.flat().filter(head).length>1;let cur=byLine?null:[0];
   const add=(t,glue)=>{for(const n of cur||[]){const q=out[day(n)]||=[];if(glue&&q.length)q[q.length-1]+=' '+t;else q.push(t)}};
   for(const p of P)for(const[i,l]of p.entries()){if(byLine){const h=head(l);if(h)cur=h;else if(!i&&!p.some(head)&&(l.length<60||/אינסטגרם|וואטסאפ|טל שמאי/.test(l)))break;add(l)}else l.replace(/([.!?])\s+/g,'$1\n').split('\n').forEach((t,k)=>{const h=head(t);if(h)cur=h;add(t,k&&!h)})}
   const hi=/^[^א-ת]*(?:היי|שלום|בוקר|ערב|לילה|צהריים|שבוע|שבת|חג|יום)\s+(?:טוב|שלום|שמח|מצוין|נהדר|מקסים|אור|חברים|לכולם)[^א-ת]*(?:לכולם|חברים)?[^א-ת]*$/;
-  for(const k in out){const a=out[k].map(t=>t.replace(/^([^א-ת]*)(?:מחרתיים|מחר)[\s:,\-–]+/,'$1'));out[k]={full:a.join('\n'),flat:a.filter((t,i)=>a.length<2||i||!hi.test(t)).map(t=>t.replace(/^[^א-ת0-9]+/,'')).map(t=>/[.!?:,]$/.test(t)?t:t+'.').join(' ')}}return out}
+  for(const k in out){const a=out[k].map(bare);out[k]={full:a.join('\n'),flat:a.filter((t,i)=>a.length<2||i||!hi.test(t)).map(t=>t.replace(/^[^א-ת0-9]+/,'')).map(t=>/[.!?:,]$/.test(t)?t:t+'.').join(' ')}}return out}
 const sl=$('.sl'),wk=$('.wk');
 function pick(i,smooth=true){i=clamp(i,0,data.days.length-1);sl.scrollTo({left:-i*sl.clientWidth,behavior:smooth&&!calm?'smooth':'auto'})}
 function mark(i){if(i!=day)$('#more').hidden=true;day=i;[...wk.children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));[...sl.children].forEach((e,k)=>{e.classList.toggle('on',k==i);e.inert=k!=i});$('#pv').disabled=i==0;$('#nx').disabled=i==sl.children.length-1}
