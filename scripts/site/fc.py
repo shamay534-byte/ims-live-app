@@ -103,7 +103,7 @@ def hours(S,E):
         yk=[h for h in range(24) if Y[h] is not None]
         if len(yk)>=18:Y=[Y[min(yk,key=lambda q:abs(q-h))] for h in range(24)]
         else:Y=None
-        out[str(d)]={n:[[round(float(R[h][0][j])) if q==0 else round(float(R[h][q][j]),1) if q==2 else round(float(R[h][q][j])) for h in range(24)] for q in range(4)]+([[round(float(Y[h][q][j])) for h in range(24)] for q in range(3)] if Y else []) for j,n in enumerate(P)}
+        out[str(d)]={n:[[round(float(R[h][0][j])) if q==0 else round(float(R[h][q][j]),2) if q==2 else round(float(R[h][q][j])) for h in range(24)] for q in range(4)]+([[round(float(Y[h][q][j])) for h in range(24)] for q in range(3)] if Y else []) for j,n in enumerate(P)}
     return out
 PART=[(6,23),(6,11),(11,17),(17,23)] # the day, morning, noon, evening
 def chance(D):
