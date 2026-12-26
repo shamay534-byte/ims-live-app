@@ -76,7 +76,7 @@ def late():
             if len(A)>4:q=list(zip(*[split(c,[v[j][i-1]*(1-f)+v[j][i]*f for j in(4,5,6)]) for c,v in zip(o[str(r0+h)][1],V)]));o[str(r0+h)]+=[list(x) for x in q]
     return o
 def hours(S,E):
-    """-> {date: {place: [[temperature], [cloud], [rain mm], [gust]] of the 24 hours}}: the mean of ICON and COSMO, else ECMWF"""
+    """-> {date: {place: [[temperature], [cloud], [rain mm], [gust], and [low], [middle], [high cloud]] of the 24 hours}}: the mean of ICON and COSMO, else ECMWF"""
     out={};d0=datetime.now(IL).date()
     for i in range(8):
         d=d0+timedelta(i);R=[]
@@ -85,7 +85,13 @@ def hours(S,E):
         ok=[h for h in range(24) if R[h] is not None]
         if len(ok)<18:continue
         R=[R[min(ok,key=lambda q:abs(q-h))] for h in range(24)] # an hour that no run holds takes its neighbour
-        out[str(d)]={n:[[round(float(R[h][0][j])) if q==0 else round(float(R[h][q][j]),1) if q==2 else round(float(R[h][q][j])) for h in range(24)] for q in range(4)] for j,n in enumerate(P)}
+        Y=[]
+        for h in range(24): # the clouds of every hour by height, from COSMO and ECMWF
+            k=str(int(datetime(d.year,d.month,d.day,h,tzinfo=IL).timestamp())//3600);L=[Q[k][4:7] for Q in(S.get('c',{}),E) if len(Q.get(k,[]))>6];Y.append(np.mean(np.array(L,float),0) if L else None)
+        yk=[h for h in range(24) if Y[h] is not None]
+        if len(yk)>=18:Y=[Y[min(yk,key=lambda q:abs(q-h))] for h in range(24)]
+        else:Y=None
+        out[str(d)]={n:[[round(float(R[h][0][j])) if q==0 else round(float(R[h][q][j]),1) if q==2 else round(float(R[h][q][j])) for h in range(24)] for q in range(4)]+([[round(float(Y[h][q][j])) for h in range(24)] for q in range(3)] if Y else []) for j,n in enumerate(P)}
     return out
 if __name__=='__main__':
     old={}
@@ -98,7 +104,7 @@ if __name__=='__main__':
     o=days(S);E=late();H=hours(S,E);far=[]
     for d,c in H.items(): # the later days: rain, clouds, gusts and snow of ECMWF; the page keeps the service's temperatures there
         if d in o:continue
-        far.append(d);o[d]={n:[max(t),min(t),round(sum(cl[7:17])/10),round(sum(mm[6:23]),1),max(gu[6:19]),round(sum(m for m,q in zip(mm[6:23],t[6:23]) if q<=1),1)] for n,(t,cl,mm,gu) in c.items()}
+        far.append(d);o[d]={n:[max(t),min(t),round(sum(cl[7:17])/10),round(sum(mm[6:23]),1),max(gu[6:19]),round(sum(m for m,q in zip(mm[6:23],t[6:23]) if q<=1),1)] for n,(t,cl,mm,gu,*_) in c.items()}
     for d,c in o.items(): # how high the clouds are: a seventh value, [low, middle, high]
         for n,l in sky(S,E,datetime.strptime(d,'%Y-%m-%d').date()).items():c[n].append(l)
     json.dump(S,open(f'{OUT}/fc-h.json','w'),separators=(',',':'));json.dump({'run':{k:MAN[k]['run'] for k in'ic'},'d':o,'e':far,'h':H},open(f'{OUT}/fc.json','w'),ensure_ascii=False,separators=(',',':'))
