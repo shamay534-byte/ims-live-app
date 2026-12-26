@@ -2,9 +2,15 @@ name: Personal site live data
 
 # Refreshes the forecast, station readings, rain radar and rain outlook of public/tal every 3 minutes
 # and keeps them as the single commit of the site-data branch, which the page reads directly.
-# Each run lasts about 5.5 h and then starts the next one; the hourly schedule revives it if it dies.
+# Each run lasts about 5.5 h; the hourly schedule keeps the next one waiting, so it takes over at once.
+# With the secrets ALERT_PLACES, GMAIL_USER and GMAIL_APP_PASSWORD it also emails before rain arrives.
 on:
   workflow_dispatch:
+    inputs:
+      test_mail:
+        description: Send a test alert email
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['.github/workflows/site-live.yml', 'scripts/site/**', 'scripts/site_live.py']
@@ -13,7 +19,7 @@ on:
 
 concurrency:
   group: site-live
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -33,6 +39,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          ALERT_PLACES: ${{ secrets.ALERT_PLACES }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEST: ${{ inputs.test_mail && '--test' || '' }}
         run: |
           set -u
           mkdir live
@@ -51,6 +61,7 @@ jobs:
           end=$(( $(date +%s) + 330 * 60 )); last=''
           while [ "$(date +%s)" -lt "$end" ]; do
             if timeout 170 python scripts/site/live.py live; then
+              if timeout 120 python scripts/site/mail_alerts.py live "$RUNNER_TEMP/alerts.state" $TEST; then TEST=''; fi
               now=$(cat live/*.json | sha256sum)
               if [ "$now" != "$last" ]; then
                 ( cd live && git add -A && { git commit -q --amend -m "Live data" 2>/dev/null || git commit -q -m "Live data"; } && git push -q -f origin site-data ) && last=$now
