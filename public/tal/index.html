@@ -353,7 +353,7 @@ const WEAR={"shirt": "<path d=\"M62 62 30 80 12 148l27 9 12-38v66h98v-66l12 38 2
 function dress(d){const t=d.c['תל אביב']?.[2]??20,wet=d.mm>=1||d.chance>=50;
   return wet?(t<=16?['puffer','מעיל חם, צעיף ומטרייה']:['rain','מעיל, מגפיים ומטרייה']):t<17?['puffer','מעיל חם וצעיף']:/גשם|טפטוף/.test(d.text)?['shirt','שכבה דקה ומטרייה בתיק']:t<22?['hoodie','קפוצ׳ון וזהו']:['shirt','חולצה מספיקה']}
 // the day's text: whole sentences only, as many as fit; the rest opens on a tap
-function fitText(){const mo=$('#more');for(const e of $$('.dy .tx')){const S=e.dataset.t.replace(/\s+/g,' ').split('. ').map((x,i,a)=>i<a.length-1?x+'.':x),lh=parseFloat(getComputedStyle(e).lineHeight),max=phone?lh*3+2:Math.max(lh*4,$('.tv').clientHeight*.4)+24;let n=S.length;
+function fitText(){const mo=$('#more');for(const e of $$('.dy .tx')){const S=e.dataset.t.replace(/\s+/g,' ').split('. ').map((x,i,a)=>i<a.length-1?x+'.':x),lh=parseFloat(getComputedStyle(e).lineHeight),max=phone?lh*3+2:(e.dataset.o?Math.max(lh*3,$('.tv').clientHeight*.4-110):Math.max(lh*4,$('.tv').clientHeight*.4))+24;let n=S.length;
   const put=()=>{e.textContent=S.slice(0,n).join(' ');if(n<S.length){const b=document.createElement('button');b.className='mr';b.textContent='עוד';b.onclick=()=>{const d=data.days[day],h=e.parentElement.querySelector('h2');mo.innerHTML=`<h3>${h.firstChild.textContent} ${h.lastChild.textContent}</h3><p style="white-space:pre-line">${esc(e.dataset.o||e.dataset.t)}</p><p class="ex">סיכוי לגשם בתל אביב: ${d.chance}%<br>משבי רוח: ${d.gust} קמ״ש</p><button class="btn y">סגירה</button>`;mo.hidden=false;mo.lastChild.onclick=()=>{mo.hidden=true};mo.lastChild.focus({preventScroll:true})};e.append(' ',b)}};
   e.style.fontSize='';put();while(n>1&&e.offsetHeight>max){n--;put()}for(let f=14;f>11&&e.offsetHeight>max;f-=.5){e.style.fontSize=f+'px'}}}
 const SKY={1250:'בהיר',1220:'מעונן חלקית',1230:'מעונן',1530:'מעונן חלקית, ייתכן גשם',1540:'מעונן, ייתכן גשם',1560:'מעונן עם גשם קל',1140:'גשום',1020:'סופות רעמים',1510:'סוער',1160:'ערפל',1570:'אביך',1010:'סופות חול',1310:'חם',1580:'חם מאוד',1320:'קר',1590:'קר מאוד',1300:'קרה',1060:'שלג'};
@@ -361,12 +361,16 @@ function say(d,b){ // the service writes text for the first days only; for the r
   const g=n=>SKY[d.c[n]?.[0]],t=d.c['תל אביב'],y=b?.c['תל אביב'],k=t&&y?t[2]-y[2]:0;
   return `תל אביב: ${g('תל אביב')||'אין נתון'}. ירושלים: ${g('ירושלים')||'אין נתון'}. אילת: ${g('אילת')||'אין נתון'}.${Math.abs(k)>1?` בתל אביב ${k>0?'חם':'קר'} יותר מהיום שלפני, ב־${Math.abs(k)} מעלות.`:''}`}
 let data=null,day=0,raw='',tal={},EX=null; // EX = size of a picture being made, instead of the card on the screen
-// the owner's own words, cut into days: a sentence that opens with a day's name starts that day
-function talDays(o){const out={};if(!o?.text)return out;const d0=o.t.slice(0,10),day=n=>{const d=new Date(d0+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},w0=new Date(d0+'T12:00Z').getUTCDay();let cur=0;
-  for(const L of o.text.split('\n'))for(const[i,p]of L.replace(/([.!?])\s+/g,'$1\n').split('\n').entries()){if(!p.trim())continue;const t=p.replace(/^[^א-ת]+/,''),m=t.match(/^(?:ה?תחזית\s+)?(?:[לבו])?(היום|הלילה|הערב|מחרתיים|מחר|סוף השבוע|שבת|יום\s+(?:ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת))(?=[\s:,.\-–(]|$)(?!\s+(?:שלום|טוב))/);
-    if(m){const k=m[1].replace(/^יום\s+/,'');cur=/היום|הלילה|הערב/.test(k)?0:k=='מחר'?1:k=='מחרתיים'?2:((k=='סוף השבוע'?5:DAY.indexOf(k))-w0+7)%7}
-    const q=out[day(cur)]||=[];if(i&&q.length&&q.at(-1).L==L)q.at(-1).t+=' '+p.trim();else q.push({L,t:p.trim()})}
-  for(const k in out){const a=out[k].map(q=>q.t.replace(/^([^א-ת]*)[לו]?(?:מחרתיים|מחר)[\s:,\-–]+/,'$1'));out[k]={full:a.join('\n'),flat:a.filter((t,i)=>a.length<2||i||!/^[^א-ת]*(?:בוקר|ערב|לילה|צהריים|שבוע|שבת|חג|יום)\s+(?:טוב|שלום|שמח|מצוין|נהדר|מקסים|אור)[^א-ת]*(?:לכולם|חברים)?[^א-ת]*$/.test(t)).map(t=>/[.!?:,]$/.test(t)?t:t+'.').join(' ')}}return out}
+// the owner's own words, cut into days. The channel's style is a paragraph a day ("*בשני* בבוקר…"): the opening summary and the sign-off stay out.
+// A message without such paragraphs is cut by sentences instead
+const DN='ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת',DHEAD=new RegExp(`^(?:ה?תחזית\\s+)?(?:(היום|הלילה|הערב|מחרתיים|מחר)|(?:[לב]?יום\\s+|[לב])(${DN})|(שבת)|[לב]?(סוף השבוע))(?:\\s*(?:עד|ו|-|–)\\s*(?:יום\\s+)?(${DN}))?(?=[\\s:,.()\\-–]|$)(?!\\s+(?:שלום|טוב))`);
+function talDays(o){const out={};if(!o?.text)return out;const d0=o.t.slice(0,10),day=n=>{const d=new Date(d0+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},w0=new Date(d0+'T12:00Z').getUTCDay(),to=n=>(DAY.indexOf(n)-w0+7)%7;
+  const head=t=>{const m=t.replace(/^[^א-ת]+/,'').match(DHEAD);if(!m)return null;const a=m[1]?{'מחר':1,'מחרתיים':2}[m[1]]||0:m[4]?to('שישי'):to(m[2]||m[3]),b=m[5]?to(m[5]):a;return b>a&&b-a<6?Array.from({length:b-a+1},(_,i)=>a+i):[a]};
+  const P=o.text.split(/\n\s*\n/).map(p=>p.split('\n').map(l=>l.trim()).filter(Boolean)).filter(p=>p.length),byLine=P.flat().filter(head).length>1;let cur=byLine?null:[0];
+  const add=(t,glue)=>{for(const n of cur||[]){const q=out[day(n)]||=[];if(glue&&q.length)q[q.length-1]+=' '+t;else q.push(t)}};
+  for(const p of P)for(const[i,l]of p.entries()){if(byLine){const h=head(l);if(h)cur=h;else if(!i&&!p.some(head)&&(l.length<60||/אינסטגרם|וואטסאפ|טל שמאי/.test(l)))break;add(l)}else l.replace(/([.!?])\s+/g,'$1\n').split('\n').forEach((t,k)=>{const h=head(t);if(h)cur=h;add(t,k&&!h)})}
+  const hi=/^[^א-ת]*(?:היי|שלום|בוקר|ערב|לילה|צהריים|שבוע|שבת|חג|יום)\s+(?:טוב|שלום|שמח|מצוין|נהדר|מקסים|אור|חברים|לכולם)[^א-ת]*(?:לכולם|חברים)?[^א-ת]*$/;
+  for(const k in out){const a=out[k].map(t=>t.replace(/^([^א-ת]*)(?:מחרתיים|מחר)[\s:,\-–]+/,'$1'));out[k]={full:a.join('\n'),flat:a.filter((t,i)=>a.length<2||i||!hi.test(t)).map(t=>t.replace(/^[^א-ת0-9]+/,'')).map(t=>/[.!?:,]$/.test(t)?t:t+'.').join(' ')}}return out}
 const sl=$('.sl'),wk=$('.wk');
 function pick(i,smooth=true){i=clamp(i,0,data.days.length-1);sl.scrollTo({left:-i*sl.clientWidth,behavior:smooth&&!calm?'smooth':'auto'})}
 function mark(i){if(i!=day)$('#more').hidden=true;day=i;[...wk.children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));[...sl.children].forEach((e,k)=>{e.classList.toggle('on',k==i);e.inert=k!=i});$('#pv').disabled=i==0;$('#nx').disabled=i==sl.children.length-1}
