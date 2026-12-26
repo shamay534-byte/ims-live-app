@@ -1,5 +1,5 @@
 """The forecast of every place on the forecast map, from the mean of ICON-IL and COSMO-IL: highest and lowest temperature of each day,
-cloud cover, rain, strongest gust and snow in daylight. -> fc.json (days) and fc-h.json (the hours behind it, so that a run that starts in the middle
+cloud cover and strongest gust in daylight, rain and snow from 6 to 22. -> fc.json (days) and fc-h.json (the hours behind it, so that a run that starts in the middle
 of a day is completed by the run before it). fc.py [address of the published fc-h.json]"""
 import json,math,os,sys,urllib.request
 import numpy as np
@@ -30,7 +30,7 @@ def days(S):
             for k in'ic':
                 H=[h for h in S[k] if t(h).date()==d];hr={t(h).hour for h in H}
                 if not set(range(19))<=hr:break # the whole night and day are needed
-                L=[h for h in H if a<=int(h)-z<=b];T=[S[k][h][0][j] for h in H];v.append([max(T),min(T),np.mean([S[k][h][1][j] for h in L]),sum(S[k][h][2][j] for h in L),max([S[k][h][3][j] for h in L if len(S[k][h])>3] or [0]),sum(S[k][h][2][j] for h in L if S[k][h][0][j]<=1.3)])
+                L=[h for h in H if a<=int(h)-z<=b];R=[h for h in H if 6<=t(h).hour<=22];T=[S[k][h][0][j] for h in H];v.append([max(T),min(T),np.mean([S[k][h][1][j] for h in L]),sum(S[k][h][2][j] for h in R),max([S[k][h][3][j] for h in L if len(S[k][h])>3] or [0]),sum(S[k][h][2][j] for h in R if S[k][h][0][j]<=1.3)])
             else:q=np.mean(v,0);c[n]=[round(float(q[0])),round(float(q[1])),round(float(q[2])),round(float(q[3]),1),round(float(q[4])),round(float(q[5]),1)] # high, low, cloud %, mm, gust km/h, mm of snow
         if len(c)==len(P):out[str(d)]=c
     return out
