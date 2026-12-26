@@ -1020,9 +1020,9 @@ def title_img():
     l1b = TS3.styled("ובגדול!", 230, fill=(255, 206, 40), stroke=20)
     l2 = TS3.styled("ומה צפוי בליל השנה החדשה?", 96, fill=(255, 255, 255), stroke=10)
     a = np.load(os.path.join(HERE, "r51", "title_c1.npy")).astype(np.float32)
-    sc = 0.635
+    sc = 0.54
     a = cv2.resize(a, (int(a.shape[1] * sc), int(a.shape[0] * sc)), interpolation=cv2.INTER_AREA)
-    return a, 200 + a.shape[0] / 2, 0, 0
+    return a, 268 + a.shape[0] / 2, 0, 0
 
 @functools.lru_cache(None)
 def title_icon(name, size):
