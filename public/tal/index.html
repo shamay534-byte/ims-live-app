@@ -454,7 +454,7 @@ function blend(d){d.c0||=d.c;const m=FC.d[d.date],t=talDays(tal)[d.date],w=t?own
   for(const n in d.c0){let[c,lo,hi]=d.c0[n];const q=m?.[n],a=w[n],s=a&&(a[0].length?a[0]:a[1]),sky=s?.length?s.reduce((x,y)=>x+y,0)/s.length:null;let cv=null;
     if(q){if(!FC.e?.includes(d.date))[hi,lo]=q;cv=q[2]}if(sky!=null)cv=cv==null?sky:(cv+sky)/2;
     // rain is where the models see it on that day: clearly, or a little of it that the service or the owner speaks of too. Words alone make no rain
-    const wet0=IC(c)>2&&IC(c)<8,rain=q?q[3]>=.5||q[3]>=.2&&(wet0||!!a?.[2]):wet0;
+    const wet0=IC(c)>2&&IC(c)<8,hr=FC.h?.[d.date]?.[n]?.[2],rain=q?(q[3]>=.5||q[3]>=.2&&(wet0||!!a?.[2]))&&(!hr||hr.some(x=>x>=.095)):wet0; // and only if at least one hour of the day is wet, as in the list of the hours
     if(cv!=null){const dry=!rain&&wet0||[0,1,2].includes(IC(c))&&c!=1160;if(dry)c=rain?1530:cv<12?1250:cv<62?1220:1230;else if(IC(c)>2&&IC(c)<8)cv=Math.max(cv,c==1530?35:60)}
     // what else happens there: the service's code, the owner's words where the numbers allow them, and the models' gusts and snow
     const p=a?.[3]||{},g=q?.[4]||null;let k=IC(c),f='';
