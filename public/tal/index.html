@@ -60,7 +60,7 @@ h1{position:absolute;inset:80px 0 auto;text-align:center;white-space:nowrap;font
 .sl{position:absolute;inset:0;display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:34px}.sl::-webkit-scrollbar{display:none}
 .dy{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
 .lb{position:absolute;inset:7px}
-.ic{display:block;flex:none;width:var(--z,50px);height:var(--z,50px);background:url(icons.webp) calc(var(--k)*12.5%) 0/900% 100% no-repeat}
+.ic{display:block;flex:none;width:var(--z,50px);height:var(--z,50px);background:url(icons.webp) calc(var(--k)*10%) 0/1100% 100% no-repeat}
 .ct{position:absolute;display:flex;flex-direction:row;align-items:center;gap:6px;--z:min(66px,11svh);line-height:1;white-space:nowrap;translate:-100% -50%;color:#fff;opacity:0;scale:.5;transition:opacity .3s,scale .45s cubic-bezier(.2,1.6,.4,1)}.ct.e{translate:0 -50%;flex-direction:row-reverse}
 .ct>div{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:8px;align-items:end}.ct p{grid-column:1/-1;font-size:16px;font-weight:700;text-shadow:0 0 4px #0A1230,0 1px 3px #0A1230,0 0 2px #0A1230}
 .ct b{font:700 min(50px,8.4svh)/.78 Karantina,Impact,sans-serif;direction:ltr;unicode-bidi:isolate;text-shadow:1.5px 1.5px 0 var(--ink),3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}.ct b{color:#FFD53D}.ct b+b{color:#9BE4FF;font-size:min(34px,6svh)}
@@ -354,7 +354,9 @@ const DAY=['ראשון','שני','שלישי','רביעי','חמישי','שיש�
 const isr=()=>new Date().toLocaleString('sv',{timeZone:'Asia/Jerusalem'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const IC=c=>[1250,1310,1580,1320,1590,1300].includes(c)?0:[1220,1270].includes(c)?1:[1570,1010].includes(c)?8:c==1530?3:[1140,1540,1560].includes(c)?4:[1020,1510].includes(c)?5:[1060,1070,1080,1520].includes(c)?6:2;
-const icon=c=>`<i class="ic" style="--k:${IC(c)}"></i>`;
+// five steps from sun to full cloud, the same for the small picture and for the map; cv = cloud cover in % where it is known
+const STEP=[12,35,62,88],skyPic=(c,cv)=>{const k=IC(c);return cv==null||c==1160?k:k<3?[0,9,1,10,2][STEP.filter(s=>cv>=s).length]:k==3||k==4?(cv<75?3:4):k};
+const icon=(c,cv)=>`<i class="ic" style="--k:${skyPic(c,cv)}"></i>`;
 // what to wear: k = picture in wear.webp. The owner's own "לבוש:" line decides when there is one
 const wr=k=>`<i class="we" style="--k:${k}"></i>`,GARB=[['מעיל גשם',7],['מעיל',5],['פליז',2],['סוודר',2],['סווטשירט',2],['קפוצ׳ון',2],['ז׳קט',3],['ג׳קט',3],['עליונית',3],['חולצה ארוכה',-1],['שרוול ארוך',-1],['חולצה קצרה',1],['שרוול קצר',1],['מגפיים',-1],['צעיף',-1],['כובע',-1],['מטרייה',-1],['מטריה',-1]];
 function dress(d,own){const t=d.c['תל אביב']?.[2]??20,wet=d.mm>=1||d.chance>=50,drops=wet||/גשם|טפטוף|ממטר/.test(own?.full||d.text);
@@ -374,7 +376,7 @@ function own2(t){ // the owner's day -> {place: {sky: [%], wet}}; what is said a
 function blend(d){d.c0||=d.c;const m=FC.d[d.date],t=talDays(tal)[d.date],w=t?own2(t.full):{},o={};
   for(const n in d.c0){let[c,lo,hi]=d.c0[n];const q=m?.[n],a=w[n],s=a&&(a[0].length?a[0]:a[1]),sky=s?.length?s.reduce((x,y)=>x+y,0)/s.length:null;let cv=null;
     if(q){[hi,lo]=q;cv=q[2]}if(sky!=null)cv=cv==null?sky:(cv+sky)/2;
-    if(cv!=null){const dry=[0,1,2].includes(IC(c))&&c!=1160;if(dry)c=a?.[2]&&q&&q[3]>=.3?1530:cv<20?1250:cv<62?1220:1230;else if(IC(c)>2&&IC(c)<8)cv=Math.max(cv,c==1530?35:60)}
+    if(cv!=null){const dry=[0,1,2].includes(IC(c))&&c!=1160;if(dry)c=a?.[2]&&q&&q[3]>=.3?1530:cv<12?1250:cv<62?1220:1230;else if(IC(c)>2&&IC(c)<8)cv=Math.max(cv,c==1530?35:60)}
     o[n]=cv==null?[c,lo,hi]:[c,lo,hi,Math.round(cv)]}
   d.c=o}
 // the day's text: whole sentences only, as many as fit; the rest opens on a tap
@@ -405,9 +407,9 @@ sl.onkeydown=e=>{const k={ArrowLeft:1,ArrowRight:-1}[e.key];if(k){e.preventDefau
 function draw(){const now=isr(),today=now.slice(0,10);data.days=data.days.filter(d=>d.date>=today).slice(0,7);if(!data.days.length)return;data.days.forEach(blend);
   const al=data.warn.filter(w=>w.to>now).map(w=>`<p class="al">${esc(w.text.replace(/^עדכון: /,'').split('. ')[0])}</p>`)[0]||'';
   sl.innerHTML=data.days.map((d,i)=>{const D=new Date(d.date+'T12:00'),mine=talDays(tal)[d.date],q=dress(d,mine),tx=mine?.flat||d.text.split(/\n/)[0].replace(/^היום:\s*/,'')||say(d,data.days[i-1]);
-    return `<article class="dy"><div class="lb">${Object.entries(d.c).filter(([n])=>DIO.p[n]).map(([n,[c,lo,hi]])=>`<div class="ct" data-n="${n}">${icon(c)}<div><p>${n}</p><b>${hi}°</b><b>${lo}°</b></div></div>`).join('')}</div>
+    return `<article class="dy"><div class="lb">${Object.entries(d.c).filter(([n])=>DIO.p[n]).map(([n,[c,lo,hi,cv]])=>`<div class="ct" data-n="${n}">${icon(c,cv)}<div><p>${n}</p><b>${hi}°</b><b>${lo}°</b></div></div>`).join('')}</div>
     <div class="hd"><h2>${D.getDay()==6?'שבת':'יום '+DAY[D.getDay()]}<small>${D.getDate()}.${D.getMonth()+1}</small></h2>${mine?`<p class="my">התחזית של טל${d.date==tal.t.slice(0,10)?', '+tal.t.slice(11):''}</p>`:''}<p class="label tx" data-t="${esc(tx)}"${mine?` data-o="${esc(mine.full)}"`:''}></p>${i?'':al}<div class="fc"><span>סיכוי לגשם בתל אביב: ${d.chance}%</span><span>משבי רוח: ${d.gust} קמ״ש</span></div><div class="wr">${wr(q[0])}<span>${q[1]}</span></div></div></article>`}).join('');
-  wk.innerHTML=data.days.map((d,i)=>{const D=new Date(d.date+'T12:00'),c=d.c['תל אביב']||Object.values(d.c)[0];return `<button aria-label="יום ${DAY[D.getDay()]}"><span>${i?DS[D.getDay()]:'היום'}</span>${icon(c[0])}<b><i>${c[2]}</i><i>${c[1]}</i></b></button>`}).join('');
+  wk.innerHTML=data.days.map((d,i)=>{const D=new Date(d.date+'T12:00'),c=d.c['תל אביב']||Object.values(d.c)[0];return `<button aria-label="יום ${DAY[D.getDay()]}"><span>${i?DS[D.getDay()]:'היום'}</span>${icon(c[0],c[3])}<b><i>${c[2]}</i><i>${c[1]}</i></b></button>`}).join('');
   [...wk.children].forEach((b,i)=>b.onclick=()=>pick(i));mark(Math.min(day,data.days.length-1));pick(day,false);
   const st=data.st;
   const o=[...st].sort((a,b)=>b.td-a.td);for(const[id,s]of[['A',o[0]],['B',o.at(-1)]]){$('#th'+id).innerHTML=`<b>${s.td.toFixed(1)}°</b>${s.n}`;$('#hg'+id).setAttribute('y',110-4.4*clamp(s.td,-3,24))}}
@@ -416,8 +418,11 @@ const DIO={"w": 768, "h": 1427, "p": {"חרמון": [0.7959, 0.0583], "טברי�
 const LEFT=['חיפה','תל אביב','אשדוד','באר שבע','מצפה רמון'],SPOT=Object.entries(DIO.p).sort((a,b)=>a[1][1]-b[1][1]);
 // what falls and floats over a place, by the service's weather code: cloud 0..1, grey 0..1, rain, storm, snow, dust, sun
 const WX=c=>[1140].includes(c)?[1,.7,1,0,0,0,.1]:c==1560?[1,.6,.5,0,0,0,.1]:c==1540?[.95,.5,.3,0,0,0,.2]:c==1530?[.65,.3,.35,0,0,0,.6]:[1020,1510].includes(c)?[1,1,1,1,0,0,0]:[1060,1070,1080,1520].includes(c)?[1,.4,0,0,1,0,.1]:[1230,1160].includes(c)?[.72,.25,0,0,0,0,.35]:[1220,1270].includes(c)?[.45,0,0,0,0,0,.8]:[1570,1010].includes(c)?[.3,.3,0,0,0,1,.5]:[0,0,0,0,0,0,1];
-// the same with the cloud cover that the models give, %
-const wx2=q=>{const w=WX(q?.[0]);if(q?.[3]==null)return w;const v=clamp(q[3]/100),wet=w[2]>.05||w[4]>.05;w[0]=wet?Math.max(w[0]*.6,v):v<.08?0:.15+.85*v;w[1]=Math.max(wet?w[1]:0,v>.8?.32:v*.2);w[6]=clamp(1.05-v*1.05)*(wet?.6:1);return w};
+// the same with the cloud cover of the place; [7] = cover 0..1, by which the sun and the clouds over it are drawn
+const COV={0:0,1:.5,2:.96,3:.6,4:1,5:1,6:1,8:.25},wx2=q=>{const w=WX(q?.[0]),v=q?.[3]!=null?clamp(q[3]/100):q?.[0]==1160?1:COV[IC(q?.[0])]??0,wet=w[2]>.05||w[4]>.05;w[7]=q?.[0]==1160||w[3]>.4||v>=(wet?.75:.88)?1:v;if(q?.[3]==null)return w;w[0]=wet?Math.max(w[0]*.6,v):v<.08?0:.15+.85*v;w[1]=Math.max(wet?w[1]:0,v>.8?.32:v*.2);w[6]=clamp(1.05-v*1.05)*(wet?.6:1);return w};
+const sunny=new Image;sunny.src='icons.webp'; // its first cell is the sun
+// where the sky of each place is drawn, from its dot, in parts of the model's width: close to the dot, never on a neighbour
+const SKYAT={'חרמון':[-.17,.01],'טבריה':[.05,-.12],'חיפה':[-.06,-.12],'תל אביב':[-.06,-.12],'ירושלים':[.07,-.12],'אשדוד':[-.13,.1],'באר שבע':[-.02,.13],'מצפה רמון':[-.02,.13],'ים המלח':[.07,.13],'אילת':[0,-.14]};
 const now7={},mood=[0,0,0,0,0,0,1];let gs=0,fx0=null;
 const stg=$('#fm'),sg=stg.getContext('2d'),rays=document.createElement('canvas');
 {rays.width=rays.height=512;const c=rays.getContext('2d');c.translate(256,256);for(let i=0;i<18;i++){c.rotate(TAU/18);const g=c.createLinearGradient(0,0,0,-256);g.addColorStop(0,'#FFF3B8cc');g.addColorStop(1,'#FFF3B800');c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(-22,-256);c.lineTo(22,-256);c.fill()}}
@@ -435,7 +440,7 @@ function layTV(){if(data&&sl.children.length)fitText();const W=stg.clientWidth,H
 function cl3(c,k,x,y,s,a){const g=puffs[k];if(!g?.naturalWidth||a<.02)return;c.globalAlpha=a;c.drawImage(g,x-s/2,y-s*.21,s,s*g.naturalHeight/g.naturalWidth)}
 const mixc=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()})`;
 function stage(dt){if(!secs[1].on||!data||!dio.naturalWidth)return;const d=data.days[day],c=sg,{x,y,w,h,W,H,r}=B,k=calm||!fx0?1:1-Math.exp(-dt*3.2);fx0=1;
-  mood.fill(0);let n=0;for(const[nm]of SPOT){const t=wx2(d.c[nm]),q=now7[nm]||=t.slice();for(let i=0;i<7;i++)q[i]+=(t[i]-q[i])*k;if(nm!='אילת'){for(let i=0;i<7;i++)mood[i]+=q[i];n++}}for(let i=0;i<7;i++)mood[i]/=n;gs+=(d.gust-gs)*k;
+  mood.fill(0);let n=0;for(const[nm]of SPOT){const t=wx2(d.c[nm]),q=now7[nm]||=t.slice();for(let i=0;i<8;i++)q[i]+=(t[i]-q[i])*k;if(nm!='אילת'){for(let i=0;i<7;i++)mood[i]+=q[i];n++}}for(let i=0;i<7;i++)mood[i]/=n;gs+=(d.gust-gs)*k;
   const slide=-sl.scrollLeft/sl.clientWidth,near1=clamp(1-Math.abs(slide-Math.round(slide))*3.4),gr=clamp(mood[1]*1.25);
   c.setTransform(r,0,0,r,0,0);const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,mixc([14,92,214],[24,34,74],gr));g.addColorStop(.62,mixc([86,186,255],[84,112,160],gr));g.addColorStop(1,mixc([210,240,255],[150,172,204],gr));c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,W,H);
   const sx1=phone?W*.86:W*.5,sy=phone?H*.3:H*.2,sn=clamp(mood[6]*1.25),R=(phone?W*.9:H*.95);
@@ -445,20 +450,27 @@ function stage(dt){if(!secs[1].on||!data||!dio.naturalWidth)return;const d=data.
   c.globalAlpha=1;{const q=c.createRadialGradient(x+w/2,y+h*.97,0,x+w/2,y+h*.97,w*.8);q.addColorStop(0,'#04103088');q.addColorStop(1,'#04103000');c.save();c.translate(0,(y+h*.97)*.86);c.scale(1,.14);c.fillStyle=q;c.fillRect(x-w,y+h*.97-w,w*3,w*2);c.restore()}
   c.drawImage(dio,x,y,w,h);
   // shadows and pools of sunlight on the ground, then rain, then the clouds that make it
-  const S=w*.42;for(const[nm,[a,b]]of SPOT){const q=now7[nm],px=x+a*w,py=y+b*h;
+  const S=w*.34;for(const[nm,[a,b]]of SPOT){const q=now7[nm],px=x+(a+SKYAT[nm][0])*w,py=y+b*h+(SKYAT[nm][1]+.1)*w;
     if(q[6]>.55&&q[0]<.7){c.globalCompositeOperation='overlay';c.globalAlpha=(q[6]-.4)*.8*(.85+.15*Math.sin(T*.9+a*9));const u=c.createRadialGradient(px,py,0,px,py,S*.55);u.addColorStop(0,'#FFE9A0');u.addColorStop(1,'#FFE9A000');c.fillStyle=u;c.fillRect(px-S,py-S,2*S,2*S);c.globalCompositeOperation='source-over'}
     if(q[0]>.05){c.globalAlpha=.6*q[0];c.drawImage(shade,px+Math.sin(T*.13+a*20)*S*.12-S*.48,py-S*.14,S*.96,S*.32)}
     if(q[5]>.05){c.globalAlpha=.4*q[5];const u=c.createRadialGradient(px,py,0,px,py,S*.6);u.addColorStop(0,'#E8B96C');u.addColorStop(1,'#E8B96C00');c.fillStyle=u;c.fillRect(px-S,py-S,2*S,2*S)}}
-  const lift=w*.15;for(const[nm,[a,b]]of SPOT){const q=now7[nm],px=x+a*w,py=y+b*h,cx=px+Math.sin(T*.13+a*20)*S*.12,cy=py-lift+Math.sin(T*.5+b*20)*2;
+  // a line from every number to its place
+  c.globalAlpha=near1;for(const[nm]of SPOT){const p=pins[nm];if(!p||!d.c[nm])continue;const bx=p.lx;c.strokeStyle='#fff';c.lineWidth=phone?1.8:2.4;c.lineJoin='round';c.beginPath();c.moveTo(bx,p.y);c.lineTo(bx+(p.px-bx)*.35,p.y);c.lineTo(p.px,p.py);c.stroke();}
+  c.globalAlpha=1;const lift=w*.115;for(const[nm,[a,b]]of SPOT){const q=now7[nm],px=x+(a+SKYAT[nm][0])*w,cy=y+b*h+SKYAT[nm][1]*w+Math.sin(T*.5+b*20)*1.5,py=cy+lift,cx=px+Math.sin(T*.13+a*20)*S*.05;
     if(q[2]>.05){const N=Math.round(26*q[2]),sl1=-(4+gs*.12);c.lineCap='round';c.lineWidth=phone?1.7:2.2;for(let i=0;i<N;i++){const p=frac(T*(1.5+rnd(i,2)*.6)+rnd(i,1)+a),X=cx+(rnd(i,3)-.5)*S*.82,Y=cy+S*.02+p*(lift*1.02);c.globalAlpha=(.55+.4*rnd(i,4))*Math.min(1,(1-p)*5);c.strokeStyle=i%3?'#D9F4FF':'#4FC3FF';c.beginPath();c.moveTo(X+sl1*p,Y);c.lineTo(X+sl1*(p+.35),Y+lift*.2);c.stroke();if(p>.9){c.globalAlpha=(1-p)*8;c.lineWidth=1.2;c.beginPath();c.ellipse(X+sl1,py+(rnd(i,6)-.5)*S*.16,(p-.9)*60,(p-.9)*22,0,0,TAU);c.stroke();c.lineWidth=phone?1.7:2.2}}}
     if(q[4]>.05){c.fillStyle='#fff';for(let i=0;i<20*q[4];i++){const p=frac(T*(.35+rnd(i,2)*.2)+rnd(i,1));c.globalAlpha=.95*Math.min(1,(1-p)*5);c.beginPath();c.arc(cx+(rnd(i,3)-.5)*S*.8+Math.sin(p*7+i)*4,cy+p*lift*1.05,1.6+rnd(i,5)*1.6,0,TAU);c.fill()}}
     if(q[3]>.4){const z=frac(T/3.1+a*3);if(z<.09&&!calm){c.globalAlpha=1;c.strokeStyle='#FFF6C0';c.lineWidth=3;c.shadowColor='#FFD83A';c.shadowBlur=16;c.beginPath();let X=cx,Y=cy;c.moveTo(X,Y);for(let i=1;i<7;i++){X+=(rnd(i,Math.floor(T/3.1)+a*9)-.5)*S*.2;Y+=lift*1.05/6;c.lineTo(X,Y)}c.stroke();c.shadowBlur=0}}
-    if(q[0]>.04){const t=q[1]>.85?'s':q[1]>.42?'g':'d',j=1+Math.floor(a*40)%4;cl3(c,t+(1+j%4),cx+S*.22,cy-S*.05,S*.7,clamp(q[0]*1.1-.1)*.92);cl3(c,(q[1]>.42?'g':'d')+j,cx-S*.1,cy+S*.02,S*.86,clamp(q[0]*1.2)*.97)}}
+{const v=q[7],f=clamp((v-.08)/.92),t=q[1]>.85?'s':q[1]>.42?'g':'d',j=1+Math.floor(a*40)%4,out=clamp((.93-v)/.07); // cover: none = a whole sun, some = a cloud beside it, half = a cloud over it, most = many clouds with the sun behind, all = clouds
+      if(out>.02&&sunny.naturalWidth){const d=S*(.6-.06*f)*(1+.025*Math.sin(T*1.4+a*9)),X=px+S*.13*f,Y=cy-S*(.02+.13*f);c.save();c.translate(X,Y);
+        c.globalCompositeOperation='lighter';c.globalAlpha=out*.5*(1-f*.6);const u=c.createRadialGradient(0,0,0,0,0,d*.85);u.addColorStop(0,'#FFD84A');u.addColorStop(1,'#FFB80000');c.fillStyle=u;c.fillRect(-d,-d,2*d,2*d);c.globalCompositeOperation='source-over';
+        c.globalAlpha=out;c.rotate(Math.sin(T*.35+a*7)*.16);c.drawImage(sunny,0,0,192,192,-d/2,-d/2,d,d);c.restore()}
+      const g=(k,u,dx,dy,s,al)=>u>.02&&cl3(c,k,cx+S*dx,cy+S*dy,S*s*(.7+.3*u),u*al);
+      g((q[1]>.42?'g':'d')+(1+(j+1)%4),clamp((v-.6)/.08),.24,-.09,.66,.95);
+      g(t+(1+j%4),clamp((v-.7)/.12),-.2,-.13,.7,.95);
+      g((q[1]>.42?'g':'d')+j,clamp((v-.1)/.12),-.13+.05*f,.09-.05*f,.42+.48*f,.98)}}
   // wind you can see on a windy day
   const wi=clamp((gs-34)/26);if(wi>.02)gusts(c,W,H,T*1.4,wi*.8);
-  // a line from every number to its place
-  c.globalAlpha=near1;for(const[nm]of SPOT){const p=pins[nm];if(!p||!d.c[nm])continue;const bx=p.lx;c.strokeStyle='#fff';c.lineWidth=phone?1.8:2.4;c.lineJoin='round';c.beginPath();c.moveTo(bx,p.y);c.lineTo(bx+(p.px-bx)*.35,p.y);c.lineTo(p.px,p.py);c.stroke();
-    const z=frac(T*.5+p.py*.01);c.strokeStyle='#FFC91F';c.globalAlpha=near1*(1-z);c.beginPath();c.arc(p.px,p.py,4+z*11,0,TAU);c.stroke();c.globalAlpha=near1;c.fillStyle='#FFC91F';c.strokeStyle='#14141E';c.lineWidth=2.2;c.beginPath();c.arc(p.px,p.py,phone?4:5,0,TAU);c.fill();c.stroke()}
+  for(const[nm]of SPOT){const p=pins[nm];if(!p||!d.c[nm])continue;const z=frac(T*.5+p.py*.01);c.strokeStyle='#FFC91F';c.globalAlpha=near1*(1-z);c.beginPath();c.arc(p.px,p.py,4+z*11,0,TAU);c.stroke();c.globalAlpha=near1;c.fillStyle='#FFC91F';c.strokeStyle='#14141E';c.lineWidth=2.2;c.beginPath();c.arc(p.px,p.py,phone?4:5,0,TAU);c.fill();c.stroke()}
   c.globalAlpha=1}
 
 /* ---------- rain radar ---------- */
